@@ -1,51 +1,75 @@
-# Stage 2 · 在单张 RTX 4090 上迁移到真人语音
+# 第三课（进阶）：Stage 2 真人语音微调升级路线图
 
-[项目首页](../README_CN.md) · [架构与时序](01_architecture.md) · [训练与评估](02_training_and_eval.md)
+[中文首页](../README_CN.md) · [第一课：架构与时序](01_architecture.md) · [第二课：训练与评估](02_training_and_eval.md)
 
-目标是在一张 24 GB RTX 4090 上训练可接收真人 PCM、输出可懂语音并保留工具与打断协议的原型。下面是工程设计和首轮实验配置。当前入口运行的是合成语音版本，建议先用单 codec、冻结语音编解码器和短交互训练打通链路。
+在 Stage 1（也就是当前仓库代码）里，你已经用 `ToyRVQCodec` + 21M 微型主干，在几分钟内吃透并验证了端到端 Live Model 的全部核心原理。
 
-## 1. 输入端用滑窗 Whisper encoder
+如果你打算在手头的 **单卡 RTX 4090（24 GB）** 上更进一步，把它升级成一个**能听懂真人麦克风、用自然人声开口回复、还能边聊边后台思考调工具的实战版小 Live Model**，不需要推翻重写——你只需要沿着预留好的接口，做**三处核心零件替换 + 三阶段微调**。
 
-用多语种 Whisper base 的 encoder 做第一版前端。保留 16 kHz 单声道 PCM，用所选 Whisper 权重匹配的 log-Mel 特征配置。官方 encoder 使用固定窗口和双向上下文。首个流式实现可从滚动重算开始，例如每 320 ms 处理一次，保留最多 2.56 s 左侧语音，等待 160 ms 右侧音频才提交本段特征。用原模型要求的长度补齐窗口，裁掉预热、补零、右侧 lookahead 和已经提交的重叠区域。为每个输出 embedding 记录原始 PCM 时间范围，会话结束时单独 flush 末尾。参数先作为起点，再根据速度和准确度调整。 [Whisper 官方实现](https://github.com/openai/whisper)
+---
 
-窗口跨步的重算会改变尚未提交的特征。已写入语言模型 KV cache 的位置保持稳定。训练预计算和推理复用同一个切窗与提交实现，确保时间戳无漏帧、无重复。用线性投影或现有 AudioAdapter 的结构将提交的特征映射到 Qwen 隐状态宽度。在同一批录音上分别测量离线 Whisper、窗口化 Whisper 的中英文 CER/WER、首批特征可用时间及实时系数（处理耗时 / 音频时长）。窗口重算开销过大时，先量化转录质量与延迟的取舍，再评估缩短窗口或换用专门的流式 encoder。
+## 整体替换对照图
 
-## 2. 输出端通过 BaseAudioCodec 接入 Mimi 或 SNAC
+| 组件 | Stage 1（当前教学内核） | Stage 2（4090 真人语音实战版） | 代码改动范围 |
+| :--- | :--- | :--- | :--- |
+| **听（Audio Input）** | 因果 log-Mel + 2 层 `Conv1d` `AudioAdapter` | 冻结 **Whisper-small / Whisper-tiny Encoder** + 2 层 MLP 投影器 | 替换 `AudioFrontend` + `AudioAdapter` |
+| **大脑（Backbone）** | 从零初始化的 12 层 21M Transformer + 275 字节词表 | 开源 **Qwen3-0.6B / Qwen2.5-0.5B** + LoRA + 新增 19 个 Live 控制 Token | 替换 `NanoLiveModel.backbone` & Tokenizer |
+| **说（Audio Output）** | 4 路确定性 `ToyRVQCodec`（谐波合成音） | 开源 **SNAC (24 kHz)** 或 **Mimi (12.5 Hz)** 神经声学编解码器 | 继承 `BaseAudioCodec` 实现真实 `encode/decode` |
+| **实时会话引擎** | `nanolive/stream_infer.py`（`LiveSession`） | **核心状态机直接复用！** 仅把模拟播放队列替换为真实麦克风/扬声器流（如 `sounddevice` 或 WebSocket） | 几乎零改架构 |
 
-从 [`BaseAudioCodec`](../nanolive/codec.py) 扩展 PCM 编解码边界。继续让 decode 接收已对齐的码，并新增带时间戳的码帧、显式的 codec 流状态，以及 `reset()`／`flush()` 契约。把采样率、每路码本大小、步幅、相位、可用码本数及解码等待长度随 checkpoint 保存。会话输入仍用 16 kHz，输出按 codec 用 24 kHz。播放计时和 WAV 文件头都应从输出 codec 读取采样率。当前运行时播放计时写死为 16 kHz，更换 codec 时需要一起改。
+---
 
-| 候选 codec | 接入策略 |
-| --- | --- |
-| **Mimi** | 优先打通实时路径。公开实现支持 24 kHz、12.5 Hz 的流式表示。以选定模型实际吐出的码本配置为准，各路可共用 80 ms 帧时钟。用原生流式状态解码，并在打断时同时重置 codec decoder 和播放队列。 [Kyutai 实现](https://github.com/kyutai-labs/moshi#readme) |
-| **SNAC** | 用 `snac_24khz` 验证多速率调度。其编码器总步幅是 512 样本，码流步幅倍率为 4、2、1，码本大小为 4096。以最快码流的 512 样本为基准，较慢码流分别每 4 步、2 步出现一个码，具体相位从实际编码输出对齐。先用完整片段解码做基线，再测重叠分块、边缘裁剪和必要 lookahead 的代价。 [SNAC 官方实现](https://github.com/hubertsiuzdak/snac) · [24 kHz 模型配置](https://huggingface.co/hubertsiuzdak/snac_24khz/blob/main/config.json) |
+## 第一步：把“耳朵”换成流式 Whisper Encoder
 
-给每个码本保留独立的有效槽 mask。对于 SNAC，在应用延迟前先在最快帧时钟上记录各路真实码的位置，再将码和 mask 一起延迟；解码前按每路的原始时间和长度还原成变长码流。没有到期的低速码槽使用 `-100` 并跳过推理采样。真实静默单独由发声门和专用监督表示。发声门关闭时不要把保留的静默／padding ID 传给 neural codec。
+Whisper 原生是面向 30 秒整段音频设计的，直接套到实时语音里会卡死。流式化的实用工程做法：
 
-把 `K=4`、258 类输出和 3 个 tail 改为 codec 配置驱动。以**音频时钟**定义各路延迟和当前段的最后有效槽，tail 推进到最后一个待解码槽就结束。Mimi 采用 80 ms 帧时，若沿用逐路加一帧的延迟，码本越多，首个完整帧要等得越久。优先测试零延迟与短延迟调度，比较首音频时间和语音质量后定型。先用参考码跑离线重建、分块解码、编码末块 flush 和打断清空测试，再训练模型预测这些码。
+1. **左滑窗 + 右侧微上下文（Chunked Streaming）**：
+   * 保留左侧约 2–4 秒的历史上下文作为滑动缓存，每次只把新到的 160–320 ms 音频和少量右侧前瞻（如 80–160 ms）送进冻结的 Whisper Encoder；
+   * 只截取对应“新到时段”的输出隐状态帧（裁掉左侧重叠区和右侧前瞻区），再按 2× 或 4× 下采样投影到 Qwen 的 `hidden_size`（例如 1024 维）。
+2. **先验检查**：在接进主干前，先单独核对离线整段 Whisper 特征和分块流式特征的余弦相似度，确认分块边界没有明显失真。
 
-## 3. 用 Qwen3-0.6B 和 LoRA 替换时间骨干
+---
 
-从 [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B) 加载预训练 tokenizer 和权重。给 Live 边界新增独立的 special token，保留原有 token ID。为 Live 的思考标记选择与 Qwen 原生思考标记不同的字符串或 ID。控制符通过结构化事件写入；普通文本和外部 JSON 保留字面内容，检查其中出现控制符拼写时的转义和 round-trip。原来的 `0..255` 字节范围、payload 长度计数以及原始 UTF-8 字节截断都要迁移到 Qwen tokenizer 对应规则。跨 token 边界的打断按新 tokenizer 的位置截断。
+## 第二步：把“嘴巴”换成真实神经编解码器（SNAC / Mimi）
 
-骨干封装统一接收 token embedding 或 Whisper 投影后的 `inputs_embeds`，同时管理 `attention_mask`、`position_ids` 和所选 Qwen 实现要求的 cache 位置参数。先用可控小序列比较整段与混合分块前向，再复测工具结果注入和打断后位置的连续性。若使用原地更新的 cache，就为失败回滚记录可恢复的长度或状态，不能直接沿用当前列表浅拷贝的恢复方式。
+继承 [`BaseAudioCodec`](../nanolive/codec.py) 接入真实音频 Codec 时，有两个最常见方案：
 
-冻结基础权重，给新增 token 的 embedding 与输出权重单独留可训练行。若 checkpoint 共享输入和输出权重，保留原有权重绑定关系。LoRA 从 attention 的 `q_proj`、`v_proj` 开始，建议起始值 `rank=8`、`alpha=16`、`dropout=0.05`。训练小投影、深度头、新 token 行和 LoRA 权重。先比较冻结骨干和 LoRA 的验证表现，再决定是否扩大注入范围。 [LoRA 论文](https://arxiv.org/abs/2106.09685)
+* **方案 1：Mimi（Kyutai Moshi 同款，推荐优先考虑）**
+  * 特点：原生固定 **12.5 Hz（每 80 ms 一帧）**、多路 RVQ 等帧率输出，**和 `nano-live` 当前的 4 路/8 路 Delay Pattern 以及 `DepthAudioHead` 简直天作之合**，几乎只需把 `K` 改成 8、`AUDIO_VOCAB_SIZE` 改成 2048 即可无缝套用！
+* **方案 2：SNAC（24 kHz，极低码率，Mini-Omni 同款）**
+  * 特点：3 个码本的帧率分别是 **12 Hz / 24 Hz / 48 Hz**（每 83 ms 包含 `1 + 2 + 4 = 7` 个码本 Token）。
+  * 工程适配：以每 83 ms 为一个时间步，在 `DepthAudioHead` 里将深度扩展为 7 步（`1` 个粗码 + `2` 个中码 + `4` 个细码），或以最高频 48 Hz 为时钟基准、对低频码本的空槽加掩码。
+* **消除分块拼接杂音**：流式解码回 24 kHz PCM 时，保留 1–2 帧历史重叠上下文并在边缘做几毫秒的 Cross-Fade（交叉淡入淡出）。
 
-## 4. 真人数据、时钟与对齐
+---
 
-- 使用授权录音和对应转录。首批以中英文直接问答和可复现工具请求为主。每条保留 `session_id`、说话人、语言、输入音频、目标音频和转录，以及工具调用、返回、打断和播放区间的时间戳。
-- 离线将目标音频 resample 后编码，生成 codec 帧和有效槽 mask。对目标文本做带置信度的词级或字级时间对齐，并映射到 Qwen tokens。抽查双语和混读样本，低置信对齐留作复核。
-- 用时间戳合并文本 token、控制事件、音频时钟步和实时提交的输入 embedding。密集文本可在两个音频时钟步之间连续推进。没有文本而音频仍要推进时，添加专用音频步标记。明确同一时间戳的因果顺序，禁止向模型提前提供工具结果或未提交的右侧语音。训练和推理共用这套时钟规则。
-- 先按会话与说话人做不相交划分，再为工具请求留出 `(entity, slot)` 组合，记录每个 split 的语言、场景、说话人数与音频小时数。每个真实打断样本区分已播放、待播、取消的工具任务和新请求结果。
+## 第三步：把“大脑”换成 Qwen3-0.6B + LoRA
 
-## 5. 三阶段训练配方
+1. **扩充词表**：保留 Qwen 原生 Tokenizer，把我们的核心 Live 控制符（`<user_audio>`、`</user_audio>`、`<ack>`、`</ack>`、`<async_call>`、`</async_call>`、`<think>`、`</think>`、`<tool_result>`、`</tool_result>`、`<user_interrupt>`、`</user_interrupt>`、`<speak>`、`</speak>`、`<idle>`、`<audio_tail>`）注册为额外 Special Tokens，并只解冻这些新增行的 Embedding 与 LM Head 权重。
+2. **冻结主体 + 挂 LoRA**：
+   * 冻结 Qwen 绝大部分权重以保留原有的中英文语义与逻辑底子（避免灾难性遗忘，参考 **Freeze-Omni** 思路）；
+   * 在注意力层的 `q_proj`、`k_proj`、`v_proj`、`o_proj` 挂载轻量 LoRA（起始配置：`rank=8, alpha=16, dropout=0.05`）。
+3. **文本与真实语音的时钟对齐**：
+   * 在真实语音里，1 秒钟人大概说 3–5 个字，但音频 Codec 要吐 12.5 帧。
+   * 解决方法与 Moshi 的 **Inner Monologue** 一致：用强制对齐工具（如 WhisperX / Montreal Forced Aligner）拿到每个字词的毫秒时间戳，把文本 Token 贴在对应时刻的音频时钟步上；没有新字词、声音仍在持续拉长的步，用专门的文本占位符 `<text_pad>` 推进。
 
-以下步数、学习率和批量是单卡试验的起点，显存与训练时长以实测为准。输入 Whisper 特征与输出 codec 码可离线缓存，以同一时间对齐版本作为缓存键。先用 512 个时间骨干位置、micro-batch 1、梯度累积 16 和 BF16 试跑，记录峰值 allocated/reserved 显存。长样本按时长分桶，必要时用 gradient checkpointing，避免让整批都按最长样本补齐。只有在显存和处理速度有余量时才延长上下文。各阶段从上一阶段最佳 checkpoint 初始化，并保存 LoRA、投影层、深度头、tokenizer、codec 配置与基础模型 revision。
+---
 
-| 阶段 | 数据和更新对象 | 起始配置与验收 |
-| --- | --- | --- |
-| **1 · 语音接口对齐** | 用带转录的真人片段做语音到文本，用文本和对齐码做文本到语音。冻结 Whisper、codec、Qwen 主体，训练输入投影、新 token 行和音频深度头。 | 先用约 32 条短样本检查能否过拟合，再以新模块学习率 `3e-4` 起跑约 1k 步。比较离线及分块输入转录、目标真码重建和 teacher-forced 预测码解码，确定错位或音质问题来自哪一段。 |
-| **2 · 语音对话与协议 SFT** | 混合真人直接回复、异步调用和串联事件。开启 Qwen attention LoRA，继续训练新增模块。只对助手文本、有效 audio slots 及静默位置施加监督，外部事件保持 mask。 | 首轮 2k–5k 步，LoRA 学习率 `1e-4`，新模块 `1e-4` 或从上一阶段衰减值继续。看留出说话人与组合上的 CER/WER、工具 JSON 合法率、名称和参数匹配率、答案一致性，以及自由生成的音频可懂度。 |
-| **3 · 流式交互微调** | 从阶段 2 出发，加入不同工具返回时间、未完成思考、多轮切换、发声中打断。按运行时真实到达次序训练，并保留直接回复样本检查回归。继续更新 LoRA 和新增模块。 | 首轮 500–2,000 步，学习率从阶段 2 下降约一半。固定相同的留出会话回放，对比阶段 2 与阶段 3 的自主完成率、TTFA、工具取消成功率、打断后残留音频时长和过早发声次数。 |
+## 第四步：单卡 RTX 4090（24 GB）三阶段实战训练配方
 
-验收时先用参考 codec 码确定音质上限，再用模型码做真人试听和转录评估。每项会话延迟都要记录测量起止点。TTFA 同时记录用户末样本到首帧播放和输入提交到首帧播放，这样可以单独衡量 Whisper 右侧上下文的代价。打断用新语音到达至旧回答最后样本结束的时长，以及旧工具结果是否漏进新回答来衡量。确定本轮参考基线后再设准入阈值，并同时保存自动指标、轨迹、WAV 和人工试听记录。
+为了省显存，**离线把所有音频提前抽成 Whisper 特征和 Codec 离散码存盘**，训练时 GPU 只跑投影器、LoRA 和深度头（BF16 + Gradient Checkpointing + Micro-Batch 1–2 + 梯度累积 16，24 GB 显存非常宽裕）：
+
+| 阶段 | 训练数据与核心目标 | 解冻模块 | 起始超参与单卡 4090 预期耗时 | 验收标准 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Stage 2.1 · 听觉与发声接口对齐** | 开源中英文 ASR + TTS 配对语料（1万–5万条，如 AISHELL / LibriSpeech / 合成语音助手子集） | 仅训 **Audio Projector + 新增控制符行 + DepthAudioHead**（Qwen 主干全冻结） | `lr = 3e-4`，约 1k–3k 步（4090 约 2–6 小时） | 听觉转写词错率（CER/WER）明显下降；发声头合成 WAV 人耳可清晰听懂 |
+| **Stage 2.2 · 异步工具与协议 SFT** | 5千–2万条带真实 TTS 语音的 4 类交互轨迹（直接问答 + 异步工具 + 链式工具） | 打开 **Qwen Attention LoRA** + 继续微调接口与深度头 | LoRA `lr = 1e-4`，约 2k–5k 步（4090 约 3–8 小时） | 工具 JSON 合法率 > 95%；`think_silence_acc` > 99%（思考时不漏音） |
+| **Stage 2.3 · 真实打断与流式精调** | 加入不同网络返回延迟、中途随机打断（`<think>` 与 `<speak>` 双重打断）样本 | 同 Stage 2.2，减半学习率 | `lr = 5e-5`，约 500–2k 步（4090 约 1–2 小时） | 实测真人麦克风打断：旧工具 100% 取消、新问题切换无旧结果串台、TTFA 稳定亚秒级 |
+
+---
+
+## 推荐配合阅读的原始论文与项目
+
+* **Mini-Omni** — 开源端到端“边听边想边说”先驱：[论文](https://openreview.net/pdf?id=5GwEMXzBOP)
+* **Moshi (Kyutai)** — 时间主干 + 深度 Transformer + 延迟码本 + Inner Monologue：[论文](https://arxiv.org/abs/2410.00037)
+* **Freeze-Omni** — 冻结文本 LLM 保智商、分阶段训语音适配的典范：[论文](https://arxiv.org/abs/2411.00774)
+* **SNAC** — 极低码率多尺度神经音频编解码器：[GitHub](https://github.com/hubertsiuzdak/snac)
