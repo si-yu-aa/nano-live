@@ -32,7 +32,7 @@
 - **Depth Transformer（深层音频头）**：在同一个时间步 $s$ 内部，以 $z_s$ 和刚刚采样出的文本 token $V_{s,0}$ 为起点，按深度步自回归预测本列的各路音频码本：
 
 $$
-z_s = \operatorname{TrTemp}(V_0,\ldots,V_{s-1}), \qquad \ell_{s,0} = W_{\text{text}} z_s, \qquad \ell_{s,k} = \operatorname{TrDepth}(z_s, V_{s,0:k}) \quad (k > 0)
+z_s = \mathrm{TrTemp}(V_0,\ldots,V_{s-1}), \qquad \ell_{s,0} = W_{\text{text}} z_s, \qquad \ell_{s,k} = \mathrm{TrDepth}(z_s, V_{s,0:k}) \quad (k > 0)
 $$
 
 源码中 Depth 第 $k$ 个位置的输入为 $P_k z_s + E_{k-1}(V_{s,k-1})$（无位置编码，靠**每个深度步独立的线性投影与 FFN 权重**区分码本层级），且跨帧不共享 Depth KV，每帧重置。
@@ -152,7 +152,7 @@ Moshi 与 PersonaPlex 共用**字节级完全一致**的 32,000 词 SentencePiec
 - **Loss 权重**：语义码本权重 **100**、每个声学码本权重 **1**，双流 16 本总权重 214（单流预训练还把音频 batch 的文本 `PAD` loss 减半）：
 
 $$
-\mathcal{L}_{\text{Moshi}} = \frac{1}{T}\sum_{s=1}^{T}\left[\operatorname{CE}(\ell_{s,0}, V_{s,0}) + \frac{\sum_{k=1}^{K-1}\alpha_k \operatorname{CE}(\ell_{s,k}, V_{s,k})}{\sum_{k=1}^{K-1}\alpha_k}\right], \qquad \alpha_{\text{sem}} = 100,\;\; \alpha_{\text{ac}} = 1
+\mathcal{L}_{\text{Moshi}} = \frac{1}{T}\sum_{s=1}^{T}\left[\mathrm{CE}(\ell_{s,0}, V_{s,0}) + \frac{\sum_{k=1}^{K-1}\alpha_k \mathrm{CE}(\ell_{s,k}, V_{s,k})}{\sum_{k=1}^{K-1}\alpha_k}\right], \qquad \alpha_{\text{sem}} = 100,\;\; \alpha_{\text{ac}} = 1
 $$
 
 ### 5.2 PersonaPlex 的混合微调配方
