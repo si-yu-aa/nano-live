@@ -48,13 +48,18 @@ A Transformer only understands vectors and discrete token IDs—not raw sound wa
   1. Incoming 16 kHz mono PCM audio is sliced into **80 ms chunks (1,280 samples)**.
   2. A causal short-time Fourier transform converts each chunk into a **log-Mel spectrogram** (`16 frames × 64 Mel bins` — essentially the sound's energy spectrum over time).
   3. A 2-layer non-overlapping **`AudioAdapter`** (`Conv1d(kernel=2, stride=2) × 2`, 4× downsampling) compresses each 80 ms chunk into **4 continuous embeddings** injected directly into the Transformer—**zero ASR transcription required**.
-* **Speaking (Neural Audio Codecs & Residual Vector Quantization — RVQ)**:
-  Audio waveforms carry far more detail per frame than text, so a single integer ID cannot capture a sound frame cleanly. Modern speech models use **RVQ** to represent each audio frame as **`K` coarse-to-fine discrete codes (codebooks)**:
-  * Codebook `k0` carries the coarsest backbone (pitch / main structure);
-  * Codebooks `k1, k2, k3` progressively add finer acoustic detail (formants, timbre, amplitude envelope).
+* **Speaking (What Are a Codec and RVQ?)**:
+  * **Codec = Coder (Encoder) + Decoder**. Just as MP3 or Opus compresses and reconstructs audio, a **Neural Audio Codec** (like Mimi or SNAC) uses neural networks to act as **both the "Tokenizer" and "Vocoder" for sound**: the encoder turns continuous waveforms into discrete integer IDs an LLM can read and predict, and the decoder turns predicted IDs back into audible sound.
+  * **How does RVQ (Residual Vector Quantization) split a frame?** RVQ is not a complex attention block—it is a stack of **`K` learnable lookup dictionaries (Codebooks)**, literally `K` small `nn.Embedding` tables sitting between the encoder and decoder. One small dictionary lacks fidelity, while one huge dictionary makes softmax explode. RVQ solves this by **chaining `K` small dictionaries to subtract the leftover error (residual) layer by layer—like making change with bills and coins**:
+    * Imagine a 1-D analogy where the encoder's acoustic feature is **`83.72`** (in real codecs this happens on vectors):
+      * Codebook `k0` picks the closest coarse entry **`80`** (residual left: `3.72`);
+      * Codebook `k1` fits the residual, picking **`3.5`** (residual left: `0.22`);
+      * Codebook `k2` fits the next residual, picking **`0.20`** (residual left: `0.02`);
+      * Codebook `k3` finishes the fine detail, picking **`0.02`**.
+    * That single frame becomes **4 tiny integers `[8, 7, 4, 2]`**. Decoding is simply **summing** the 4 looked-up vectors back (`80 + 3.5 + 0.20 + 0.02 = 83.72`) and passing the sum to the decoder! Four tiny 256-entry tables yield `256^4 ≈ 4.29 billion` distinct sound states while remaining naturally coarse-to-fine (`k0` captures coarse structure/pitch; `k1..k3` add timbre and texture).
 
 > **Why does `nano-live` start with `ToyRVQCodec` instead of Whisper + SNAC?**  
-> Real neural codecs require tens of gigabytes of speech recordings before a small model produces intelligible human voice. `nano-live` ships with a **deterministic, invertible, zero-download 4-codebook `ToyRVQCodec`** (mapping each UTF-8 byte to pitch, two formants, and envelope, and synthesizing playable 16 kHz `.wav` audio). That lets you verify **real Mel tensor inputs → end-to-end joint training → playable WAV output** in minutes on one RTX 4090—while exposing a clean `BaseAudioCodec` interface so you can swap in **Whisper + SNAC + Qwen3-0.6B** in [Stage 2](docs/03_stage2_real_speech.md).
+> Real neural codecs (Mimi / SNAC) require massive speech datasets to train their encoder, residual codebooks, and decoder. To let you run **zero-download end-to-end training in minutes on a single RTX 4090**, `nano-live` includes a **deterministic, invertible 4-codebook `ToyRVQCodec` stand-in**—an analytical synthesizer acting as a pre-trained 4-codebook codec (`k0` = pitch, `k1/k2` = formants, `k3` = envelope) that outputs playable 16 kHz `.wav` files. From `NanoLiveModel`'s perspective, the interface is 100% identical; once you master the mechanics, swap in **Whisper + Mimi/SNAC + Qwen3-0.6B** via `BaseAudioCodec` in [Stage 2](docs/03_stage2_real_speech.md).
 
 ---
 
