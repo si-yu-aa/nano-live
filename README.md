@@ -36,20 +36,24 @@ This pipeline is easy to wire up, but it suffers from **four structural bottlene
 
 ---
 
-## 2. Four Core Concepts From Scratch (No Speech-Model Background Assumed)
-
-Before running any commands, spend 5 minutes on these four building blocks. Once they click, almost every modern speech-to-speech paper will feel transparent.
+## 2. Four Core Concepts From Scratch
 
 ### Concept 1: How Does a Transformer "Hear" and "Speak"?
 
 A Transformer only understands vectors and discrete token IDs—not raw sound waves. A Live model builds two bridges:
 
-* **Hearing (streaming continuous audio input)**:
+* **Why "hearing" and "speaking" use two different encoders (Continuous-In, Discrete-Out)**:  
+  If a Codec already has an encoder, why does the hearing path use its own continuous encoder? Modern speech LLMs split into two camps—and like **Mini-Omni, Qwen-Omni, MiniCPM-o, and Freeze-Omni**, `nano-live` uses the **asymmetric continuous-in, discrete-out** design:
+  * **Input (hearing) stays continuous**: Quantizing audio into discrete IDs loses acoustic detail. Because a Transformer can consume continuous float vectors directly (just like a vision LLM feeds ViT patch embeddings directly into the backbone), a continuous audio encoder avoids quantization loss.
+  * **Output (speaking) uses discrete Codec codes (RVQ)**: Autoregressive Transformers excel at discrete next-token classification (cross-entropy), whereas regressing raw waveforms directly is hard to train.
+  * Thus, in `nano-live`, the **Codec's encoder** is used only during dataset creation to convert target speech into discrete integer labels, while at inference time the **Codec's decoder** reconstructs `.wav` audio from the model's predicted codes. *(By contrast, **Moshi** uses a symmetric design where both input and output pass through Mimi's discrete codebooks.)*
+
+* **Hearing (continuous streaming audio encoder)**:
   1. Incoming 16 kHz mono PCM audio is sliced into **80 ms chunks (1,280 samples)**.
-  2. A causal short-time Fourier transform converts each chunk into a **log-Mel spectrogram** (`16 frames × 64 Mel bins` — essentially the sound's energy spectrum over time).
-  3. A 2-layer non-overlapping **`AudioAdapter`** (`Conv1d(kernel=2, stride=2) × 2`, 4× downsampling) compresses each 80 ms chunk into **4 continuous embeddings** injected directly into the Transformer—**zero ASR transcription required**.
-* **Speaking (What Are a Codec and RVQ?)**:
-  * **Codec = Coder (Encoder) + Decoder**. Just as MP3 or Opus compresses and reconstructs audio, a **Neural Audio Codec** (like Mimi or SNAC) uses neural networks to act as **both the "Tokenizer" and "Vocoder" for sound**: the encoder turns continuous waveforms into discrete integer IDs an LLM can read and predict, and the decoder turns predicted IDs back into audible sound.
+  2. A causal short-time Fourier transform converts each chunk into a **log-Mel spectrogram** (`16 frames × 64 Mel bins` — the sound's energy spectrum over time).
+  3. A 2-layer non-overlapping **`AudioAdapter`** (`Conv1d(kernel=2, stride=2) × 2`, 4× downsampling) compresses each 80 ms chunk into **4 continuous embeddings** injected directly into the Transformer—**zero ASR transcription and zero quantization loss**.
+* **Speaking (Codec & RVQ discrete codebooks)**:
+  * **Codec = Coder (Encoder) + Decoder**. Just as MP3 or Opus compresses and reconstructs audio, a **Neural Audio Codec** (such as Mimi or SNAC) uses neural networks: its **Encoder** produces discrete target codes during training, and its **Decoder** turns predicted codes back into audible waveforms at inference time.
   * **How does RVQ (Residual Vector Quantization) split a frame?** RVQ is not a complex attention block—it is a stack of **`K` learnable lookup dictionaries (Codebooks)**, literally `K` small `nn.Embedding` tables sitting between the encoder and decoder. One small dictionary lacks fidelity, while one huge dictionary makes softmax explode. RVQ solves this by **chaining `K` small dictionaries to subtract the leftover error (residual) layer by layer—like making change with bills and coins**:
     * Imagine a 1-D analogy where the encoder's acoustic feature is **`83.72`** (in real codecs this happens on vectors):
       * Codebook `k0` picks the closest coarse entry **`80`** (residual left: `3.72`);

@@ -64,9 +64,13 @@ self.conv = nn.Sequential(
 * 每块 16 帧 Mel 刚好切成 4 个互不干扰的窗口 → 输出 **4 个连续 Embedding**；
 * 因为块与块之间零跨越，**流式逐块送进 `AudioAdapter` 再拼接，与训练时整段批处理在数学上完全等价**，不需要额外维护卷积缓存！
 
-### 中场补课：真实 Neural Audio Codec 与 RVQ 是如何工作的？
+### 为什么输入走连续 Mel 编码器，输出才走离散 Codec？
 
-如果你是第一次接触语音大模型，先看清真实 **Neural Audio Codec（如 EnCodec / Mimi / SNAC）** 的三段式结构：
+`nano-live` 采用与 **Mini-Omni / Qwen-Omni / Freeze-Omni** 一致的**「连续进、离散出」**非对称路线：
+* **输入（听）**：`AudioFrontend + AudioAdapter` 是**连续特征编码器**，直接产出浮点向量送进 Transformer，避免离散量化造成的信息损失；
+* **输出（说）**：大模型通过 `DepthAudioHead` 预测离散 RVQ 整数（便于 Cross-Entropy 分类训练），再由 **Codec 的解码器（Decoder）** 还原回声波。Codec 自身的 **编码器（Encoder）** 则负责在构造训练数据时，把目标回复声音压成离散整数标签。（而 **Moshi** 走的是对称路线，输入输出共用 Mimi Codec 的离散码本。）
+
+### 真实 Neural Audio Codec 与 RVQ 的三段式结构
 
 ```text
 原始声波 (16,000 采样点/秒)
