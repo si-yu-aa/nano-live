@@ -82,6 +82,20 @@
 | 第 3 课 | [后台思考、非阻塞工具、打断与训练](docs/03_async_live_and_training.md) | 怎么让模型思考时闭嘴、被打断立刻取消旧工具？数据切分、Loss 与指标怎么定？ | `dataset.py`、`train.py`、`stream_infer.py` |
 | 第 4 课 | [Stage 2 真人语音微调指南](docs/04_stage2_real_speech.md) | 如何在单卡 RTX 4090 上替换为 Whisper + Mimi/SNAC + Qwen3-0.6B？ | `BaseAudioCodec` 扩展指南 |
 
+### 标志性 Live Models 源码级深度拆解（[`docs/deep_dives/`](docs/deep_dives/README.md)）
+
+为了避免把不同时代与架构路线混为一谈，仓库额外收录了一套 **6 篇一线论文与源码级解剖专栏**（核验截至 2026-12-03，区分已证实实现与未公开边界），可直接用于横向选型与后续演进参考：
+
+| 篇目 | 拆解对象 | 代表流派与核心看点 |
+| :---: | :--- | :--- |
+| **总览** | **[2024–2026 全景对比矩阵与 5 条架构结论](docs/deep_dives/README.md)** | 80 ms / 200 ms / 480 ms / 1000 ms 四种时钟几何与前后台双脑共识 |
+| **01** | **[Kyutai Moshi & NVIDIA PersonaPlex](docs/deep_dives/01_moshi_and_personaplex.md)** | 80 ms 17 路平行流、Mimi 12.5 Hz、`LMGen` 源码、Hybrid System Prompt |
+| **02** | **[OpenBMB MiniCPM-o（2.6 → 4.5）& LWS](docs/deep_dives/02_minicpm_o_and_lws.md)** | 1 s 周期时间片 TDM、TAIL 配速、`duplex_prefill/generate` 源码、边听边写边说 |
+| **03** | **[Thinking Machines（`TML-Interaction-Small`）](docs/deep_dives/03_thinking_machines.md)** | 200 ms 微轮次、Encoder-Free（dMel + hMLP）、Flow Head、双模型与 SGLang PR `#19171` |
+| **04** | **[NVIDIA VoiceChat-11B & Frontend-Backend](docs/deep_dives/04_nvidia_duplex_tools.md)** | 独立 `Function Head` + `fast-decode/inject`（`NeMo-Speech.cpp`）vs LangGraph 后端对比 |
+| **05** | **[Qwen2.5/3-Omni & DuplexOmni](docs/deep_dives/05_qwen_omni_and_duplexomni.md)** | 首帧因果 `Code2Wav`（234 ms 理论首包）、480 ms S1 + 异步 S2、`[STOP]`/`[WAIT]` 分路取消 |
+| **06** | **[异步思考、等待期口播与流式检索前沿](docs/deep_dives/06_async_thinking_and_rag.md)** | LUCY / KAME / MoshiRAG / Context Spanning / Shih / SHANKS / UPenn / InterRS 八篇联拆 |
+
 ### 核心源码阅读顺序（总计 ~1,150 行）
 
 | 顺序 | 文件 | 行数 | 核心职责 | 论文 / 业界参照 |
@@ -89,9 +103,9 @@
 | 1 | [nanolive/protocol.py](nanolive/protocol.py) | 78 | 275 字节+控制符词表、4 路延迟与逆变换 | [Mini-Omni][mini-omni]、[Moshi][moshi] |
 | 2 | [nanolive/codec.py](nanolive/codec.py) | 112 | 因果 log-Mel 前端、`BaseAudioCodec`、`ToyRVQCodec` | [Moshi][moshi] |
 | 3 | [nanolive/model.py](nanolive/model.py) | 236 | `AudioAdapter`、RoPE/GQA/SwiGLU、增量 `KVCache`、`DepthAudioHead` | [RQ-Transformer][rq]、[Moshi][moshi] |
-| 4 | [nanolive/dataset.py](nanolive/dataset.py) | 233 | 4 类零歧义场景、组合泛化留出、随机打断截断、Loss 掩码 | [Gemini 4 Live][gemini]、[GPT-Live][gpt-live] |
+| 4 | [nanolive/dataset.py](nanolive/dataset.py) | 233 | 4 类零歧义场景、组合泛化留出、随机打断截断、Loss 掩码 | [LUCY][lucy]、[DuplexOmni][duplexomni]、[Gemini Live][gemini] |
 | 5 | [nanolive/train.py](nanolive/train.py) | 137 | 联合损失（文本+音频+静默）、CUDA BF16、3 项 Live 验证指标 | [Mini-Omni][mini-omni] |
-| 6 | [nanolive/stream_infer.py](nanolive/stream_infer.py) | 360 | `LiveSession` 异步状态机、并发工具、PCM 队列与打断取消 | [Gemini Live 异步调用][gemini-tools]、[GPT-Live][gpt-live] |
+| 6 | [nanolive/stream_infer.py](nanolive/stream_infer.py) | 360 | `LiveSession` 异步状态机、并发工具、PCM 队列与打断取消 | [Context Spanning][cspan]、[DuplexOmni][duplexomni]、[GPT-Live][gpt-live] |
 
 ---
 
@@ -140,3 +154,6 @@ python -m nanolive.stream_infer --demo --free --device cuda --checkpoint checkpo
 [gemini]: https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/
 [gemini-tools]: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/asynchronous-function-calling
 [gpt-live]: https://developers.openai.com/api/docs/guides/live
+[lucy]: https://arxiv.org/abs/2501.16327
+[cspan]: https://arxiv.org/abs/2609.33443
+[duplexomni]: https://arxiv.org/abs/2606.09186

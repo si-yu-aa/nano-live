@@ -10,7 +10,7 @@
 
 ## 1. 用控制符把实时状态机写进一条因果序列
 
-借鉴 Gemini Live 与 GPT-Live 的交互思路，`nano-live` 用一组显式控制符把实时状态机编进统一因果序列，让**模型权重学习状态与内容生成**，同时由运行时 `LiveSession` 施加协议边界约束、异步工具调度与打断恢复：
+以公开 Live API（Gemini Live、GPT-Live）的产品交互语义为参照、并结合开放文献的异步与打断机制，`nano-live` 自行定义了一组教学用显式控制符，把轮内实时状态机编进统一因果序列——让**模型权重学习状态与内容生成**，同时由运行时 `LiveSession` 施加协议边界约束、异步工具调度与协作式打断恢复：
 
 ```text
 [用户语音]    <user_audio> 连续 Mel 向量 </user_audio>             (外部输入，Loss 屏蔽)
@@ -94,6 +94,24 @@
    * 经主干预填 `<user_interrupt><user_audio>`、让新 PCM 走 `AudioFrontend → AudioAdapter`、再预填 `</user_audio></user_interrupt>`，保留此前已入账的上下文历史并重置本轮局部状态后转向新需求。
 
 > **动手体验**：运行 `python examples/custom_tool_session.py`，亲眼看一遍 `IDLE → IN_PROGRESS → ASYNC_CALL → THINK → INTERRUPT & TOOL CANCELLED → SPEAK → IDLE` 的完整时间线。
+
+---
+
+## 5. 技术来源与开源文献对照
+
+`nano-live` 的时间轴 / 深度轴分解参考 [RQ-Transformer](https://arxiv.org/abs/2203.01941) 与 [Moshi](https://arxiv.org/abs/2410.00037)，逐码本错位延迟与 [Mini-Omni](https://arxiv.org/abs/2408.16725) 的延迟并行思路相近。本课的异步工具与打断体验以公开 Live API（[Gemini Live](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/asynchronous-function-calling)、[GPT-Live](https://developers.openai.com/api/docs/guides/live)）为**产品语义参照**——由于两大商业模型闭源且未公开内部协议，本仓库的 `<ack>` / `<async_call>` / `<think>` / `<tool_result>` 段落语法、`AUDIO_SILENCE` 监督、`aborted_think` UTF-8 字节随机截断以及 `LiveSession` 协作式取消均属本项目的教学实现。
+
+在开放学术界与开源社区中，每项核心机制都有可核查的一手文献对照：
+
+| 本课机制 | 可核查的开放文献 | 本仓库 Stage 1 边界 |
+| :--- | :--- | :--- |
+| **先口头安抚再调工具** | [LUCY (arXiv:2501.16327)](https://arxiv.org/abs/2501.16327) | `<ack>` 发声、`<async_call>` 静音承载调用、`<speak>` 播报结果 |
+| **静默思考与静音监督** | [Think while Listening (arXiv:2510.07497)](https://arxiv.org/abs/2510.07497) | `<think>` 具独立 `AUDIO_SILENCE` 监督、推理跳过音频头；本地思考在本轮输入收完后启动 |
+| **异步返回与文本预填** | [MoshiRAG (arXiv:2604.12928)](https://arxiv.org/abs/2604.12928) · [Context Spanning (arXiv:2609.33443)](https://arxiv.org/abs/2609.33443) | 工具协程与 `<think>` 重叠；`<tool_result>` 在段边界预填 KV 且屏蔽 loss |
+| **打断截断与分路取消** | [DuplexOmni (arXiv:2606.09186)](https://arxiv.org/abs/2606.09186) · [DuplexCascade (arXiv:2603.09180)](https://arxiv.org/abs/2603.09180) | `aborted_think` 用随机字节前缀模拟未闭合思考；`LiveSession.interrupt()` 由外部调用方显式触发 |
+
+> **想深入了解 2024–2026 各大标志性 Live Models（Moshi、MiniCPM-o 4.5 / LWS、Thinking Machines 200 ms Micro-Turns、NVIDIA VoiceChat-11B、Qwen3-Omni / DuplexOmni 等）如何实现原生连续全双工与前后台双脑协同？**  
+> 👉 阅读源码级解剖专栏：**[Live Models 标志性工作深度拆解（`docs/deep_dives/`）](deep_dives/README.md)**
 
 ---
 

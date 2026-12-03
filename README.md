@@ -82,6 +82,20 @@ To make an end-to-end Live prototype transparent and trainable on a single consu
 | Lesson 3 | [Async Thinking, Tools, Barge-In & Training](docs/03_async_live_and_training.md) | How does the model learn to stay quiet while thinking and abort on interruption? How do holdout splits, losses, and `LiveSession` work? | `dataset.py`, `train.py`, `stream_infer.py` |
 | Lesson 4 | [Stage 2 Real-Speech Roadmap](docs/04_stage2_real_speech.md) | How to upgrade to Whisper + Mimi/SNAC + Qwen3-0.6B on one RTX 4090? | `BaseAudioCodec` extension guide |
 
+### Landmark Live Models Deep-Dive Series ([`docs/deep_dives/`](docs/deep_dives/README.md), Chinese)
+
+Primary-source, code-level dissections of the 6 major 2024–2026 full-duplex and async-thinking paradigms (verified against arXiv papers, public repos, and exact commits through Dec 2026):
+
+| # | Deep Dive | Paradigm & Key Mechanisms |
+| :---: | :--- | :--- |
+| **Hub** | **[2024–2026 Architecture Matrix & 5 Takeaways](docs/deep_dives/README.md)** | 80 ms / 200 ms / 480 ms / 1,000 ms clock geometry & fast-slow dual-brain consensus |
+| **01** | **[Kyutai Moshi & NVIDIA PersonaPlex](docs/deep_dives/01_moshi_and_personaplex.md)** | 80 ms 17-stream parallel grid, Mimi 12.5 Hz, `LMGen` code, Hybrid System Prompt |
+| **02** | **[OpenBMB MiniCPM-o (2.6 → 4.5) & LWS](docs/deep_dives/02_minicpm_o_and_lws.md)** | 1 s periodic TDM `<unit>`, TAIL pacing, `duplex_prefill/generate`, Listen-Write-Speak |
+| **03** | **[Thinking Machines (`TML-Interaction-Small`)](docs/deep_dives/03_thinking_machines.md)** | 200 ms micro-turns, encoder-free early fusion (dMel + hMLP), Flow Head, SGLang `#19171` |
+| **04** | **[NVIDIA VoiceChat-11B & Frontend-Backend](docs/deep_dives/04_nvidia_duplex_tools.md)** | Dedicated `Function Head` + `fast-decode/inject` (`NeMo-Speech.cpp`) vs LangGraph backend |
+| **05** | **[Qwen2.5/3-Omni & DuplexOmni](docs/deep_dives/05_qwen_omni_and_duplexomni.md)** | Causal first-frame `Code2Wav` (234 ms), 480 ms S1 + async S2, decoupled `[STOP]`/`[WAIT]` |
+| **06** | **[Async Thinking, Waiting Speech & Streaming RAG](docs/deep_dives/06_async_thinking_and_rag.md)** | 8-paper synthesis: LUCY, KAME, MoshiRAG, Context Spanning, Shih, SHANKS, UPenn, InterRS |
+
 ### Source Code Reading Order (~1,150 LOC Total)
 
 | Order | File | Lines | Responsibility | Parallels |
@@ -89,9 +103,9 @@ To make an end-to-end Live prototype transparent and trainable on a single consu
 | 1 | [nanolive/protocol.py](nanolive/protocol.py) | 78 | 275 byte+control vocab, 4-stream RVQ delay & undo | [Mini-Omni][mini-omni], [Moshi][moshi] |
 | 2 | [nanolive/codec.py](nanolive/codec.py) | 112 | Stateful causal log-Mel, `BaseAudioCodec`, `ToyRVQCodec` | [Moshi][moshi] |
 | 3 | [nanolive/model.py](nanolive/model.py) | 236 | `AudioAdapter`, RoPE/GQA/SwiGLU, `KVCache`, `DepthAudioHead` | [RQ-Transformer][rq], [Moshi][moshi] |
-| 4 | [nanolive/dataset.py](nanolive/dataset.py) | 233 | 4 zero-ambiguity scenarios, holdout split, random barge-in cuts, masking | [Gemini 4 Live][gemini], [GPT-Live][gpt-live] |
+| 4 | [nanolive/dataset.py](nanolive/dataset.py) | 233 | 4 zero-ambiguity scenarios, holdout split, random barge-in cuts, masking | [LUCY][lucy], [DuplexOmni][duplexomni], [Gemini Live][gemini] |
 | 5 | [nanolive/train.py](nanolive/train.py) | 137 | Multi-task loss (text + audio + silence), CUDA BF16, 3 Live metrics | [Mini-Omni][mini-omni] |
-| 6 | [nanolive/stream_infer.py](nanolive/stream_infer.py) | 360 | `LiveSession` state machine, `asyncio` tools, PCM queue & barge-in | [Gemini Live async tools][gemini-tools], [GPT-Live][gpt-live] |
+| 6 | [nanolive/stream_infer.py](nanolive/stream_infer.py) | 360 | `LiveSession` state machine, `asyncio` tools, PCM queue & barge-in | [Context Spanning][cspan], [DuplexOmni][duplexomni], [GPT-Live][gpt-live] |
 
 ---
 
@@ -140,3 +154,6 @@ Released under the [MIT License](LICENSE).
 [gemini]: https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/
 [gemini-tools]: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/asynchronous-function-calling
 [gpt-live]: https://developers.openai.com/api/docs/guides/live
+[lucy]: https://arxiv.org/abs/2501.16327
+[cspan]: https://arxiv.org/abs/2609.33443
+[duplexomni]: https://arxiv.org/abs/2606.09186
