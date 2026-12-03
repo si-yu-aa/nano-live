@@ -23,9 +23,17 @@
 
 ---
 
-## 2. 核心架构：三步看懂 Moshi（先看数据排版，再看模型结构）
+## 2. 核心架构：看图三步拆懂 Moshi（先看总图，再分步拆解）
 
-如果你没读过语音大模型论文，按**「数据长啥样 → 怎么错位排版 → 模型怎么吃这张表」**的顺序看，整套架构就会非常清爽，完全不会绕晕。
+先看下面这张总图建立全局坐标：**右边 B 是怎么把 17 路通话排成错位网格，左边 A 是神经网络怎么自下而上吃进这张表**。带着图往下读三步，每个符号都能直接对号入座：
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/deep_dives/01_moshi_architecture.dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="../../assets/deep_dives/01_moshi_architecture.light.png">
+    <img alt="Moshi and PersonaPlex Two-Axis Architecture and 17-Stream 1-Frame Delay Grid" src="../../assets/deep_dives/01_moshi_architecture.light.png" width="100%">
+  </picture>
+</p>
 
 ### 第一步：先把双人通话画成一张“17 行乐谱”
 
@@ -103,16 +111,6 @@ $$
 x_s = \mathrm{Emb}_{\text{text}}(W[s-1]) + \mathrm{Emb}_{A,0}(A[s-1,0]) + \sum_{q=1}^{7}\mathrm{Emb}_{A,q}(A[s-2,q]) + \mathrm{Emb}_{U,0}(U[s-1,0]) + \sum_{q=1}^{7}\mathrm{Emb}_{U,q}(U[s-2,q])
 $$
 
-再回头看下面这张图：**右边 B 是第二步排好的错位网格，左边 A 是第三步吃进这张表的神经网络**，两边一一对应就彻底清楚了：
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/deep_dives/01_moshi_architecture.dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="../../assets/deep_dives/01_moshi_architecture.light.png">
-    <img alt="Moshi and PersonaPlex Two-Axis Architecture and 17-Stream 1-Frame Delay Grid" src="../../assets/deep_dives/01_moshi_architecture.light.png" width="100%">
-  </picture>
-</p>
-
 <details>
 <summary><b>展开查看：Moshi 与 PersonaPlex 精确参数规格表（已与官方 Safetensors 逐矩阵核验）</b></summary>
 
@@ -132,7 +130,15 @@ $$
 
 ## 3. 两个核心配套：Mimi 编解码器 & PersonaPlex 混合前缀
 
-理解了主干之后，只剩两个问题还没交代：**① 8 个声音编号到底怎么算出来的？② PersonaPlex 怎么在不改 17 路结构的前提下塞进“音色”和“人设”？**
+理解了主干之后，只剩两个问题还没交代：**① 8 个声音编号到底怎么算出来的（下图 A）？② PersonaPlex 怎么在不改 17 路结构的前提下塞进“音色”和“人设”（下图 B）？**
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/deep_dives/01_moshi_mimi_personaplex.dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="../../assets/deep_dives/01_moshi_mimi_personaplex.light.png">
+    <img alt="Mimi Streaming Split-RVQ Codec and PersonaPlex Hybrid System Prompt Timeline" src="../../assets/deep_dives/01_moshi_mimi_personaplex.light.png" width="100%">
+  </picture>
+</p>
 
 ### 3.1 Mimi：怎么把连续声波切成“1 语义 + 7 声学”？
 
@@ -158,14 +164,6 @@ PersonaPlex 的解法非常巧妙——**既然模型只认 17 路平行流，�
 - **为什么前缀全程在用户轨塞 440 Hz 正弦波？** 用来明确告诉模型“现在还没到真人开口，只是在读系统初始化”，防止模型把静音误判成用户讲完了而提前抢答；
 - **为什么把音色段排在角色段前面？** 论文实验发现前后互换效果一样，但把音色放最前面，同一个音色的 `.pt` 向量缓存就可以被无数个不同客服角色**直接复用前缀**，省去重复编码；
 - **长对话不遗忘人设**：PersonaPlex 的上下文窗口只有 2,048 帧（163.84 秒），聊久了最老的帧会被挤掉。源码专门写了 `PinnedRingKVCache`（`--pin-system-prompt`，默认最多钉住 **512 帧 = 40.96 s**），把这段前缀永久焊在显存头部，只滚动淘汰后面的对话！
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../../assets/deep_dives/01_moshi_mimi_personaplex.dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="../../assets/deep_dives/01_moshi_mimi_personaplex.light.png">
-    <img alt="Mimi Streaming Split-RVQ Codec and PersonaPlex Hybrid System Prompt Timeline" src="../../assets/deep_dives/01_moshi_mimi_personaplex.light.png" width="100%">
-  </picture>
-</p>
 
 ---
 
