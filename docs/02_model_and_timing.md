@@ -25,6 +25,14 @@
 
 借鉴 **Moshi** 和 **Mini-Omni**，我们采用 **Delay Pattern（错位延迟）**：让第 `k` 路码本相对文本流晚 `k` 步起步（`k0` 延迟 0 步、`k1` 延迟 1 步、`k2` 延迟 2 步、`k3` 延迟 3 步）。
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/nanolive_timeline.dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="../assets/nanolive_timeline.light.png">
+    <img alt="Synchronized Multi-Stream RVQ Delay and Barge-In Timeline" src="../assets/nanolive_timeline.light.png" width="100%">
+  </picture>
+</p>
+
 ### 用 2 个字节的词 `"Hi"` 看懂错位与收尾
 假设 `"Hi"` 对应 2 帧原始码本 `H=(h0,h1,h2,h3)` 与 `i=(i0,i1,i2,i3)`：
 

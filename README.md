@@ -29,19 +29,13 @@ That design hits four structural walls:
 
 ## 2. Architecture Diagram
 
-```mermaid
-flowchart LR
-    PCM["16 kHz User PCM (80 ms chunks)"] --> Mel["Causal log-Mel (16×64)"]
-    Mel --> Adapter["AudioAdapter (non-overlapping Conv1d ×2 → 4 embeds)"]
-    Adapter --> Backbone["Temporal Transformer (RoPE + GQA + SwiGLU + KVCache)"]
-    Events["Control tokens / Tool results / Barge-in audio"] --> Backbone
-    Backbone --> Text["Text & Control Head (275 vocab)"]
-    Backbone --> Depth["2-Layer Causal DepthAudioHead"]
-    Text -- "current token embedding" --> Depth
-    Depth --> Audio["4 Delayed Codebooks → Un-delay → 16 kHz WAV"]
-    Text -- "NON_BLOCKING call" --> Tool["Concurrent asyncio.Task"]
-    Tool -- "injected into KVCache" --> Events
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/nanolive_architecture.dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/nanolive_architecture.light.png">
+    <img alt="NanoLiveModel Neural Network Architecture" src="assets/nanolive_architecture.light.png" width="100%">
+  </picture>
+</p>
 
 Reading left to right shows the full real-time loop:
 1. Incoming speech is sliced into **80 ms chunks**, converted to causal log-Mel frames, and projected by `AudioAdapter` into continuous embeddings fed straight into the Transformer backbone.

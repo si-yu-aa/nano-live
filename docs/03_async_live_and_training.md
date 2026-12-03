@@ -29,6 +29,14 @@
 
 ---
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/nanolive_timeline.dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="../assets/nanolive_timeline.light.png">
+    <img alt="Synchronized Multi-Stream RVQ Delay and Barge-In Timeline" src="../assets/nanolive_timeline.light.png" width="100%">
+  </picture>
+</p>
+
 ## 2. 四类合成训练场景与三大防坑设计（`nanolive/dataset.py`）
 
 默认生成 **2,400 条训练样本** + **240 条留出验证样本**（中英文交替），每 20 条按 `5 : 7 : 4 : 4` 覆盖四类行为：

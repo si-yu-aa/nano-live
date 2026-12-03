@@ -29,19 +29,13 @@
 
 ## 二、整体结构图
 
-```mermaid
-flowchart LR
-    PCM["16 kHz 用户 PCM (80 ms/块)"] --> Mel["因果 log-Mel (16帧×64维)"]
-    Mel --> Adapter["AudioAdapter (无重叠 Conv1d ×2 → 4个向量)"]
-    Adapter --> Backbone["时间主干 Transformer (RoPE + GQA + SwiGLU + KVCache)"]
-    Events["控制符 / 异步工具结果 / 打断语音"] --> Backbone
-    Backbone --> Text["文本与控制头 (275 词表)"]
-    Backbone --> Depth["2层因果 DepthAudioHead"]
-    Text -- "当前 token embedding" --> Depth
-    Depth --> Audio["4路延迟码本 → 对齐解码 → 16 kHz WAV"]
-    Text -- "NON_BLOCKING 调用" --> Tool["asyncio.Task 后台并发执行"]
-    Tool -- "完成时热注入 KVCache" --> Events
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/nanolive_architecture.dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/nanolive_architecture.light.png">
+    <img alt="NanoLiveModel Neural Network Architecture" src="assets/nanolive_architecture.light.png" width="100%">
+  </picture>
+</p>
 
 从左到右看，这就是一次实时会话的完整闭环：
 1. 用户语音按 **80 ms 分块**送入流式声学前端与 `AudioAdapter`，直接变成连续向量进入主干 Transformer；
