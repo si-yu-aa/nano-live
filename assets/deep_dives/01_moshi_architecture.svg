@@ -1,0 +1,341 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 860">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-grid: #1e293b;
+      --mask: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --arrow: #64748b;
+      --color-primary-fill: rgba(8,51,68,0.48);
+      --color-primary-stroke: #22d3ee;
+      --color-secondary-fill: rgba(6,78,59,0.48);
+      --color-secondary-stroke: #34d399;
+      --color-tertiary-fill: rgba(76,29,149,0.45);
+      --color-tertiary-stroke: #a78bfa;
+      --color-accent-fill: rgba(120,53,15,0.40);
+      --color-accent-stroke: #fbbf24;
+      --color-alert-fill: rgba(136,19,55,0.42);
+      --color-alert-stroke: #fb7185;
+      --color-connector-fill: rgba(251,146,60,0.28);
+      --color-connector-stroke: #fb923c;
+      --color-neutral-fill: rgba(30,41,59,0.72);
+      --color-neutral-stroke: #64748b;
+      --color-highlight-fill: rgba(59,130,246,0.30);
+      --color-highlight-stroke: #60a5fa;
+    }
+    text {
+      font-family: 'JetBrains Mono', 'SF Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+    }
+  </style>
+
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arrow-primary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-primary-stroke)"/>
+    </marker>
+    <marker id="arrow-secondary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-secondary-stroke)"/>
+    </marker>
+    <marker id="arrow-tertiary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-tertiary-stroke)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-accent-stroke)"/>
+    </marker>
+    <marker id="arrow-highlight" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-highlight-stroke)"/>
+    </marker>
+    <marker id="arrow-connector" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-connector-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="var(--bg)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+
+  <!-- Title Header -->
+  <text x="36" y="34" fill="var(--text)" font-size="19" font-weight="700">Moshi &amp; PersonaPlex：双轴神经架构与 17 路 1-Frame 声学延迟</text>
+  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">80 ms (12.5 Hz) 统一声学时钟 · 17 路并行流嵌入求和 → 7B Temporal 主干 → 6L Depth 逐码本自回归</text>
+
+  <!-- ==================== LEFT PANEL: ARCHITECTURE ==================== -->
+  <rect x="36" y="70" width="772" height="768" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="54" y="92" fill="var(--text)" font-size="12.5" font-weight="700">A. 神经网络数据流（单个 80 ms 时间步 s，自下而上）</text>
+
+  <!-- Top Output Bar -->
+  <rect x="296" y="106" width="494" height="52" rx="10" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.8"/>
+  <text x="543" y="128" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">反延迟对齐 (合并列 t 语义 + 列 t+1 声学) → Mimi 流式解码</text>
+  <text x="543" y="146" fill="var(--text-muted)" font-size="10.5" text-anchor="middle">24 kHz 单声道 PCM (1,920 samples) → Opus WebSocket 0x01 回传</text>
+
+  <!-- Live Text Caption Output -->
+  <rect x="54" y="168" width="210" height="68" rx="10" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.6"/>
+  <text x="159" y="191" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">实时文字流 W[s]</text>
+  <text x="159" y="209" fill="var(--text-muted)" font-size="10" text-anchor="middle">过滤 PAD(3) 与 EPAD(0)</text>
+  <text x="159" y="225" fill="var(--text-muted)" font-size="10" text-anchor="middle">WebSocket 0x02 UTF-8 字幕</text>
+
+  <!-- Depth Transformer Region -->
+  <rect x="296" y="194" width="494" height="202" rx="12" fill="var(--color-tertiary-fill)" fill-opacity="0.20" stroke="var(--color-tertiary-stroke)" stroke-width="1.8" stroke-dasharray="7,4"/>
+  <text x="310" y="214" fill="var(--color-tertiary-stroke)" font-size="11" font-weight="700">DEPTH TRANSFORMER（6L · d=1024 · 16H · 每帧重置无跨帧 KV）</text>
+  <text x="310" y="232" fill="var(--text-muted)" font-size="10">第 k 步输入：P_k · z_s + E_(k-1)(上一步 token) · 各深度步权重独立</text>
+
+  <!-- Depth Step k=1 -->
+  <rect x="310" y="248" width="108" height="128" rx="8" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.6"/>
+  <text x="364" y="268" fill="var(--color-primary-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">Depth k = 1</text>
+  <text x="364" y="287" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">输入 W[s]</text>
+  <line x1="322" y1="298" x2="406" y2="298" stroke="var(--color-primary-stroke)" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="364" y="317" fill="var(--text)" font-size="10" text-anchor="middle">助手语义码</text>
+  <text x="364" y="338" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">A[s, 0]</text>
+  <text x="364" y="357" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">2,048 类</text>
+
+  <!-- Depth Step k=2 -->
+  <rect x="436" y="248" width="108" height="128" rx="8" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.6"/>
+  <text x="490" y="268" fill="var(--color-highlight-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">Depth k = 2</text>
+  <text x="490" y="287" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">输入 A[s, 0]</text>
+  <line x1="448" y1="298" x2="532" y2="298" stroke="var(--color-highlight-stroke)" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="490" y="317" fill="var(--text)" font-size="10" text-anchor="middle">助手声学 1</text>
+  <text x="490" y="338" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">A[s-1, 1]</text>
+  <text x="490" y="357" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">d = 1 延迟</text>
+
+  <!-- Depth Step k=3..8 -->
+  <rect x="562" y="248" width="106" height="128" rx="8" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.6"/>
+  <text x="615" y="268" fill="var(--color-highlight-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">k = 3 … 8</text>
+  <text x="615" y="287" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">逐码本自回归</text>
+  <line x1="574" y1="298" x2="656" y2="298" stroke="var(--color-highlight-stroke)" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="615" y="317" fill="var(--text)" font-size="10" text-anchor="middle">助手声学 2..7</text>
+  <text x="615" y="338" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">A[s-1, 2:7]</text>
+  <text x="615" y="357" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">Moshi 止于 8</text>
+
+  <!-- Depth Step k=9..16 (PersonaPlex) -->
+  <rect x="686" y="248" width="90" height="128" rx="8" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text x="731" y="268" fill="var(--color-secondary-stroke)" font-size="10" font-weight="700" text-anchor="middle">k = 9..16</text>
+  <text x="731" y="287" fill="var(--text-muted)" font-size="9" text-anchor="middle">PersonaPlex</text>
+  <line x1="696" y1="298" x2="766" y2="298" stroke="var(--color-secondary-stroke)" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="731" y="317" fill="var(--text)" font-size="9.5" text-anchor="middle">用户轨迹</text>
+  <text x="731" y="336" fill="var(--text-muted)" font-size="9" text-anchor="middle">线上由真实</text>
+  <text x="731" y="353" fill="var(--text-muted)" font-size="9" text-anchor="middle">麦克风覆盖</text>
+
+  <!-- Horizontal Depth Chain Arrows -->
+  <line x1="418" y1="312" x2="434" y2="312" stroke="var(--color-tertiary-stroke)" stroke-width="1.8" marker-end="url(#arrow-tertiary)"/>
+  <line x1="544" y1="312" x2="560" y2="312" stroke="var(--color-tertiary-stroke)" stroke-width="1.8" marker-end="url(#arrow-tertiary)"/>
+  <line x1="668" y1="312" x2="684" y2="312" stroke="var(--color-secondary-stroke)" stroke-width="1.6" stroke-dasharray="3,2" marker-end="url(#arrow-secondary)"/>
+
+  <!-- Arrow from Depth up to Anti-Delay + Mimi Decode -->
+  <line x1="543" y1="194" x2="543" y2="160" stroke="var(--color-primary-stroke)" stroke-width="2" marker-end="url(#arrow-primary)"/>
+
+  <!-- Text Linear Head Box -->
+  <rect x="54" y="294" width="210" height="84" rx="10" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.8"/>
+  <text x="159" y="317" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">Text Head (W_text)</text>
+  <text x="159" y="336" fill="var(--text-muted)" font-size="10" text-anchor="middle">4096 → 32,000 logits</text>
+  <text x="159" y="354" fill="var(--text-muted)" font-size="10" text-anchor="middle">先于音频采样 W[s]</text>
+  <text x="159" y="370" fill="var(--color-accent-stroke)" font-size="9.5" text-anchor="middle">temp=0.7 · top_k=25</text>
+
+  <!-- Arrow Text Head -> Caption -->
+  <line x1="159" y1="294" x2="159" y2="238" stroke="var(--color-accent-stroke)" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+  <!-- Arrow Text Head -> Depth k=1 -->
+  <line x1="264" y1="336" x2="308" y2="336" stroke="var(--color-accent-stroke)" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+  <rect x="266" y="316" width="38" height="16" rx="3" fill="var(--mask)"/>
+  <text x="285" y="328" fill="var(--color-accent-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">W[s]</text>
+
+  <!-- Temporal Transformer Outer Box -->
+  <rect x="134" y="454" width="656" height="158" rx="12" fill="var(--color-highlight-fill)" fill-opacity="0.18" stroke="var(--color-highlight-stroke)" stroke-width="1.8" stroke-dasharray="8,4"/>
+  <text x="150" y="474" fill="var(--color-highlight-stroke)" font-size="11.5" font-weight="700">TEMPORAL TRANSFORMER（× 32 层 · 6.97B · Helium 初始化）</text>
+
+  <!-- Temporal Core Box -->
+  <rect x="150" y="488" width="336" height="108" rx="9" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.6"/>
+  <text x="318" y="511" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">Causal Self-Attention + SiLU Gated FFN</text>
+  <text x="318" y="531" fill="var(--text-muted)" font-size="10.5" text-anchor="middle">d = 4096 · 32 Q / 32 KV 头 (dim=128) · RoPE</text>
+  <text x="318" y="550" fill="var(--text-muted)" font-size="10.5" text-anchor="middle">RMSNorm (f32) · 门控中间宽 11,264</text>
+  <text x="318" y="576" fill="var(--color-highlight-stroke)" font-size="11" font-weight="700" text-anchor="middle">输出跨帧隐藏态 z_s [B, 1, 4096]</text>
+
+  <!-- KV Cache Box -->
+  <rect x="512" y="488" width="262" height="108" rx="9" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.5"/>
+  <text x="643" y="511" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">跨帧滑动 KV Cache</text>
+  <text x="643" y="532" fill="var(--text-muted)" font-size="10" text-anchor="middle">Moshi：3,000 帧 (240 s)</text>
+  <text x="643" y="551" fill="var(--text-muted)" font-size="10" text-anchor="middle">PersonaPlex：2,048 帧 (163.84 s)</text>
+  <text x="643" y="572" fill="var(--color-tertiary-stroke)" font-size="9.5" text-anchor="middle">PinnedRingKVCache 钉住 ≤512 帧前缀</text>
+
+  <!-- Bidirectional arrow Core <-> KV -->
+  <line x1="486" y1="542" x2="510" y2="542" stroke="var(--color-highlight-stroke)" stroke-width="1.8" marker-end="url(#arrow-highlight)"/>
+  <line x1="512" y1="556" x2="488" y2="556" stroke="var(--arrow)" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Split Routing from z_s -->
+  <path d="M 318 454 L 318 424 L 159 424 L 159 380" fill="none" stroke="var(--color-highlight-stroke)" stroke-width="2" marker-end="url(#arrow-highlight)"/>
+  <path d="M 318 424 L 543 424 L 543 398" fill="none" stroke="var(--color-highlight-stroke)" stroke-width="2" marker-end="url(#arrow-highlight)"/>
+  <rect x="386" y="413" width="112" height="20" rx="4" fill="var(--mask)"/>
+  <text x="442" y="427" fill="var(--color-highlight-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">z_s [B, 1, 4096]</text>
+
+  <!-- Sum Node (+) -->
+  <circle cx="420" cy="656" r="18" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="2"/>
+  <text x="420" y="662" fill="var(--text)" font-size="20" font-weight="700" text-anchor="middle">+</text>
+  <line x1="420" y1="638" x2="420" y2="614" stroke="var(--color-highlight-stroke)" stroke-width="2" marker-end="url(#arrow-highlight)"/>
+  <text x="450" y="652" fill="var(--text)" font-size="11" font-weight="700">17 路嵌入逐元素相加 → [B, 1, 4096]</text>
+  <text x="450" y="670" fill="var(--text-muted)" font-size="10">每 80 ms 主干仅走 1 步，无需把序列拉长 17 倍</text>
+
+  <!-- 17 Parallel Input Streams (Bottom) -->
+  <!-- Stream 1: Text -->
+  <rect x="54" y="714" width="184" height="84" rx="9" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.6"/>
+  <text x="146" y="736" fill="var(--color-accent-stroke)" font-size="11" font-weight="700" text-anchor="middle">助手文本（1 路）</text>
+  <text x="146" y="756" fill="var(--text)" font-size="10.5" text-anchor="middle">W[s-1]</text>
+  <text x="146" y="774" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">Emb: 32,001 × 4096</text>
+  <text x="146" y="790" fill="var(--text-muted)" font-size="9" text-anchor="middle">含起始哨兵 32000</text>
+
+  <!-- Stream 2: Assistant Audio -->
+  <rect x="252" y="714" width="260" height="84" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.6"/>
+  <text x="382" y="736" fill="var(--color-primary-stroke)" font-size="11" font-weight="700" text-anchor="middle">助手音频反馈（8 路）</text>
+  <text x="382" y="756" fill="var(--text)" font-size="10.5" text-anchor="middle">A[s-1, 0] + A[s-2, 1:7]</text>
+  <text x="382" y="774" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">8 × Emb (2,049 × 4096)</text>
+  <text x="382" y="790" fill="var(--text-muted)" font-size="9" text-anchor="middle">1 语义 (d=0) + 7 声学 (d=1)</text>
+
+  <!-- Stream 3: User Audio -->
+  <rect x="526" y="714" width="264" height="84" rx="9" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="658" y="736" fill="var(--color-secondary-stroke)" font-size="11" font-weight="700" text-anchor="middle">用户麦克风流（8 路）</text>
+  <text x="658" y="756" fill="var(--text)" font-size="10.5" text-anchor="middle">U[s-1, 0] + U[s-2, 1:7]</text>
+  <text x="658" y="774" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">8 × Emb (2,049 × 4096)</text>
+  <text x="658" y="790" fill="var(--text-muted)" font-size="9" text-anchor="middle">来自 24 kHz PCM → Mimi Encode</text>
+
+  <!-- Bottom note -->
+  <text x="420" y="822" fill="var(--text-muted)" font-size="10" text-anchor="middle">注：冷启动缺列由 INIT_T (32000) / INIT_A (2048) 占位；每帧用户新语音经下一列 Temporal 历史影响助手决策</text>
+
+  <!-- Input Bus Arrows to + -->
+  <path d="M 146 714 L 146 694 L 408 694 L 408 674" fill="none" stroke="var(--color-accent-stroke)" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+  <path d="M 382 714 L 382 694 L 420 694 L 420 676" fill="none" stroke="var(--color-primary-stroke)" stroke-width="1.6" marker-end="url(#arrow-primary)"/>
+  <path d="M 658 714 L 658 694 L 432 694 L 432 674" fill="none" stroke="var(--color-secondary-stroke)" stroke-width="1.6" marker-end="url(#arrow-secondary)"/>
+
+
+  <!-- ==================== RIGHT PANEL: 17-STREAM 1-FRAME DELAY GRID ==================== -->
+  <rect x="826" y="70" width="578" height="768" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="844" y="92" fill="var(--text)" font-size="12.5" font-weight="700">B. 17 路平行流与 1-Frame 声学延迟网格</text>
+  <text x="844" y="112" fill="var(--text-muted)" font-size="10.5">delays = [0,  0,1,1,1,1,1,1,1,  0,1,1,1,1,1,1,1]（每列 = 80 ms）</text>
+
+  <!-- Grid Column Headers -->
+  <text x="914" y="146" fill="var(--text-muted)" font-size="10" font-weight="700" text-anchor="middle">流通道 / 延迟</text>
+  <text x="1038" y="140" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">列 s = 0</text>
+  <text x="1038" y="154" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">0 ms</text>
+  <text x="1136" y="140" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">列 s = 1</text>
+  <text x="1136" y="154" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">80 ms</text>
+  <text x="1234" y="140" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">列 s = 2</text>
+  <text x="1234" y="154" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">160 ms</text>
+  <text x="1332" y="140" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">列 s = 3</text>
+  <text x="1332" y="154" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">240 ms</text>
+
+  <!-- Row 0: Assistant Text -->
+  <rect x="844" y="166" width="140" height="58" rx="6" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.2"/>
+  <text x="914" y="191" fill="var(--color-accent-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">行 0 · 助手文本</text>
+  <text x="914" y="210" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">delay d = 0</text>
+
+  <rect x="994" y="166" width="88" height="58" rx="6" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.4"/>
+  <text x="1038" y="192" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">W[0]</text>
+  <text x="1038" y="210" fill="var(--text-muted)" font-size="9" text-anchor="middle">词 / EPAD</text>
+
+  <rect x="1092" y="166" width="88" height="58" rx="6" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.4"/>
+  <text x="1136" y="192" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">W[1]</text>
+  <text x="1136" y="210" fill="var(--text-muted)" font-size="9" text-anchor="middle">词 / PAD</text>
+
+  <rect x="1190" y="166" width="88" height="58" rx="6" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.4"/>
+  <text x="1234" y="192" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">W[2]</text>
+  <text x="1234" y="210" fill="var(--text-muted)" font-size="9" text-anchor="middle">词 / PAD</text>
+
+  <rect x="1288" y="166" width="88" height="58" rx="6" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.4"/>
+  <text x="1332" y="192" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">W[3]</text>
+  <text x="1332" y="210" fill="var(--text-muted)" font-size="9" text-anchor="middle">词 / PAD</text>
+
+  <!-- Row 1: Assistant Semantic -->
+  <rect x="844" y="236" width="140" height="58" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.2"/>
+  <text x="914" y="261" fill="var(--color-primary-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">行 1 · 助手语义</text>
+  <text x="914" y="280" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">q=0 · delay d = 0</text>
+
+  <!-- Highlighted A[0,0] -->
+  <rect x="994" y="236" width="88" height="58" rx="6" fill="var(--color-connector-fill)" stroke="var(--color-connector-stroke)" stroke-width="2.4"/>
+  <text x="1038" y="262" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">A[0, 0]</text>
+  <text x="1038" y="280" fill="var(--color-connector-stroke)" font-size="9" font-weight="700" text-anchor="middle">物理帧 t=0</text>
+
+  <rect x="1092" y="236" width="88" height="58" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.4"/>
+  <text x="1136" y="268" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">A[1, 0]</text>
+
+  <rect x="1190" y="236" width="88" height="58" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.4"/>
+  <text x="1234" y="268" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">A[2, 0]</text>
+
+  <rect x="1288" y="236" width="88" height="58" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.4"/>
+  <text x="1332" y="268" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">A[3, 0]</text>
+
+  <!-- Row 2: Assistant Acoustic 1..7 -->
+  <rect x="844" y="306" width="140" height="58" rx="6" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.2"/>
+  <text x="914" y="331" fill="var(--color-highlight-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">行 2..8 · 助手声学</text>
+  <text x="914" y="350" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">q=1..7 · delay d = 1</text>
+
+  <rect x="994" y="306" width="88" height="58" rx="6" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="1038" y="332" fill="var(--text-muted)" font-size="10.5" font-weight="700" text-anchor="middle">INIT_A</text>
+  <text x="1038" y="350" fill="var(--text-muted)" font-size="9" text-anchor="middle">(ID = 2048)</text>
+
+  <!-- Highlighted A[0,1:7] -->
+  <rect x="1092" y="306" width="88" height="58" rx="6" fill="var(--color-connector-fill)" stroke="var(--color-connector-stroke)" stroke-width="2.4"/>
+  <text x="1136" y="332" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">A[0, 1:7]</text>
+  <text x="1136" y="350" fill="var(--color-connector-stroke)" font-size="9" font-weight="700" text-anchor="middle">物理帧 t=0</text>
+
+  <rect x="1190" y="306" width="88" height="58" rx="6" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.4"/>
+  <text x="1234" y="338" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">A[1, 1:7]</text>
+
+  <rect x="1288" y="306" width="88" height="58" rx="6" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.4"/>
+  <text x="1332" y="338" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">A[2, 1:7]</text>
+
+  <!-- Diagonal alignment link A[0,0] -> A[0,1:7] -->
+  <path d="M 1082 280 L 1094 316" fill="none" stroke="var(--color-connector-stroke)" stroke-width="2.6" marker-end="url(#arrow-connector)"/>
+
+  <!-- Row 3: User Semantic -->
+  <rect x="844" y="382" width="140" height="58" rx="6" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.2"/>
+  <text x="914" y="407" fill="var(--color-secondary-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">行 9 · 用户语义</text>
+  <text x="914" y="426" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">q=0 · delay d = 0</text>
+
+  <rect x="994" y="382" width="88" height="58" rx="6" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+  <text x="1038" y="414" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">U[0, 0]</text>
+
+  <rect x="1092" y="382" width="88" height="58" rx="6" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+  <text x="1136" y="414" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">U[1, 0]</text>
+
+  <rect x="1190" y="382" width="88" height="58" rx="6" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+  <text x="1234" y="414" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">U[2, 0]</text>
+
+  <rect x="1288" y="382" width="88" height="58" rx="6" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+  <text x="1332" y="414" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">U[3, 0]</text>
+
+  <!-- Row 4: User Acoustic 1..7 -->
+  <rect x="844" y="452" width="140" height="58" rx="6" fill="var(--color-secondary-fill)" fill-opacity="0.7" stroke="var(--color-secondary-stroke)" stroke-width="1.2"/>
+  <text x="914" y="477" fill="var(--color-secondary-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">行 10..16 · 用户声学</text>
+  <text x="914" y="496" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">q=1..7 · delay d = 1</text>
+
+  <rect x="994" y="452" width="88" height="58" rx="6" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="1038" y="478" fill="var(--text-muted)" font-size="10.5" font-weight="700" text-anchor="middle">INIT_A</text>
+  <text x="1038" y="496" fill="var(--text-muted)" font-size="9" text-anchor="middle">(ID = 2048)</text>
+
+  <rect x="1092" y="452" width="88" height="58" rx="6" fill="var(--color-secondary-fill)" fill-opacity="0.7" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+  <text x="1136" y="484" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">U[0, 1:7]</text>
+
+  <rect x="1190" y="452" width="88" height="58" rx="6" fill="var(--color-secondary-fill)" fill-opacity="0.7" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+  <text x="1234" y="484" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">U[1, 1:7]</text>
+
+  <rect x="1288" y="452" width="88" height="58" rx="6" fill="var(--color-secondary-fill)" fill-opacity="0.7" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+  <text x="1332" y="484" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">U[2, 1:7]</text>
+
+  <!-- Explanation Card 1: Why 1-frame delay & 160 ms -->
+  <rect x="844" y="532" width="540" height="140" rx="10" fill="var(--color-connector-fill)" fill-opacity="0.35" stroke="var(--color-connector-stroke)" stroke-width="1.6"/>
+  <text x="860" y="556" fill="var(--color-connector-stroke)" font-size="11.5" font-weight="700">为什么声学码要晚 1 帧？理论 160 ms 延迟怎么来的？</text>
+  <text x="860" y="579" fill="var(--text)" font-size="10.5">1. 先定语义：列 0 生成 W[0] 与语义码 A[0,0]，进入 Temporal 历史；</text>
+  <text x="860" y="601" fill="var(--text)" font-size="10.5">2. 晚 1 拍补音色：列 1 依据完整 W[0] 和 A[0,0] 预测 A[0,1:7]；</text>
+  <text x="860" y="623" fill="var(--text)" font-size="10.5">3. 反延迟重组：物理帧 t=0 凑齐橙色两格，即可送 Mimi 还原波形。</text>
+  <rect x="860" y="635" width="508" height="26" rx="6" fill="var(--mask)" stroke="var(--color-connector-stroke)" stroke-width="1"/>
+  <text x="1114" y="652" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">架构延迟 = 80 ms (首帧) + 80 ms (声学 d=1) = 160 ms（L4 实测 ~200 ms）</text>
+
+  <!-- Explanation Card 2: Tradeoffs -->
+  <rect x="844" y="688" width="540" height="134" rx="10" fill="var(--color-alert-fill)" fill-opacity="0.35" stroke="var(--color-alert-stroke)" stroke-width="1.5"/>
+  <text x="860" y="712" fill="var(--color-alert-stroke)" font-size="11.5" font-weight="700">80 ms 硬时钟的结构边界（为何难直接加视频 / 长 CoT）</text>
+  <text x="860" y="736" fill="var(--text)" font-size="10.5">• 文本带宽锁死：每 80 ms 最多吐 1 个 SP（上限 12.5 tok/s）</text>
+  <text x="860" y="756" fill="var(--text-muted)" font-size="10">  → 写 512 token 思考或代码至少硬耗 40.96 s，且挤占发声轨</text>
+  <text x="860" y="780" fill="var(--text)" font-size="10.5">• 视频难展平：每帧加 m 个视觉 token 会让主干长度暴涨 (1+m)T</text>
+  <text x="860" y="803" fill="var(--text)" font-size="10.5">• 无显式硬停播事件：靠后续帧自然转 PAD + 近静音（端侧缓冲 80–100 ms）</text>
+</svg>

@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 650">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-grid: #1e293b;
+      --mask: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --arrow: #64748b;
+      --color-primary-fill: rgba(8,51,68,0.48);
+      --color-primary-stroke: #22d3ee;
+      --color-secondary-fill: rgba(6,78,59,0.48);
+      --color-secondary-stroke: #34d399;
+      --color-tertiary-fill: rgba(76,29,149,0.45);
+      --color-tertiary-stroke: #a78bfa;
+      --color-accent-fill: rgba(120,53,15,0.40);
+      --color-accent-stroke: #fbbf24;
+      --color-alert-fill: rgba(136,19,55,0.42);
+      --color-alert-stroke: #fb7185;
+      --color-connector-fill: rgba(251,146,60,0.28);
+      --color-connector-stroke: #fb923c;
+      --color-neutral-fill: rgba(30,41,59,0.72);
+      --color-neutral-stroke: #64748b;
+      --color-highlight-fill: rgba(59,130,246,0.30);
+      --color-highlight-stroke: #60a5fa;
+    }
+    text {
+      font-family: 'JetBrains Mono', 'SF Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+    }
+  </style>
+
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arrow-primary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-primary-stroke)"/>
+    </marker>
+    <marker id="arrow-secondary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-secondary-stroke)"/>
+    </marker>
+    <marker id="arrow-tertiary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-tertiary-stroke)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-accent-stroke)"/>
+    </marker>
+    <marker id="arrow-highlight" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-highlight-stroke)"/>
+    </marker>
+    <marker id="arrow-connector" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-connector-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="var(--bg)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+
+  <!-- Title -->
+  <text x="36" y="34" fill="var(--text)" font-size="19" font-weight="700">Mimi 流式编解码器（Split-RVQ）&amp; PersonaPlex 混合系统前缀</text>
+  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">上：24 kHz → 12.5 Hz (1.1 kbps) 因果音频编码与训练期 WavLM 语义蒸馏 ｜ 下：音色+角色零样本条件预填时序</text>
+
+  <!-- ==================== TOP PANEL: MIMI CODEC ==================== -->
+  <rect x="36" y="70" width="1368" height="278" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="54" y="94" fill="var(--text)" font-size="12.5" font-weight="700">A. Mimi 因果流式语音编解码器（单步输入/输出：1,920 samples = 80 ms @ 24 kHz）</text>
+
+  <!-- WavLM Teacher (Training-only) -->
+  <rect x="656" y="106" width="336" height="48" rx="8" fill="var(--color-connector-fill)" fill-opacity="0.4" stroke="var(--color-connector-stroke)" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="824" y="126" fill="var(--color-connector-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">仅训练期教师：16 kHz WavLM (50 Hz → AvgPool 12.5 Hz)</text>
+  <text x="824" y="144" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">1024 维特征与第 1 码本线性投影计算 Cosine Distance（推理丢弃）</text>
+
+  <!-- Input PCM -->
+  <rect x="52" y="196" width="118" height="82" rx="9" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="111" y="223" fill="var(--color-secondary-stroke)" font-size="11" font-weight="700" text-anchor="middle">24 kHz PCM</text>
+  <text x="111" y="244" fill="var(--text)" font-size="10" text-anchor="middle">1,920 samples</text>
+  <text x="111" y="262" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">每帧 80 ms</text>
+
+  <!-- SEANet Enc -->
+  <rect x="192" y="196" width="128" height="82" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.6"/>
+  <text x="256" y="220" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">因果 SEANet</text>
+  <text x="256" y="240" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">步幅 4×5×6×8</text>
+  <text x="256" y="259" fill="var(--color-primary-stroke)" font-size="10" font-weight="700" text-anchor="middle">→ 25 Hz (512d)</text>
+
+  <!-- Enc Transformer -->
+  <rect x="342" y="196" width="142" height="82" rx="9" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.6"/>
+  <text x="413" y="220" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">编码 Transformer</text>
+  <text x="413" y="240" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">8L · 8H · d=512</text>
+  <text x="413" y="259" fill="var(--color-highlight-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">250 帧 KV (= 10 s)</text>
+
+  <!-- 2x Downsample -->
+  <rect x="506" y="206" width="84" height="62" rx="8" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.5"/>
+  <text x="548" y="233" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">2× 下采样</text>
+  <text x="548" y="252" fill="var(--color-primary-stroke)" font-size="10" font-weight="700" text-anchor="middle">12.5 Hz</text>
+
+  <!-- Split RVQ Box -->
+  <rect x="614" y="166" width="276" height="164" rx="11" fill="var(--color-tertiary-fill)" fill-opacity="0.22" stroke="var(--color-tertiary-stroke)" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="628" y="185" fill="var(--color-tertiary-stroke)" font-size="10.5" font-weight="700">Split RVQ（独立投影 512→256→512）</text>
+
+  <!-- Semantic VQ -->
+  <rect x="630" y="196" width="244" height="54" rx="8" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.6"/>
+  <text x="752" y="218" fill="var(--color-accent-stroke)" font-size="11" font-weight="700" text-anchor="middle">语义 VQ（第 1 本 · 2,048 类）</text>
+  <text x="752" y="237" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">对齐语义内容 · 供 LM delay d = 0</text>
+
+  <!-- Acoustic RVQ -->
+  <rect x="630" y="264" width="244" height="54" rx="8" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.6"/>
+  <text x="752" y="286" fill="var(--color-highlight-stroke)" font-size="11" font-weight="700" text-anchor="middle">声学 RVQ（激活 7 本 / 权重 31 本）</text>
+  <text x="752" y="305" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">组内残差量化 · 8×11×12.5 = 1.1 kbps</text>
+
+  <!-- Teacher Arrow to Semantic VQ (routed cleanly right of Split RVQ header text) -->
+  <line x1="850" y1="154" x2="850" y2="194" stroke="var(--color-connector-stroke)" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow-connector)"/>
+
+  <!-- Reconstruct Sum (+) -->
+  <circle cx="928" cy="248" r="16" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.8"/>
+  <text x="928" y="254" fill="var(--text)" font-size="18" font-weight="700" text-anchor="middle">+</text>
+
+  <!-- 2x Upsample -->
+  <rect x="966" y="217" width="84" height="62" rx="8" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.5"/>
+  <text x="1008" y="244" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">2× 上采样</text>
+  <text x="1008" y="263" fill="var(--color-primary-stroke)" font-size="10" font-weight="700" text-anchor="middle">25 Hz</text>
+
+  <!-- Dec Transformer -->
+  <rect x="1072" y="207" width="142" height="82" rx="9" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.6"/>
+  <text x="1143" y="231" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">解码 Transformer</text>
+  <text x="1143" y="251" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">8L · 8H · d=512</text>
+  <text x="1143" y="270" fill="var(--color-highlight-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">250 帧 KV (= 10 s)</text>
+
+  <!-- SEANet Dec + Out PCM -->
+  <rect x="1236" y="207" width="150" height="82" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.6"/>
+  <text x="1311" y="231" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">SEANet 解码器</text>
+  <text x="1311" y="251" fill="var(--color-primary-stroke)" font-size="10" font-weight="700" text-anchor="middle">→ 24 kHz PCM</text>
+  <text x="1311" y="270" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">[B, 1, 1920] / 80 ms</text>
+
+  <!-- Connecting Arrows in Top Panel -->
+  <line x1="170" y1="237" x2="190" y2="237" stroke="var(--color-secondary-stroke)" stroke-width="1.8" marker-end="url(#arrow-secondary)"/>
+  <line x1="320" y1="237" x2="340" y2="237" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+  <line x1="484" y1="237" x2="504" y2="237" stroke="var(--color-highlight-stroke)" stroke-width="1.8" marker-end="url(#arrow-highlight)"/>
+  <!-- Split from 2x Down to Semantic & Acoustic -->
+  <path d="M 590 237 L 602 237 L 602 223 L 628 223" fill="none" stroke="var(--color-accent-stroke)" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+  <path d="M 602 237 L 602 291 L 628 291" fill="none" stroke="var(--color-highlight-stroke)" stroke-width="1.8" marker-end="url(#arrow-highlight)"/>
+  <!-- Merge to + -->
+  <path d="M 874 223 L 902 223 L 916 238" fill="none" stroke="var(--color-accent-stroke)" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+  <path d="M 874 291 L 902 291 L 916 260" fill="none" stroke="var(--color-highlight-stroke)" stroke-width="1.8" marker-end="url(#arrow-highlight)"/>
+  <line x1="944" y1="248" x2="964" y2="248" stroke="var(--color-tertiary-stroke)" stroke-width="1.8" marker-end="url(#arrow-tertiary)"/>
+  <line x1="1050" y1="248" x2="1070" y2="248" stroke="var(--color-highlight-stroke)" stroke-width="1.8" marker-end="url(#arrow-highlight)"/>
+  <line x1="1214" y1="248" x2="1234" y2="248" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+
+
+  <!-- ==================== BOTTOM PANEL: PERSONAPLEX HYBRID PROMPT ==================== -->
+  <rect x="36" y="366" width="1368" height="264" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="54" y="390" fill="var(--text)" font-size="12.5" font-weight="700">B. PersonaPlex Hybrid System Prompt 与 PinnedRingKVCache 预填时序（同为 17 路平行流）</text>
+
+  <!-- Column Headers -->
+  <text x="349" y="416" fill="var(--color-tertiary-stroke)" font-size="11" font-weight="700" text-anchor="middle">① 音色段 Voice（置前可复用 .pt）</text>
+  <text x="556" y="416" fill="var(--text-muted)" font-size="10.5" font-weight="700" text-anchor="middle">② Pause (6 帧 / 480 ms)</text>
+  <text x="794" y="416" fill="var(--color-accent-stroke)" font-size="11" font-weight="700" text-anchor="middle">③ 角色段 Role Prompt</text>
+  <text x="1032" y="416" fill="var(--text-muted)" font-size="10.5" font-weight="700" text-anchor="middle">④ Pause (6 帧 / 480 ms)</text>
+  <text x="1250" y="416" fill="var(--color-primary-stroke)" font-size="11" font-weight="700" text-anchor="middle">⑤ 实时全双工对话 (80 ms/步)</text>
+
+  <!-- Track Labels (Left) -->
+  <rect x="52" y="428" width="154" height="38" rx="6" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.2"/>
+  <text x="129" y="451" fill="var(--color-accent-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">行 0 · 助手文本</text>
+
+  <rect x="52" y="476" width="154" height="38" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.2"/>
+  <text x="129" y="499" fill="var(--color-primary-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">行 1..8 · 助手音频</text>
+
+  <rect x="52" y="524" width="154" height="38" rx="6" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.2"/>
+  <text x="129" y="547" fill="var(--color-secondary-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">行 9..16 · 用户音频</text>
+
+  <!-- Col 1: Voice Prompt (x=218..480, w=262) -->
+  <rect x="218" y="428" width="262" height="38" rx="6" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.2"/>
+  <text x="349" y="451" fill="var(--text-muted)" font-size="10.5" text-anchor="middle">PAD (ID = 3)</text>
+
+  <rect x="218" y="476" width="262" height="38" rx="6" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.6"/>
+  <text x="349" y="499" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">参考语音 Mimi 码（克隆音色）</text>
+
+  <rect x="218" y="524" width="262" height="38" rx="6" fill="var(--color-secondary-fill)" fill-opacity="0.65" stroke="var(--color-secondary-stroke)" stroke-width="1.2"/>
+  <text x="349" y="547" fill="var(--text)" font-size="10" text-anchor="middle">440 Hz SINE_TOKENS [430,1268,…]</text>
+
+  <!-- Col 2: Pause 1 (x=490..622, w=132) -->
+  <rect x="490" y="428" width="132" height="38" rx="6" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.2"/>
+  <text x="556" y="451" fill="var(--text-muted)" font-size="10" text-anchor="middle">PAD (3)</text>
+
+  <rect x="490" y="476" width="132" height="38" rx="6" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.2"/>
+  <text x="556" y="499" fill="var(--text-muted)" font-size="10" text-anchor="middle">SILENCE 码</text>
+
+  <rect x="490" y="524" width="132" height="38" rx="6" fill="var(--color-secondary-fill)" fill-opacity="0.65" stroke="var(--color-secondary-stroke)" stroke-width="1.2"/>
+  <text x="556" y="547" fill="var(--text)" font-size="10" text-anchor="middle">440 Hz SINE</text>
+
+  <!-- Col 3: Role Prompt (x=632..956, w=324) -->
+  <rect x="632" y="428" width="324" height="38" rx="6" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.6"/>
+  <text x="794" y="451" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">&lt;system&gt; 角色人设与规则 &lt;system&gt; [607,4831,578]</text>
+
+  <rect x="632" y="476" width="324" height="38" rx="6" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.2"/>
+  <text x="794" y="499" fill="var(--text-muted)" font-size="10" text-anchor="middle">SILENCE_TOKENS [948,243,1178,…]（逐帧静音）</text>
+
+  <rect x="632" y="524" width="324" height="38" rx="6" fill="var(--color-secondary-fill)" fill-opacity="0.65" stroke="var(--color-secondary-stroke)" stroke-width="1.2"/>
+  <text x="794" y="547" fill="var(--text)" font-size="10" text-anchor="middle">440 Hz SINE_TOKENS（全前缀占位用户流）</text>
+
+  <!-- Col 4: Pause 2 (x=966..1098, w=132) -->
+  <rect x="966" y="428" width="132" height="38" rx="6" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.2"/>
+  <text x="1032" y="451" fill="var(--text-muted)" font-size="10" text-anchor="middle">PAD (3)</text>
+
+  <rect x="966" y="476" width="132" height="38" rx="6" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.2"/>
+  <text x="1032" y="499" fill="var(--text-muted)" font-size="10" text-anchor="middle">SILENCE 码</text>
+
+  <rect x="966" y="524" width="132" height="38" rx="6" fill="var(--color-secondary-fill)" fill-opacity="0.65" stroke="var(--color-secondary-stroke)" stroke-width="1.2"/>
+  <text x="1032" y="547" fill="var(--text)" font-size="10" text-anchor="middle">440 Hz SINE</text>
+
+  <!-- Col 5: Live Duplex (x=1112..1388, w=276) -->
+  <rect x="1112" y="428" width="276" height="38" rx="6" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.6"/>
+  <text x="1250" y="451" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">模型生成 W[s] + PAD / EPAD</text>
+
+  <rect x="1112" y="476" width="276" height="38" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.6"/>
+  <text x="1250" y="499" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">模型生成助手语音 A[s]</text>
+
+  <rect x="1112" y="524" width="276" height="38" rx="6" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.8"/>
+  <text x="1250" y="547" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">真实麦克风实时编码 U[s]</text>
+
+  <!-- Vertical separator before Live -->
+  <line x1="1105" y1="422" x2="1105" y2="568" stroke="var(--color-primary-stroke)" stroke-width="2" stroke-dasharray="5,3"/>
+
+  <!-- Bottom Annotations -->
+  <rect x="218" y="576" width="880" height="36" rx="8" fill="var(--color-tertiary-fill)" fill-opacity="0.45" stroke="var(--color-tertiary-stroke)" stroke-width="1.4"/>
+  <text x="658" y="598" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">前缀区：训练 Loss 屏蔽 · 推理批量 Prefill（跳过 Text/Depth 头）· PinnedRingKVCache 钉住（≤512 帧 / 40.96 s）</text>
+
+  <rect x="1112" y="576" width="276" height="36" rx="8" fill="var(--color-highlight-fill)" fill-opacity="0.45" stroke="var(--color-highlight-stroke)" stroke-width="1.4"/>
+  <text x="1250" y="598" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">滚动对话窗：(2048 − n) / 12.5 s</text>
+</svg>

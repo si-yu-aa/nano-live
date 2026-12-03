@@ -2,201 +2,224 @@
 
 [← 深度拆解总览](README.md) · [中文首页](../../README_CN.md) · [下一篇：02 MiniCPM-o & LWS →](02_minicpm_o_and_lws.md)
 
-> **一句话定位**：Moshi 证明了“无需外挂 VAD、在 80 ms 统一声学时钟上用单模型同时建模用户流与助手流”可以把原生全双工压到 **200 ms** 级实际延迟；PersonaPlex 在同一套架构上补上了零样本音色克隆与角色控制（Hybrid System Prompt），但这个派系的原生接口不包含异步工具或显式停播取消协议。
+> **30 秒看懂这一派在干什么**  
+> 传统语音助手像**对讲机**：你说话 → 裁判（VAD）听见静音猜你说完了 → 转文字 → 大模型想完 → 念出来。只要你停顿半秒想词、顺口“嗯”一声、或者中途插话，对讲机立刻卡壳。  
+> **Moshi（Kyutai, 2024）** 彻底扔掉了对讲机：它把双人通话变成一条**每隔 80 ms 走一格的双轨乐谱**，同一时刻既吃进你的声音，又吐出助手的声音，天生就能抢话、附和、边听边说，把延迟压到了 **~200 ms**。  
+> **PersonaPlex（NVIDIA, 2026）** 则在 Moshi 这套框架上补上了最实用的短板——给这台“纯语音引擎”加上了**零样本换音色**和**系统人设提示词（System Prompt）**。
 
 ---
 
-## 1. 基本信息与四维能力坐标
+## 1. 先立全景：它俩各自解决什么问题？
 
-| 项目 | Kyutai Moshi | NVIDIA PersonaPlex |
+在进入架构前，先用一张表摸清两代模型的身份和真实能力边界（所有代码定位对应固定提交：Moshi [`e6a55d2`](https://github.com/kyutai-labs/moshi/tree/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362)、PersonaPlex [`5eaf657`](https://github.com/NVIDIA/personaplex/tree/5eaf65760b25b076478166b62a7b84c44bb81124)）：
+
+| 维度 | Kyutai Moshi（2024） | NVIDIA PersonaPlex（2026） |
 | :--- | :--- | :--- |
-| **论文与时间** | [*Moshi: a speech-text foundation model for real-time dialogue*](https://arxiv.org/abs/2410.00037)（原型演示 2024-07-03，arXiv v1 2024-09-17，v2 2024-10-02） | [*PersonaPlex: Voice and Role Control for Full Duplex Conversational Speech Models*](https://arxiv.org/abs/2602.06053)（arXiv v1 2026-01-14，项目页 2026-01-15） |
-| **机构与核心作者** | Kyutai（Alexandre Défossez、Laurent Mazaré、Manu Orsini、Neil Zeghidour 等） | NVIDIA ADLR（Rajarshi Roy、Jonathan Raiman、Sang-gil Lee、Bryan Catanzaro 等） |
-| **开源状态** | 代码 MIT（Python/Web）/ Apache（Rust）；Moshiko、Moshika、Mimi 权重 CC BY 4.0（[kyutai-labs/moshi](https://github.com/kyutai-labs/moshi) · [moshiko-pytorch-bf16](https://huggingface.co/kyutai/moshiko-pytorch-bf16)） | 代码 MIT；`nvidia/personaplex-7b-v1` 按 NVIDIA Open Model License 开放下载（[NVIDIA/personaplex](https://github.com/NVIDIA/personaplex) · [personaplex-7b-v1](https://huggingface.co/nvidia/personaplex-7b-v1)） |
-| **流式收发** | **支持**：麦克风 PCM 连续编码，助手 PCM 与逐帧文本同步流式输出 | **支持**：会话前先批量预填 Hybrid System Prompt，随后全双工并发收发 |
-| **全双工话权** | **原生自主**：无 VAD 轮次门控，用户说话时模型照常逐帧输出静音、附和或重叠语音 | **原生自主 + 角色/音色条件化**：在 Moshi 机制上受前缀角色与参考音色约束 |
-| **打断与取消** | **行为级软打断**：持续输入改变后续帧分布；WebSocket 协议只有音频/文本帧，**无逐回复 `cancel` 或播放清队列事件** | **行为级软打断**（在 Full-Duplex-Bench 专项优化）；服务端 `task.cancel()` 仅用于连接断开清理 |
-| **异步思考与工具** | **无独立通道**：`Inner Monologue` 是与发声同步对齐的文本轨，并非静默 CoT，无工具调用协议 | **无独立通道**：角色 prompt 承载业务规则，外部工具集成在论文 §5 列为未来工作 |
-
-> **核验说明**：下述源码位置对应固定提交 Moshi [`e6a55d2`](https://github.com/kyutai-labs/moshi/tree/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362) 与 PersonaPlex [`5eaf657`](https://github.com/NVIDIA/personaplex/tree/5eaf65760b25b076478166b62a7b84c44bb81124)，Python 路径均相对于 `moshi/moshi/`。
+| **出处与开源** | [arXiv:2410.00037](https://arxiv.org/abs/2410.00037) · [kyutai-labs/moshi](https://github.com/kyutai-labs/moshi) · [权重](https://huggingface.co/kyutai/moshiko-pytorch-bf16)（代码 MIT/Apache，权重 CC BY 4.0） | [arXiv:2602.06053](https://arxiv.org/abs/2602.06053) · [NVIDIA/personaplex](https://github.com/NVIDIA/personaplex) · [权重](https://huggingface.co/nvidia/personaplex-7b-v1)（代码 MIT，权重 NVIDIA Open Model License） |
+| **核心突破** | 首创 **80 ms 平行双流全双工**：无外挂 VAD，单模型同时听和说 | 在 Moshi 上引入 **Hybrid System Prompt**：通话前喂一段参考音频 + 角色文本，即可动态换声音、换人设 |
+| **全双工话权** | **原生自主**：你说话时模型也在每 80 ms 推进，自己决定继续静音、回一句“嗯嗯”还是直接开口 | **原生自主 + 受人设约束**：进一步大幅降低用户短停顿时的“误抢话” |
+| **打断怎么发生** | **软停播**：新声音持续输入，模型在后续帧里自己停嘴转为近静音；**WebSocket 协议没有显式 `cancel` 或清队列指令** | 同左，在 Full-Duplex-Bench 上重点微调了打断后的话题切换质量 |
+| **思考与工具** | **没有独立通道**：它的“内心独白”只是和嘴型同步的文字轨，不能静默长考，也没接外部工具 | 同左，论文 §5 将外部工具集成列为后续工作 |
 
 ---
 
-## 2. 架构拆解与 80 ms 毫秒级时序
+## 2. 核心架构：一张“17 行乐谱”与双轴 Transformer
 
-### 2.1 Temporal Transformer + Depth Transformer 两级分解
+如果你没读过语音大模型论文，看 Moshi 只要抓住**三个循序渐进的问题**，整套结构瞬间就会通透。
 
-如果直接把 17 条并行流（1 条助手文本 + 8 条助手音频码本 + 8 条用户音频码本）摊平塞进一个标准自回归 Transformer，序列长度会暴涨 17 倍。Moshi 采用 RQ-Transformer 式的**时间轴 / 深度轴**两级分解（[Moshi §3.4.1](https://arxiv.org/html/2410.00037#S3.SS4.SSS1) · [`models/lm.py`](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/moshi/moshi/models/lm.py#L379)）：
+### 问题 1：为什么同一时刻会有“17 条平行流”？
 
-- **Temporal Transformer（主干）**：每个 80 ms 时间步把 17 路输入各自查表后**相加**为 1 个向量，主干每帧只推进 1 步，输出隐藏态 $z_s$ 与当前步的文本 logits $\ell_{s,0}$。
-- **Depth Transformer（深层音频头）**：在同一个时间步 $s$ 内部，以 $z_s$ 和刚刚采样出的文本 token $V_{s,0}$ 为起点，按深度步自回归预测本列的各路音频码本：
+把一段双人电话想象成一份**多声部乐谱**：横向是时间（每 80 ms 是一拍，即 12.5 Hz），纵向是同一拍里同时发生的 17 个符号：
+
+1. **8 行用户声音（`U[:, 0..7]`）**：你对着麦克风说的话，每 80 ms 被压缩成 8 个离散编号（1 个管“语义内容”，7 个管“音色与声学细节”）。
+2. **8 行助手声音（`A[:, 0..7]`）**：模型嘴里发出的声音，同样是每 80 ms 8 个离散编号。
+3. **1 行助手文字（`W`，论文叫 *Inner Monologue / 内心独白*）**：
+   - *新手最容易问*：既然已经是端到端语音模型了，为什么还要硬留一行文字？
+   - *答案非常硬核*：如果把这行文字去掉、让模型纯靠声音接龙，模型瞬间会“变傻”——Moshi 消融实验显示，去掉内心独白后，语音问答 Audio TriviaQA 会从 **22.8** 暴跌到 **7.3**！只有让模型在每一拍里**先吐出心里想说的词（文字），再顺着这个词发音（音频码）**，它才能保住纯文本预训练学到的知识与逻辑。
+
+### 问题 2：一拍有 17 个编号，为什么不直接摊平塞进一个 Transformer？
+
+如果把 17 个编号排成一排喂给常规 LLM，1 分钟对话的序列长度就会暴涨 **17 倍**，算力根本追不上每 80 ms 吐一帧的实时节拍。
+
+Moshi 借用了 RQ-Transformer 的思想，把大脑拆成**横纵两级**：
+- **横向大脑 — Temporal Transformer（7B 主干，32 层）**：每一拍先把 17 路输入各自查 Embedding 表后**直接相加成 1 个向量**，主干每 80 ms 只往前走 **1 步**，把历史对话全记在滑动 KV Cache 里，吐出一个总结了所有前文语境的隐状态 $z_s$，并立刻用线性头 $W_{\text{text}}$ 猜出这一拍要说的文字 $W_s$。
+- **纵向小脑 — Depth Transformer（小模型，6 层）**：拿到刚才的语境 $z_s$ 和刚猜出来的文字 $W_s$，在**这一拍内部**从上到下挨个生成 8 个助手音频编号（先猜第 1 个语义码，再猜第 2 个声学码……直到第 8 个）。这一拍算完，Depth 的内部缓存直接清零，不跨帧保留。
+
+用公式记下这两步分工（$V_s$ 表示第 $s$ 列的所有通道）：
 
 $$
 z_s = \mathrm{TrTemp}(V_0,\ldots,V_{s-1}), \qquad \ell_{s,0} = W_{\text{text}} z_s, \qquad \ell_{s,k} = \mathrm{TrDepth}(z_s, V_{s,0:k}) \quad (k > 0)
 $$
 
-源码中 Depth 第 $k$ 个位置的输入为 $P_k z_s + E_{k-1}(V_{s,k-1})$（无位置编码，靠**每个深度步独立的线性投影与 FFN 权重**区分码本层级），且跨帧不共享 Depth KV，每帧重置。
+### 问题 3：为什么声学码要“故意晚 1 拍”（1-Frame Acoustic Delay）？
+
+这是初学者最容易卡壳、但画成网格就一眼看懂的巧思。假设助手要在物理时间第 0 帧（`0~80 ms`）开口说第一个音：
+- 如果逼着模型在同一列里，刚定完大意（语义码 `A[0,0]`）就马上在 6 层小 Depth 里把 7 个声学细节全补齐，信息太赶、音质会变差；
+- Moshi 的做法是**把 7 个声学细节往右错开 1 格（delay `d=1`）**：
+  1. 在 **列 0（0 ms）**，模型只决定文字 `W[0]` 和语义码 **`A[0,0]`**（声学行暂时填起始占位符 `INIT_A`）；
+  2. 到了 **列 1（80 ms）**，刚才的 `W[0]` 和 `A[0,0]` 已经进入 7B 主干的历史里了，此时模型再从容补出第 0 帧的 7 个声学细节 **`A[0,1:7]`**；
+  3. 等列 1 一算完，把列 0 的语义码 + 列 1 的声学码拼在一起，**物理帧 `t=0` 就凑齐了 8 个编号**，立刻送去还原成波形！
+
+因此 Moshi 的**理论最低延迟**就是一道小学加法题：
+> **80 ms（录完第一帧用户声音）+ 80 ms（等声学码晚 1 拍凑齐）= 160 ms**（在单张 L4 GPU 上实测端到端最低约 **200 ms**）。
+
+下面这张图把刚才讲的 **双轴神经网络数据流（左）** 与 **17 路 1-Frame 延迟网格（右）** 完整对应起来，对照上面的三步就能一目了然：
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/deep_dives/01_moshi_architecture.dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="../../assets/deep_dives/01_moshi_architecture.light.png">
+    <img alt="Moshi and PersonaPlex Two-Axis Architecture and 17-Stream 1-Frame Delay Grid" src="../../assets/deep_dives/01_moshi_architecture.light.png" width="100%">
+  </picture>
+</p>
+
+<details>
+<summary><b>展开查看：Moshi 与 PersonaPlex 精确参数规格表（已与官方 Safetensors 逐矩阵核验）</b></summary>
 
 | 架构参数 | Moshi（`moshiko-pytorch-bf16`） | PersonaPlex（`personaplex-7b-v1`） |
 | :--- | :--- | :--- |
 | **Temporal 主干** | 32 层，宽 4096，32 Q / 32 KV 头（head dim 128），RoPE（`max_period=10000`），RMSNorm，SiLU 门控中间宽 11264（Helium 初始化） | 同左（从 Moshi 权重微调） |
 | **Temporal 上下文窗口** | **3,000 帧 = 240 s**（4 分钟） | **2,048 帧 = 163.84 s**（含固定系统前缀） |
-| **Depth 音频头** | 6 层，宽 1024，16 Q / 16 KV 头（head dim 64），门控中间宽 2816（论文表 1 记 FFN 4096，发布 loader 传 `int(4.125*1024)=4224` 经 `floor(2*4224/3)=2816`） | 同左 |
-| **Depth 有效深度 `dep_q`** | **`8`**（仅生成助手 8 路码本） | loader 字典写 8，但 `get_moshi_lm()` 显式覆盖为 **`16`**（包含用户 8 路预测轨迹） |
+| **Depth 音频头** | 6 层，宽 1024，16 Q / 16 KV 头（head dim 64），无位置编码、各深度步权重独立；门控中间宽 2816（论文表 1 记 FFN 4096，发布 loader 传 `int(4.125*1024)=4224` 经 `floor(2*4224/3)=2816`） | 同左 |
+| **Depth 有效深度 `dep_q`** | **`8`**（只预测助手 8 路） | loader 字典写 8，但 `get_moshi_lm()` 显式覆盖为 **`16`**（多出用户 8 路预测轨迹，线上推理时被真实麦克风码覆写） |
 | **精确总参数量（不含 Mimi）** | Temporal `6,973,366,272` + Depth `714,362,880` = **7,687,729,152**（7.69B） | Temporal `6,973,366,272` + Depth `1,398,042,624` = **8,371,408,896**（8.37B） |
 
-> 以上精确参数计数已与 Hugging Face 官方 Safetensors BF16 元数据逐矩阵核验一致（[`moshiko`](https://huggingface.co/api/models/kyutai/moshiko-pytorch-bf16) · [`personaplex`](https://huggingface.co/api/models/nvidia/personaplex-7b-v1?expand=safetensors)）。
+源码与元数据出处：[Moshi `loaders.py`](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/moshi/moshi/models/loaders.py#L90-L119) · [PersonaPlex `loaders.py`](https://github.com/NVIDIA/personaplex/blob/5eaf65760b25b076478166b62a7b84c44bb81124/moshi/moshi/models/loaders.py#L92-L198) · [Moshiko 元数据](https://huggingface.co/api/models/kyutai/moshiko-pytorch-bf16) · [PersonaPlex 元数据](https://huggingface.co/api/models/nvidia/personaplex-7b-v1?expand=safetensors)。
 
-### 2.2 Mimi 神经音频编解码器与语义蒸馏
-
-Moshi 专门训练了流式编解码器 **Mimi**（[Moshi §3.3](https://arxiv.org/html/2410.00037#S3.SS3) · [`models/compression.py`](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/moshi/moshi/models/compression.py#L338-L429)）：
-
-- **采样与帧率**：24 kHz 单声道输入 → 因果 SEANet 卷积（步幅 `4, 5, 6, 8`，乘积 960 → **25 Hz**，512 维）→ 8 层编码侧 Transformer（8 头、宽 512、FFN 2048、RoPE、LayerScale 0.01，**250 个 25 Hz 缓存位 = 10 s**）→ 再 2× 下采样至 **12.5 Hz（每帧 80 ms / 1,920 采样点）**。
-  - *细节核勘*：论文架构段曾把 250 帧误记为 20 s，但优化段与发布源码明确该缓存位于最后 2× 下采样之前（25 Hz），实际窗口为 **10 s**。
-- **Split RVQ 与码率**：512 维经独立投影映射到 256 维量化空间，分成**语义组（1 个 VQ）**与**声学组（残差 VQ）**，两组重构直接相加。公开 Mimi 权重加载了 **32 个码本（1+31，4.4 kbps）**，实时对话只启用前 **8 个（1+7）**；每本 2,048 项（11 bit），固定码率为 $8 \times 11 \times 12.5 = 1100\text{ bit/s}$。
-- **语义蒸馏（仅训练期）**：将同一音频重采样至 16 kHz 喂给 WavLM，取 50 Hz / 1024 维特征做非因果平均池化（`kernel=8, stride=4`）降至 12.5 Hz；让第 1 个语义码本的线性投影与教师向量最小化 cosine distance，推理时丢弃教师。
-
-### 2.3 17 路平行流与 1-Frame 声学延迟
-
-Moshi 在同一时间网格上并排排列 17 路流（`A` 为助手音频，`U` 为用户音频，`W` 为助手文本，`q=0` 为语义码本，`q=1..7` 为声学码本）。为了让声学码本既能看到当前帧的文本与语义，又不把总延迟拉太高，它采用 **分组 1 帧声学延迟（`delays = [0, 0,1,1,1,1,1,1,1, 0,1,1,1,1,1,1,1]`）**：
-
-```text
-模型列 s (每列 80 ms)        0           1           2        …         s
-─────────────────────────────────────────────────────────────────────────────
-行 0      助手文本 W        W[0]        W[1]        W[2]      …        W[s]
-行 1      助手语义 A[:,0]   A[0,0]      A[1,0]      A[2,0]    …        A[s,0]
-行 2..8   助手声学 A[:,1:8] INIT_A      A[0,1:8]    A[1,1:8]  …        A[s-1,1:8]
-行 9      用户语义 U[:,0]   U[0,0]      U[1,0]      U[2,0]    …        U[s,0]
-行 10..16 用户声学 U[:,1:8] INIT_A      U[0,1:8]    U[1,1:8]  …        U[s-1,1:8]
-─────────────────────────────────────────────────────────────────────────────
-反延迟重组：助手物理帧 t = concat(第 t 列的 A[t,0], 第 t+1 列的 A[t,1:8])
-```
-
-**为什么这样设计？**
-- 同一物理帧 $t$ 的助手文本 `W[t]` 与语义码 `A[t,0]` 先在列 $t$ 进入 Temporal 历史；
-- 7 个声学残差码 `A[t,1:8]` 晚 1 拍（列 $t+1$）生成，因此能同时依赖完整的 `W[t]` 与 `A[t,0]`；
-- 理论架构延迟精确等于 **160 ms** = 80 ms（首帧音频编码）+ 80 ms（`max_delay = 1` 导致的声学对齐延迟）。
-
-### 2.4 PersonaPlex 的 Hybrid System Prompt
-
-原版 Moshi 把声音和性格焊死在微调权重里（Moshiko 男声 / Moshika 女声）。PersonaPlex 在推理开始前向同一条 17 路序列注入一段**混合系统前缀**（[PersonaPlex §3.1](https://arxiv.org/html/2602.06053#S3.SS1) · [`models/lm.py#L1110-L1307`](https://github.com/NVIDIA/personaplex/blob/5eaf65760b25b076478166b62a7b84c44bb81124/moshi/moshi/models/lm.py#L1110-L1307)）：
-
-```text
-前缀顺序：[音色段 Voice Prompt] → [6帧 Pause] → [角色段 Role Text] → [6帧 Pause] → [实时对话]
-
-            音色段               Pause (480 ms)        角色段 (<system>...)     Pause (480 ms)
-助手文本：  PAD (3)              PAD (3)               角色自然语言 token        PAD (3)
-助手音频：  参考语音 Mimi 码      SILENCE_TOKENS        SILENCE_TOKENS           SILENCE_TOKENS
-用户音频：  440 Hz SINE_TOKENS   440 Hz SINE_TOKENS    440 Hz SINE_TOKENS       440 Hz SINE_TOKENS
-```
-
-- **顺序巧思**：论文消融发现音色段与角色段互换不影响效果，但官方实现把**音色段放在最前**，这样同一客服声线的 `.pt` 前缀 embedding 与 token cache 可以直接复用，无需重复编码参考音频。
-- **批量预填加速**：前缀所有 17 路均为外部已知强制输入，源码中的批量 prefill 路径直接跳过前缀阶段的文本头与 Depth 计算，快速填完 KV Cache 后立刻切入直播循环。
+</details>
 
 ---
 
-## 3. 音频编码、词表与特殊控制符全清单
+## 3. 两个核心配套：Mimi 编解码器 & PersonaPlex 混合前缀
 
-Moshi 与 PersonaPlex 共用**字节级完全一致**的 32,000 词 SentencePiece Unigram 词表（`tokenizer_spm_32k_3.model`，SHA-256 `78d43365...`，含 31,740 个普通 piece、256 个 byte fallback ID `4–259`、3 个 CONTROL、1 个 UNKNOWN）与 Mimi 权重。
+理解了主干之后，只剩两个问题还没交代：**① 8 个声音编号到底怎么算出来的？② PersonaPlex 怎么在不改 17 路结构的前提下塞进“音色”和“人设”？**
 
-| 符号 / 名称 | 精确 ID / 数值 | 真实运行语义 |
+### 3.1 Mimi：怎么把连续声波切成“1 语义 + 7 声学”？
+
+如果直接拿现成的音乐编解码器（如 EnCodec），它只关心“声波还原像不像”，码本里语义和音色混成一团，语言模型很难学。Kyutai 专门训了流式编解码器 **Mimi**（[Moshi §3.3](https://arxiv.org/html/2410.00037#S3.SS3) · [`compression.py`](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/moshi/moshi/models/compression.py#L338-L429)）：
+
+1. **严格因果压缩到 12.5 Hz**：24 kHz 单声道音频进来，先过因果卷积网络 SEANet（步幅 `4×5×6×8 = 960`）压到 25 Hz，再过 8 层编码 Transformer（缓存 250 个 25 Hz 帧 = **10 秒**上下文；*注：论文架构段误记为 20 s，优化段与源码确认在 2× 下采样前为 10 s*），最后再 2× 下采样到 **12.5 Hz（每帧 80 ms / 1,920 采样点）**。
+2. **Split-RVQ 语义与声学分家**：不让语义和声学挤在同一条残差链里，而是拆成两条平行支路，最后把两路重构相加送进解码器：
+   - **语义支路（1 个 VQ，2,048 类）**：训练时请来 16 kHz **WavLM** 当老师（50 Hz 经 `AvgPool(k=8, s=4)` 压成 12.5 Hz），要求第 1 本的线性投影和老师特征做 cosine 对齐，逼它专心记“说了什么词”。推理时老师直接扔掉。
+   - **声学支路（残差 VQ）**：公开权重里一共装了 **31 个声学码本**（共 32 本 = 4.4 kbps），实时对话为了省算力只开前 **7 个**（总共 `1+7=8` 本，每本 11 bit，固定码率仅 $8 \times 11 \times 12.5 = 1.1\text{ kbps}$）。
+
+### 3.2 PersonaPlex：如何给“只认 17 路音频流”的模型写 System Prompt？
+
+原版 Moshi 的声音（男声 Moshiko / 女声 Moshika）和性格全靠微调写死在权重里，想做个“客服小美”就得重新训一遍模型。
+
+PersonaPlex 的解法非常巧妙——**既然模型只认 17 路平行流，那就在真正接通用户麦克风之前，先人为拼一段“开场戏”灌进 KV Cache**：
+
+1. **① 音色段（Voice Prompt）**：在**助手音频轨**强行塞入几秒目标声线的参考音频 Mimi 码，**助手文字轨**填静音占位 `PAD`——让模型“听见”自己刚才就是用这个嗓音说话的；
+2. **② 静音停顿（Pause，6 帧 = 480 ms）**：助手文字填 `PAD`，助手音频填固定静音码 `SILENCE_TOKENS`；
+3. **③ 角色段（Role Prompt）**：在**助手文字轨**塞入 `<system> 你是一位耐心的银行客服... <system>`，同时助手音频保持静音——让模型“默读”完人设和业务规则；
+4. **④ 静音停顿（6 帧 = 480 ms）** → **⑤ 正式接通用户实时通话！**
+
+这里有三个极聪明的工程细节：
+- **为什么前缀全程在用户轨塞 440 Hz 正弦波？** 用来明确告诉模型“现在还没到真人开口，只是在读系统初始化”，防止模型把静音误判成用户讲完了而提前抢答；
+- **为什么把音色段排在角色段前面？** 论文实验发现前后互换效果一样，但把音色放最前面，同一个音色的 `.pt` 向量缓存就可以被无数个不同客服角色**直接复用前缀**，省去重复编码；
+- **长对话不遗忘人设**：PersonaPlex 的上下文窗口只有 2,048 帧（163.84 秒），聊久了最老的帧会被挤掉。源码专门写了 `PinnedRingKVCache`（`--pin-system-prompt`，默认最多钉住 **512 帧 = 40.96 s**），把这段前缀永久焊在显存头部，只滚动淘汰后面的对话！
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/deep_dives/01_moshi_mimi_personaplex.dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="../../assets/deep_dives/01_moshi_mimi_personaplex.light.png">
+    <img alt="Mimi Streaming Split-RVQ Codec and PersonaPlex Hybrid System Prompt Timeline" src="../../assets/deep_dives/01_moshi_mimi_personaplex.light.png" width="100%">
+  </picture>
+</p>
+
+---
+
+## 4. 跟着一帧 80 ms 音频，走完一次真实推理循环
+
+光看结构图还不够，我们跟着一包从浏览器麦克风发来的声音，走一遍服务端源码（Moshi [`server.py#L119-L148`](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/moshi/moshi/server.py#L119-L148) / [`lm.py#L605-L848`](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/moshi/moshi/models/lm.py#L605-L848)）里的每一步：
+
+1. **攒齐 80 ms 麦克风音频**：浏览器按 20 ms 帧录 Opus（开启回声消除 AEC）发给服务端；服务端解包攒满 **1,920 个采样点（80 ms）**，喂给 `Mimi.encode` 得到用户的 8 个编号，按 `delay=[0,1,1,1,1,1,1,1]` 写进一个极小的环形缓存（Moshi 容量 3 列，PersonaPlex 容量 4 列）。
+2. **Temporal 主干走 1 步 + 采文字**：把当前列 17 个编号查表相加，推一步 7B 主干更新 KV，采样本帧文字（默认 `temp=0.7, top_k=25`）。
+   - *文字轨怎么表达“保持沉默”还是“准备开口”？* 靠两个特殊符：**`PAD`（ID=3）** 表示“这一拍没新词”（约占英文对话 65% 的帧），**`EPAD`（ID=0）** 表示“沉默结束了，下一拍要吐新词！”。如果你在工程里想**强迫模型立刻开口**，Moshi 可用 `on_text_logits_hook` 把除 `0` 外的所有 logits 置 `-inf`，PersonaPlex 更直接支持 `step(..., text_token=0)` 强塞一个 `EPAD`。
+3. **Depth 小脑循环吐音频**：拿到主干隐状态和刚采出的文字，循环预测助手的 8 个音频码（`temp=0.8, top_k=250`）。注意因果细节：**本帧刚进来的用户声音排在助手码之后，所以你刚刚说出口的这句话，主要是在“下一个 80 ms 步”里通过 Temporal 历史来改变模型回应。**
+4. **反延迟重组 + 发回浏览器播放**：从环形缓存里按 `r - max_delay + d[k]` 取出齐整的 8 个码本（列 $t$ 语义 + 列 $t+1$ 声学），送给 `Mimi.decode` 还原 1,920 点 PCM，打成 Opus 包回传；文字若不是 `PAD/EPAD` 则发 `0x02` 显示字幕。
+
+### 没有 VAD，插话和停播到底怎么发生的？
+
+这是很多人对 Moshi 的误解点：**Moshi 停嘴不是靠服务端发了一条“停止播放！”的命令，而是靠模型自己“闭嘴”**。
+- 当你在助手说话时插嘴，你的声音每 80 ms 持续写进 Temporal 历史；
+- 下一拍模型发现你在认真打断（而不是随口“嗯嗯”附和），它的输出分布就会自然切回文字 `PAD` + 解码后接近安静的音频码；
+- **关键工程现实**：浏览器端 [`audio-processor.ts`](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/client/src/audio-processor.ts#L16-L74) 维护着 **80 ms** 起播阈值 + **10 ms** 附加缓冲（上限 **100 ms**，溢出才丢最老包防卡顿），**没有逐回复 `clear_buffer` 事件**。也就是说，已经排在浏览器队列里的那几十毫秒尾音，仍然会自然播完才彻底安静下来。
+
+<details>
+<summary><b>展开查看：Moshi & PersonaPlex 完整词表与特殊控制符 ID 速查表</b></summary>
+
+两者共用**字节级完全一致**的 32,000 词 SentencePiece Unigram 词表（`tokenizer_spm_32k_3.model`，SHA-256 `78d43365...`，含 256 个 byte fallback ID `4–259`）：
+
+| 名称 | 精确 ID / 数值 | 运行语义 |
 | :--- | :--- | :--- |
-| `EPAD`（`end_of_text_padding_id`） | **`0`**（复用 SP `<unk>`） | 文本填充结束标记，预告下一帧将吐出新词；Web 字幕层过滤不显示 |
-| `BOS` / `EOS` | **`1`** (`<s>`) / **`2`** (`</s>`) | 仅在 Moshi 附录 C 双说话者 TTS 中作说话人分隔；**实时对话服务无遇 `2` 停流的逻辑** |
-| `PAD`（`text_padding_token_id`） | **`3`** (`<pad>`) | 当前 80 ms 帧无新词输出时的文本时钟占位；约占英文对话 65% 的帧 |
-| `text_initial_token_id` | **`32000`** | 词表外的 LM 文本起始哨兵（embedding 有 32,001 行，输出头 32,000 类） |
-| 音频有效码 / `initial_token_id` | **`0–2047`** / **`2048`** | 每本 2,048 类；`2048` 标示初始列与尚无历史值的 delay 空位 |
-| `zero_token_id` | **`-1`** | 缺失/置零条件，`ScaledEmbedding` 输出零向量，训练 `LMOutput.mask` 排除该位 |
-| `ungenerated_token_id` | **`-2`** | 缓存未生成哨兵，防止未写入位置被错误查表 |
-| PersonaPlex `SILENCE_TOKENS` | `[948, 243, 1178, 546, 1736, 1030, 1978, 2008]` | 硬编码固定静音 Mimi 码，用于角色段与 pause 的助手静音；区别于 Moshi 直播里自然变化的近静音码 |
-| PersonaPlex `SINE_TOKENS` | `[430, 1268, 381, 1611, 1095, 1495, 56, 472]` | 硬编码 440 Hz 正弦波（$0.5\sin(2\pi\cdot 440t)$）Mimi 码，用于前缀期间占位用户流 |
-| PersonaPlex `<system>` | **`[607, 4831, 578]`** | **并非独立注册的 special token**，而是按普通文本分词为 `▁<`、`system`、`>`，首尾成对包裹角色描述 |
+| `EPAD`（`end_of_text_padding_id`） | **`0`**（复用 SP `<unk>`） | 结束文本填充、预告新词到来；Web 字幕层过滤 |
+| `BOS` / `EOS` | **`1`** (`<s>`) / **`2`** (`</s>`) | 仅双说话者离线 TTS 用作分隔；**实时直播服务无遇 `2` 停流分支** |
+| `PAD`（`text_padding_token_id`） | **`3`** (`<pad>`) | 当前 80 ms 无新词占位 |
+| `text_initial_token_id` | **`32000`** | 词表外的文本起始哨兵（Embedding 32,001 行，输出头 32,000 类） |
+| 音频码 / `initial_token_id` | **`0–2047`** / **`2048`** | 每本 2,048 类；`2048` 标示初始列与 delay 空位 |
+| `zero_token_id` / `ungenerated_token_id` | **`-1`** / **`-2`** | `-1` 输出零向量且训练 mask 排除；`-2` 为缓存未填充哨兵 |
+| PersonaPlex `SILENCE_TOKENS` | `[948, 243, 1178, 546, 1736, 1030, 1978, 2008]` | 硬编码固定静音 Mimi 码，用于角色段与 pause 的助手静音 |
+| PersonaPlex `SINE_TOKENS` | `[430, 1268, 381, 1611, 1095, 1495, 56, 472]` | 硬编码 440 Hz 正弦波 Mimi 码，用于前缀全程占位用户流 |
+| PersonaPlex `<system>` | **`[607, 4831, 578]`** | **非独立注册 token**，实际按普通文本分词为 `▁<`、`system`、`>` |
+
+</details>
 
 ---
 
-## 4. 推理运行时循环（源码逐帧拆解）
+## 5. 怎么训出来的？（数据配方与 Loss 直觉）
 
-结合 Moshi [`server.py#L119-L148`](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/moshi/moshi/server.py#L119-L148)、[`models/lm.py#L605-L848`](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/moshi/moshi/models/lm.py#L605-L848) 与 PersonaPlex [`models/lm.py#L738-L1357`](https://github.com/NVIDIA/personaplex/blob/5eaf65760b25b076478166b62a7b84c44bb81124/moshi/moshi/models/lm.py#L738-L1357)，每个 80 ms 帧严格执行 4 步：
+直接让模型从零学“一边听人说话、一边自己聊天”会完全训不出来。Moshi 走了扎实的 **5 级台阶**（[Moshi §4](https://arxiv.org/html/2410.00037#S4)）：
 
-1. **收帧与写用户流**：WebSocket `0x01` 帧解包 Opus，每攒满 **1,920 采样点（80 ms）** 调 `Mimi.encode` 得到 `[B, 8, 1]` 用户码，按各自 delay 写入环形缓存（Moshi 容量 `max_delay + 2 = 3`，PersonaPlex 容量 `4`）的全局通道 `9:17`。
-2. **Temporal 前向与文本采样**：取当前列 `[B, 17, 1]` 逐路查表相加成 `[B, 1, 4096]`，推进 Temporal KV Cache，线性头输出 `[B, 1, 1, 32000]` 文本 logits。默认文本 `temp=0.7, top_k=25`、音频 `temp=0.8, top_k=250` 采样。
-3. **Depth 逐码本自回归**：以本步 `hidden` 与刚采出的文本 token 起步，循环预测音频码本：
-   - **Moshi** 循环 **8 次**（只预测助手 8 本）；
-   - **PersonaPlex** 循环 **16 次**（前 8 位助手，后 8 位用户，其中用户位在推进时直接用真实提供的用户码覆盖反馈与缓存）。
-   - 注意因果关系：**当步刚进来的用户码排在助手码之后，所以当前步用户语音主要通过“下一列 Temporal 历史”影响助手决策**。
-4. **反延迟重组与发送**：从环中按 `r - max_delay + d[k]` 拼出齐整物理帧（第 $t$ 列的语义 + 第 $t+1$ 列的声学），喂给 `Mimi.decode` 得 1,920 点 PCM，重编码 Opus 通过 `0x01` 回传；文本非 `PAD/EPAD` 则通过 `0x02` 发 UTF-8 字幕。
+1. **先打纯文本智商底子（Helium）**：2.1T 英文为主文本预训练，保证 7B 主干懂常识、会推理。
+2. **听懂海量单人语音（700 万小时）**：用 Whisper `large-v3` 给 700 万小时音频打字并按词级起始时间对齐到 80 ms 网格（词前插 `EPAD`，空槽填 `PAD`），同时混 50% 纯文本防止忘掉文字智商。
+3. **伪造双人轮替（PyAnnote 掩码拆分）**：把播客/访谈按说话人切成一轨静音、一轨说话的互斥双轨，教模型认识“用户轨 vs 助手轨”，并把声学延迟锁定到 `d=1`。
+4. **上真实双人电话录音（Fisher 2,000 小时）**：真实电话里充满抢话、停顿、笑声和“嗯嗯”附和（原 8 kHz 经 AudioSR 升频到 24 kHz），教模型学会真正自然的全双工话权！
+5. **指令对话微调（>20,000 小时多流 TTS 合成）**：用固定参考音色当助手、随机音色加噪声混响当用户，定型成能回答问题的语音助手。
 
-### 强制开口（`EPAD`）与打断/停播的真实发生方式
-
-- **如何用 `EPAD` 强制让模型开口**：
-  - Moshi 提供 `on_text_logits_hook`，可在目标帧把除 ID `0` 外的文本 logits 全置 `-inf`；
-  - PersonaPlex 更直接，支持 `step(input_tokens=user_codes, text_token=0)` 强制写入 `0`。
-  - *边界*：这只固定一个文本位置，具体吐出什么词、何时起声仍由后续采样、反延迟与缓冲共同决定。
-- **没有 VAD 时，打断、附和与停播怎么发生？**
-  - 用户声音每 80 ms 持续进入 Temporal 历史，模型通过后验分布自己决定“继续说（忽略用户附和）”还是“停说（后续帧开始输出 `PAD` + 近静音 Mimi 码）”。
-  - **关键工程现实**：服务端**不会发停播/清队列指令**！浏览器端 [`audio-processor.ts`](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/client/src/audio-processor.ts#L16-L74) 设了 **80 ms** 起播阈值 + **10 ms** 初始附加缓冲（溢出阈值 100 ms，满时从最老 PCM 丢弃以防积压），麦克风 Opus 帧长 20 ms（最多 2 帧/page）并启用浏览器回声消除（AEC）。已发出或排队中的 PCM 会继续播完，停声纯靠后续帧自然变成静音波形。
-
----
-
-## 5. 训练数据配方与 Loss 设计
-
-### 5.1 Moshi 的五阶段课程与词级对齐
-
-1. **Helium 文本预训练**（2.1T token，12.5% 精选 + 87.5% CommonCrawl，500k 步，LR `3e-4`）。
-2. **Moshi 单流语音预训练**（约 **700 万小时** 24 kHz 单声道音频 + Whisper `large-v3` 转录，1M 步，50% 纯文本防遗忘；文本随机 mask 30%、text delay 随机 ±0.6 s、acoustic delay 2）。
-3. **模拟多流后训练**（PyAnnote 说话人分割构造互斥掩码双轨 `m*x` 与 `(1-m)*x`，100k 步，10% 纯文本，切换为 `text delay=0, acoustic delay=1`）。
-4. **Fisher 真实双轨微调**（约 **2,000 小时** 8 kHz 电话录音经 AudioSR 升频至 24 kHz，随机互换助手/用户轨，Whisper `medium` + `whisper-timestamped` 获取词级时间戳，10k 步）。
-5. **指令微调**（Helium 生成口语脚本 + 多流 TTS 合成 **>20,000 小时**对话，助手固定音色、用户随机音色并叠加噪声/混响/回声，30k 步）。
-
-- **词级时间戳对齐**：词起始时间 $a_i$ 量化到 12.5 Hz 网格（槽位 $\approx 12.5 a_i$），整条序列默认填 `PAD`，词起点连续放该词的 SentencePiece，前一空槽写 `EPAD`（若覆盖前词则跳过）。
-- **Loss 权重**：语义码本权重 **100**、每个声学码本权重 **1**，双流 16 本总权重 214（单流预训练还把音频 batch 的文本 `PAD` loss 减半）：
+**Loss 设计的两个关键抓手**：
+- **语义比声学重 100 倍**：Moshi 给语义码本（第 1 本）设权重 **$\alpha_{\text{sem}} = 100$**，其余 7 个声学码本每个只给 **$\alpha_{\text{ac}} = 1$**——强迫模型先把“说对人话”学扎实，再去磨音色细节：
 
 $$
 \mathcal{L}_{\text{Moshi}} = \frac{1}{T}\sum_{s=1}^{T}\left[\mathrm{CE}(\ell_{s,0}, V_{s,0}) + \frac{\sum_{k=1}^{K-1}\alpha_k \mathrm{CE}(\ell_{s,k}, V_{s,k})}{\sum_{k=1}^{K-1}\alpha_k}\right], \qquad \alpha_{\text{sem}} = 100,\;\; \alpha_{\text{ac}} = 1
 $$
 
-### 5.2 PersonaPlex 的混合微调配方
-
-- **合成角色数据**（论文实验版）：Qwen3-32B / GPT-OSS-120B 生成剧本，含客服 **105,410 段（1,840 h）** 与通用问答 **39,322 段（410 h）**；正间隔造停顿、负间隔造重叠；8×A100 仅训 **6 小时**（24,576 steps，batch 32，Temporal LR `2e-6` / Depth LR `4e-6`）。
-- **公开权重 `personaplex-7b-v1`**（附录 A）：再混入 **7,303 段（1,217 h）Fisher 真实对话**（由 GPT-OSS-120B 回标简略/主题/详细三级角色 prompt），合成声线改用 TortoiseTTS + Praat 调音高/共振峰 + Chatterbox 统一合成，总计 **3,467 h**。
-- **Loss Mask**：Hybrid System Prompt 整个前缀屏蔽 loss（仅作为条件）；对话区非语义音频权重乘 **0.02**，文本 `PAD` 权重乘 **0.3**。
+- **PersonaPlex 的极速微调**：站在 Moshi 权重肩膀上，只用合成客服（1,840 h）+ 通用问答（410 h）+ 7,303 段带回标人设的 Fisher 真通话（1,217 h，共 3,467 h），在 **Hybrid System Prompt 前缀区彻底屏蔽 Loss**（前缀只做条件、不强迫模型背诵它），对话区声学权重乘 `0.02`、文本 `PAD` 权重乘 `0.3`——论文实验版仅用 **8×A100 训 6 小时**就学会了零样本换音色与角色控制！
 
 ---
 
-## 6. 工程现实、基准数据与隐藏局限
+## 6. 实测成绩单与 4 个结构性天花板
 
-### 6.1 核心定量实测
+### Full-Duplex-Bench 实测对照（[PersonaPlex 表 2 & 表 6](https://arxiv.org/html/2602.06053#S4.T6)）
 
-**Full-Duplex-Bench 对比（[PersonaPlex 表 2 & 表 6](https://arxiv.org/html/2602.06053#S4.T6)）**：
+> **怎么读这张表？** `TOR` 是“模型接管话权的比例”：**用户短停顿（Pause）和附和（Backchannel）时越低越好**（别乱抢话）；**正常换人（Smooth Turn Taking）和主动打断（User Interruption）时越高越好**（该接话要接住）。
 
-| 指标（TOR = 接管率） | Moshi 基线 | PersonaPlex 论文实验版 | PersonaPlex 公开权重 (`7b-v1`) |
+| 评测维度 | Moshi 基线 | PersonaPlex 实验版 | PersonaPlex 公开权重 (`7b-v1`) |
 | :--- | :---: | :---: | :---: |
-| **Pause 误接管率**（Synth / Candor ↓） | 0.985 / 0.980 | 0.584 / 0.662 | **0.358 / 0.431** |
-| **Backchannel**（误接管 ↓ / 附和频次 ↑ / JSD ↓） | 1.000 / 0.001 / 0.957 | 0.327 / 0.025 / **0.649** | **0.273 / 0.042** / 0.662 |
-| **Smooth Turn-Taking**（接管率 ↑ / 延迟 ↓） | 0.941 / 0.265 s | **0.992 / 0.070 s** | 0.908 / 0.170 s |
-| **User Interruption**（接管率 ↑ / 质量 GPT-4o ↑ / 延迟 ↓） | 1.000 / 0.765 / 0.257 s | 1.000 / 4.210 / 0.400 s | 0.950 / **4.290 / 0.240 s** |
+| **用户短停顿误抢话**（Synth / Candor ↓） | 0.985 / 0.980 | 0.584 / 0.662 | **0.358 / 0.431**（大幅少抢话） |
+| **用户附和误抢话 ↓ / 附和频次 ↑ / JSD ↓** | 1.000 / 0.001 / 0.957 | 0.327 / 0.025 / **0.649** | **0.273 / 0.042** / 0.662 |
+| **平滑接话**（接管率 ↑ / 延迟 ↓） | 0.941 / 0.265 s | **0.992 / 0.070 s** | 0.908 / 0.170 s |
+| **用户打断**（接管率 ↑ / 回答质量 GPT-4o ↑ / 延迟 ↓） | 1.000 / 0.765 / 0.257 s | 1.000 / 4.210 / 0.400 s | 0.950 / **4.290 / 0.240 s** |
 
-- **Moshi 知识退化量化**：`Inner Monologue` 至关重要——Moshi 的 WebQuestions / LLaMA Questions / Audio TriviaQA 为 `26.6 / 62.3 / 22.8`，去掉 Inner Monologue 暴跌至 `9.2 / 21.0 / 7.3`，但仍明显低于纯文本 Helium 基座（`32.3 / 75.0 / 56.4`），MMLU 从 54.3 降至 49.7。
-- **PersonaPlex 角色与音色**：Service-Duplex-Bench（350 项探针）角色遵循达 **4.48**（Moshi 1.75，对比 Gemini 4.73），WavLM-TDNN 音色相似度公开版达 **0.65**（Moshi 0.10）。
-- **延迟口径**：Moshi 理论架构延迟 **160 ms**，L4 上实测整链路最低约 **200 ms**；PersonaPlex 共享同一 160 ms 架构延迟，但公开版端到端麦克风到扬声器分位数 `[未公开]`。
+- **声音与角色成绩**：PersonaPlex 在 350 项客服人设探针（Service-Duplex-Bench）上角色遵循拿到 **4.48 / 5**（Moshi 仅 1.75，接近 Gemini 4.73），公开版音色相似度（WavLM-TDNN cosine）达 **0.65**（Moshi 0.10）。
+- **智商代价**：Moshi 从纯文本 Helium 变成语音模型后，知识问答有明显衰减（WebQ `32.3 → 26.6`，TriviaQA `56.4 → 22.8`，MMLU `54.3 → 49.7`）。
 
-### 6.2 这条路线的四个结构性天花板
+### 这条 80 ms 路线的四个结构死穴（也是后续 2025–2026 新路线诞生的原因）
 
-1. **80 ms 硬时钟极难塞进视频和长思考（CoT / 代码）**：
-   - 文本出口每帧最多 **1 个 SentencePiece（上限 12.5 tok/s）**——生成 512 token 思考或代码至少硬卡 **40.96 s**，且一写就挤占发声对齐通道；
-   - 若每帧拼入 $m$ 个视频 patch token，Temporal 序列长度会瞬间膨胀为 $(1+m)T$，直接破坏 80 ms 单步节拍。
-2. **短滑动上下文窗口**：Moshi 仅保留 **240 s（3,000 帧）**，PersonaPlex 仅 **163.84 s（2,048 帧）**。虽然 PersonaPlex 源码实现了 `PinnedRingKVCache`（`--pin-system-prompt`，默认最多钉住 512 帧 = 40.96 s）防止角色与音色前缀被挤出，但早期对话仍会按 FIFO 遗忘。
-3. **没有原生的外部工具与硬取消通道**：要接搜索、RAG 或慢推理，必须额外改造协议（这也是后来 MoshiRAG、Context Spanning、KAME 等工作诞生的直接动因，见 [第 06 篇](06_async_thinking_and_rag.md)）。
-4. **纯软停播受限于播放缓冲**：缺少客户端显式 `clear_audio` 事件，停声延迟永远绑定在剩余排队缓冲与模型生成静音帧的滞后上。
+1. **想加长思考（CoT）或写代码？80 ms 时钟直接卡死**：文字轨每 80 ms 最多吐 1 个 token（物理上限 **12.5 tok/s**），写 512 token 思考至少要硬等 **40.96 秒**，而且写字会直接占掉说话对齐位置！
+2. **想加摄像头看视频？序列长度会爆炸**：如果每帧塞进 $m$ 个图像 patch token，Temporal 序列就会瞬间膨胀为 $(1+m)T$，80 ms 的轻快节拍立刻崩溃（所以需要看视频的模型后面大多转向了 [第 02 篇 MiniCPM-o 的 1 s TDM](02_minicpm_o_and_lws.md) 或 [第 03 篇 Thinking Machines 的 200 ms Micro-Turns](03_thinking_machines.md)）。
+3. **短记忆窗**：Moshi 只能记住最近 **4 分钟**（3,000 帧），PersonaPlex 仅 **2 分 43 秒**（2,048 帧，还要扣掉前缀）。
+4. **没法直接调外部工具 / 查库**：必须额外改造协议往 80 ms 流里塞外部信息——这正是 [第 06 篇（MoshiRAG / Context Spanning / KAME）](06_async_thinking_and_rag.md) 专门解决的问题。
 
 ---
 
 ## 7. 对 `nano-live` 的直接借鉴与代码对照
 
-| 维度 | `nano-live` 当前实现 | 若向 Moshi 80 ms 平行全双工演进需改动什么 |
+把 Moshi 和我们自己的 `nano-live` 摆在一起看，能非常清楚地看到**已经学到了什么**和**还差哪一步**：
+
+| 模块 | `nano-live` 当前实现 | 若向 Moshi 80 ms 真全双工演进要改什么 |
 | :--- | :--- | :--- |
-| **Temporal + Depth 分解** | [`nanolive/model.py#L14-L190`](../../nanolive/model.py#L14-L190) 已具备 12 层 Temporal + 2 层 `DepthAudioHead` | **可直接复用骨架**；需把 Temporal 每步输入从单路文本/音频段改为同时汇总用户流、助手历史流与助手文本流 |
-| **Delay Pattern** | [`nanolive/protocol.py#L55-L78`](../../nanolive/protocol.py#L55-L78) 用 `K=4` 阶梯延迟 `[0,1,2,3]`，按输出 byte 槽推进并用 3 个 `<audio_tail>` 收尾 | 换成物理时间帧驱动：若对接 Mimi 则改为语义 `d=0` + 7 声学 `d=1`，静音帧也照常推进 ring 与 PCM 输出 |
-| **静音监督与文本轨** | [`nanolive/protocol.py#L7-L21`](../../nanolive/protocol.py#L7-L21) 与 [`model.py#L218-L229`](../../nanolive/model.py#L218-L229) 在 `<think>` 跳过音频头并用独立 `AUDIO_SILENCE=257` 监督 | 改用词级时间戳把助手文本对齐到 12.5 Hz（引入 `PAD/EPAD`），且让每个物理帧都有连续音频目标 |
-| **收发并发** | [`nanolive/stream_infer.py#L168-L184`](../../nanolive/stream_infer.py#L168-L184) 的 `run()` 先等 `_feed_audio()` 结束再进 `_generate()` | 拆出独立采集协程持续写 PCM ring，**单一 80 ms tick 协程**独占 KV Cache 与 delay ring，边读用户帧边吐助手帧 |
-| **取消与工具** | [`nanolive/stream_infer.py#L96-L146`](../../nanolive/stream_infer.py#L96-L146) 已具备 `interrupt()` 协作取消工具与清内部队列 | **反而是 `nano-live` 值得保留的优势**：即使升级到 80 ms 原生全双工，也应保留显式播放器 flush 与后台工具取消，而不要退回 Moshi 那样完全无硬取消接口的设计 |
+| **双轴骨架**（[`model.py#L14-L190`](../../nanolive/model.py#L14-L190)） | **已经对齐！** 12 层 Temporal 主干 + 2 层 `DepthAudioHead` | 保留两级骨架，只需把 Temporal 每步输入改成同时相加「用户音频 + 助手反馈 + 助手文本」 |
+| **错位延迟**（[`protocol.py#L55-L78`](../../nanolive/protocol.py#L55-L78)） | `K=4` 阶梯延迟 `[0,1,2,3]`，按输出字符槽推进并用 3 个 `<audio_tail>` 收尾 | 改成按物理 80 ms 帧推进；对接 Mimi 时换成分组延迟（语义 `d=0` + 声学 `d=1`），静音帧也照常走帧 |
+| **收发时钟**（[`stream_infer.py#L168-L184`](../../nanolive/stream_infer.py#L168-L184)） | `run()` 先等本轮 `_feed_audio()` 收完才进 `_generate()` | **最核心改造**：把收音拆成常驻环形缓冲，由单一 80 ms tick 协程边读用户帧、边吐助手帧 |
+| **硬取消与工具**（[`stream_infer.py#L96-L146`](../../nanolive/stream_infer.py#L96-L146)） | 已有显式 `interrupt()` 协作取消工具 + 清待播队列 | **这是 `nano-live` 比原版 Moshi 更实用的优势**：即使升级成 80 ms 原生全双工，也应保留显式清队列与工具取消，不要退回纯软停播 |
