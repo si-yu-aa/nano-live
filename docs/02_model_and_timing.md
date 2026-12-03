@@ -80,14 +80,14 @@
 参考 **RQ-Transformer** 与 **Moshi**，`nanolive/model.py` 将生成分解为两条正交的轴：
 
 ### 轴 1：时间主干（Temporal `Transformer`）
-沿着对话时间步 `t = 0, 1, 2, ...` 推进，采用主流现代小模型结构（`small` 预设为 12 层、宽度 384、约 21.0M 参数）：
+沿着对话时间步 `t = 0, 1, 2, ...` 推进，采用主流现代小模型结构（`small` 整模型共 **20,984,192 ≈ 21.0M** 参数，其中 12 层时间主干含末端 RMSNorm 占 **19,473,792 ≈ 19.5M** 参数，宽度 384）：
 * **多模态混排**：训练时在 `<user_audio>...</user_audio>` 区间用 `audio_positions` 把占位 `<pad>` 的 Embedding 替换为 `AudioAdapter(mel)` 输出的连续向量；推理时直接传入 `audio_embeds` 做多位置预填。声音向量和文本 Token 共享同一套位置与注意力。
 * **RoPE（旋转位置编码）**：按绝对位置旋转 Q/K，推理增量续写时从 `cache.length` 继续递增。
 * **GQA（分组查询注意力）**：`small` 用 6 个 Query 头共享 3 组 KV 头，将 `KVCache` 体积减半。
 * **SwiGLU + Pre-RMSNorm**：门控前馈 `down(silu(gate) * value)` + 残差前 RMSNorm。
 
 ### 轴 2：深度音频头（2 层因果 `DepthAudioHead`）
-停在**单个时间步 `t`** 内部，沿着码本深度 `k = 0 → 1 → 2 → 3` 走 4 步：
+停在**单个时间步 `t`** 内部，使用共享的 2 层因果 Transformer（`depth_dim = 128`、4Q / 4KV 头、`d_head = 32`、FFN 宽 256）、可学习深度位置向量与 4 路独立 readout 投影，沿着码本深度 `k = 0 → 1 → 2 → 3` 走 4 步：
 
 ```text
 条件向量 cond = Linear([h_t ; emb(y_t)])
@@ -98,8 +98,8 @@
                └──► k=3：输入 cond + pos[3] + emb(c2)   ──► 2层因果 Transformer ──► readout[3] ──► c3
 ```
 
-* **训练时**：通过 Teacher Forcing 一次性把 `(c0, c1, c2)` 喂给深度头，一步并行算出 `(B, T, 4, 258)` 的全部 Logits，充分利用 GPU 并行度；
-* **推理时**：先由主干和文本头定下 `y_t`，再在深度头里按 `k=0..3` 依次采样 4 步（因为只有 2 层且宽度 `depth_dim=128`，几乎不占耗时），最后再把 `y_t` 预填回主干推进下一步。
+* **训练时**：用目标文本 Token 的 Embedding 做条件，通过 Teacher Forcing 一次性把 `(c0, c1, c2)` 喂给深度头，并行算出 `[B, T, 4, 258]` 的全部 Logits；
+* **推理时**：先由主干和文本头在协议允许集合内贪心选出 `y_t`；若处于发声段的 payload 或尾步，再按 `k=0..3` 顺序为活跃延迟槽贪心生成音频码（非活跃槽直接填 `AUDIO_SILENCE`），最后把 `y_t` 预填回时间主干推进下一步。注意同一时刻生成的 `k0..k3` 位于延迟表的同一行，收齐一帧完整 PCM 需要跨 `K=4` 个时间步。
 
 ---
 
@@ -110,12 +110,12 @@
 2. 模型自回归生成时，每次吐出 **1 个文本/控制 Token**（单位置 Decode）；
 3. 后台工具完成或用户突然打断时，一次性塞进来一整段 **`<tool_result>` 或新的 `<user_audio>`**（多位置 Prefill）。
 
-`nanolive/model.py` 里 `Transformer.forward()` 对三种情况的注意力掩码处理极为干净：
-* **空缓存 + 多位置**（如训练整段前向）：`mask = None`，走 PyTorch 融合因果内核 `is_causal=True`；
-* **已有缓存 + 单位置**（`steps == 1` 自回归解码）：单个 Query 可以看到所有历史 Key，`mask = None, is_causal=False`；
-* **已有缓存 + 多位置**（流式音频块 / 工具结果预填）：构造下三角右对齐布尔掩码 `key_pos <= query_pos`，既看得到全部历史缓存，又严格屏蔽当前块里的未来位置。
+`nanolive/model.py` 里 `Transformer.forward()` 对三种情况的注意力掩码处理极为清晰：
+* **无缓存或空缓存 + 多位置**（`mask is None and steps > 1`）：传入 `is_causal=True` 给 `scaled_dot_product_attention`（由 PyTorch SDPA 后端按硬件选择合适内核）；
+* **已有缓存 + 单位置**（`steps == 1` 自回归解码）：单个 Query 可见全部历史 Key 及自身，`mask = None, is_causal=False`；
+* **已有缓存 + 多位置**（流式音频块 / 工具结果预填）：构造下三角右对齐布尔掩码 `key_pos <= query_pos`，既访问全部历史缓存，又屏蔽当前块里的未来位置。
 
-在 [`tests/test_nanolive.py`](../tests/test_nanolive.py) 里，`test_fp32_cache_equivalence_with_audio_and_tool_chunk` 把这三种操作混在一起跑了一遍增量前向，并与整段一次性前向对比 `hidden`、`logits_text`、`logits_audio`，确保在 FP32 下误差严格小于 `1e-4`。
+在 [`tests/test_nanolive.py`](../tests/test_nanolive.py) 里，`test_fp32_cache_equivalence_with_audio_and_tool_chunk` 将分块音频、文本、工具结果预填与单步解码混跑，与整段一次性前向在 FP32 下按 `atol=1e-4, rtol=0` 严格比对 `hidden`、`logits_text` 与 `logits_audio`。
 
 ---
 

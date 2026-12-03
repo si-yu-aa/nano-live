@@ -10,7 +10,7 @@
 
 ## 1. 用控制符把实时状态机写进一条因果序列
 
-商业 Live API（如 Gemini 4 Live 与 GPT-Live）最核心的体验，是复杂任务不会造成“死寂冷场”。`nano-live` 不靠外部写死的 `if/else` 控制流程，而是用一组显式控制符把整套交互编进模型的统一因果序列：
+借鉴 Gemini Live 与 GPT-Live 的交互思路，`nano-live` 用一组显式控制符把实时状态机编进统一因果序列，让**模型权重学习状态与内容生成**，同时由运行时 `LiveSession` 施加协议边界约束、异步工具调度与打断恢复：
 
 ```text
 [用户语音]    <user_audio> 连续 Mel 向量 </user_audio>             (外部输入，Loss 屏蔽)
@@ -23,8 +23,8 @@
    │             ──► <speak> CA104飞273分钟。 </speak>             (音频激活！播报最终结果)
    │             ──► <idle>                                        (播完回归 IDLE)
    │
-   └── 打断路径： 随时注入 <user_interrupt><user_audio>新语音</user_audio></user_interrupt>
-                 ──► 取消旧工具 + 清待播队列 ──► 模型立刻放弃旧任务，转向新需求！
+   └── 打断路径： 活跃轮内调用 session.interrupt(new_pcm) 登记请求并唤醒循环
+                 ──► 协作取消旧工具(cancel+gather) + 清待播队列 ──► 预填 <user_interrupt><user_audio>新语音</user_audio></user_interrupt> ──► 丢弃旧待注入结果，转向新需求！
 ```
 
 ---
@@ -39,7 +39,7 @@
 
 ## 2. 四类合成训练场景与三大防坑设计（`nanolive/dataset.py`）
 
-默认生成 **2,400 条训练样本** + **240 条留出验证样本**（中英文交替），每 20 条按 `5 : 7 : 4 : 4` 覆盖四类行为：
+默认按索引与随机种子从各自组合池生成 **2,400 条训练 episode** + **240 条留出验证 episode**（每 20 条中英文各半，块边界可能出现连续同语种），每 20 条按 `5 : 7 : 4 : 4` 覆盖四类行为：
 
 | 场景 | 占比 | 序列轨迹（方括号为外部注入） | 教模型学会的核心行为 |
 | :--- | ---: | :--- | :--- |
@@ -52,14 +52,14 @@
 
 ### 三个防止“假收敛”的关键设计
 1. **零歧义意图分离**：`direct` 严格限定为问候与小数字加法（`a + b`），而乘法（`a * b`）以及天气、航班、日历、股价**永远走 `<ack> + <async_call>`**。两类提示词零交集，消除模型“到底该直答还是查工具”的困惑。
-2. **`(entity, slot)` 组合泛化留出**：8 个实体 × 24 个槽位共 192 种组合，按 `(7e + 3s) % 5 == 0` 切出 38 种组合作为验证集。单个实体和单个日期在训练集都出现过，但**验证集的具体组合从未同时出现**——逼迫模型真正组合声学语义，而非背诵整句波形。
-3. **`aborted_think` 原始字节随机截断**：将思考文本编为 UTF-8 原始字节后，均匀随机截取前 `1..N` 个字节（刻意省略 `</think>`，哪怕停在一个汉字 UTF-8 字节中间）紧接 `<user_interrupt>`。这样无论真实打断发生在思考的第几毫秒，模型都见过、都能稳稳切换。
+2. **`(entity, slot)` 组合泛化留出**：8 个实体 × 24 个槽位共 192 种组合，按 `(7e + 3s) % 5 == 0` 精确命中 **39 种组合**作为验证集，其余 **153 种组合**作为训练集。单个实体和单个槽位在两边都出现，但验证集的具体组合从未在训练中同时出现——测试模型对声学实体与参数的组合泛化。
+3. **`aborted_think` 原始字节随机截断**：将思考文本编为 UTF-8 原始字节后，均匀随机截取前 `1..N` 个字节（刻意省略 `</think>`，哪怕停在一个汉字的 UTF-8 字节中间）紧接 `<user_interrupt>`。注意训练数据只合成 `<think>` 中途打断（运行时测试中另覆盖了发声中途打断的缓冲丢弃逻辑）。
 
 ---
 
 ## 3. Loss 掩码、三合一联合损失与三大 Live 指标（`nanolive/train.py`）
 
-输入取 `tokens[:-1]`，目标取 `tokens[1:]`（文本、4 路延迟音频、思考标记同步右移 1 位）。
+输入取 `tokens[:-1]`，目标取 `tokens[1:]`（位置 `t` 预测原序列位置 `t+1` 的文本、4 路延迟音频与思考标记）。
 
 * **Loss 掩码（`-100`）**：`<user_audio>`、`<tool_result>`、`<user_interrupt>` 以及 Batch 补齐的 `<pad>` 位置，文本与音频目标全部置 `-100`——这些外部输入只用来提供上下文，不强迫模型预测外部世界。
 * **三合一联合损失**：
@@ -72,13 +72,13 @@
 
 ### 必看的三个 Live 专项验证指标
 
-| 日志指标 | 衡量什么 | 工程意义 |
+| 日志指标 | 精确计算口径（验证集 Teacher Forcing 原始 Logits） | 工程意义与局限 |
 | :--- | :--- | :--- |
-| **`control_token_acc`** | `<ack>` / `<async_call>` / `<think>` / `<speak>` / `<idle>` 五类状态起点的 Top-1 准确率 | 模型是否学懂了直答/查工具切换与完整协议节奏 |
-| **`think_silence_acc`** | `<think>` 和 `<async_call>` 区间内，4 路音频头准确输出 `AUDIO_SILENCE` 的比例 | 不接近 100% 就说明模型在“思考时漏音/嘟囔” |
-| **`speak_active_acc`** | `<ack>` 和 `<speak>` 有效发声槽位内，4 路音频头输出 `0..255` 活跃码的比例 | 防止模型偷懒陷入“全程哑巴模式” |
+| **`control_token_acc`** | `<ack>` / `<async_call>` / `<think>` / `<speak>` / `<idle>` 五类目标位置合计的原始 logits Top-1 准确率 | 反映状态起点决策能力；不单独覆盖闭合标签、JSON 合法性与整轮自由完成率 |
+| **`think_silence_acc`** | `<think>` 与 `<async_call>` 非掩码区间内，4 路音频头原始 logits argmax 等于 `AUDIO_SILENCE` 的比例 | 反映**模型权重**是否学会静默分类（运行时静默段本身不调用音频头，故低分不代表运行时直接漏音） |
+| **`speak_active_acc`** | `<ack>` 与 `<speak>` 有效发声槽位内，4 路音频头 argmax 落入 `0..255` 活跃区间的比例 | 检验模型是否避免陷入“全静音输出”；不代表选对具体码本或合成清晰度 |
 
-训练脚本在 RTX 4090 上默认开启 **CUDA BF16**、**AdamW (fused)**、线性 Warmup + 余弦衰减学习率、梯度裁剪（1.0），并用有界惰性内存缓存（2,400 条样本仅占约 121 MiB 内存）把 DataLoader 吞吐提升约 20 倍。
+训练脚本在 CUDA 上默认开启 **BF16 autocast**、**fused AdamW**、线性 Warmup + 余弦衰减学习率、梯度裁剪（1.0），并启用有界惰性 episode 缓存（默认 2,400 条训练样本张量载荷约 **109.62 MiB**，避免多 Epoch 重复合成 Mel）。注：日志中的 `tok_per_sec` 按矩形 Batch（含 padding）计数，且包含验证步耗时；`peak_cuda_mb` 为 CUDA 已分配显存峰值（MiB）。
 
 ---
 
@@ -86,12 +86,12 @@
 
 训练好权重只是前半段，[`LiveSession`](../nanolive/stream_infer.py) 用一个干净的 `asyncio` 事件循环把模型接入真实时间流：
 
-1. **状态机对齐 Gemini Live API**：调用 `await session.run(pcm)` 时，`interaction_status` 变为 `IN_PROGRESS`；只有模型生成 `<idle>` **并且**异步播放队列把最后一段音频全部播完后，状态才回到 `IDLE`。
-2. **真并发 `NON_BLOCKING` 工具**：生成完 `</async_call>` 后立即 `asyncio.create_task()` 派发工具，生成循环**绝不阻塞**，马上接着生成 `<think>`；工具结束时通过 `asyncio.Event` 唤醒循环，在协议边界把 `<tool_result>` 预填进同一个 `KVCache`。
-3. **中途打断（Barge-in）**：任何外部事件调用 `session.interrupt(new_pcm)`，主循环立刻：
-   * `cancel()` 所有未完成的后台工具任务（防止旧结果污染新对话）；
-   * 清空待播队列并精准截断正在播放的那一帧（仅保留已播出的采样点）；
-   * 向同一个 `KVCache` 写入 `<user_interrupt><user_audio>新语音</user_audio></user_interrupt>`，重置本轮局部状态后立刻继续生成。
+1. **类 Gemini Live 的生命周期状态机**：`await session.run(pcm)` 先读完本轮输入再进入生成循环，期间 `interaction_status` 保持 `IN_PROGRESS`；模型写出 `<idle>` 后仍会等待异步播放队列排空，清理完毕后才置为 `IDLE` 并发出 `IDLE` 事件（异常失败时同样复位状态并回滚本轮缓存与历史）。
+2. **重叠执行的 `NON_BLOCKING` 工具**：选中 `</async_call>` 时通过 `asyncio.create_task()` 派发模拟工具，随后主循环继续生成 `<think>` 与工具网络延迟重叠（若思考先结束而工具尚未完成，生成协程会在段边界 `await` 等待结果）；工具即便在 `<think>` 内提前完成，也等到闭合 `</think>` 的段边界再经主干预填 `<tool_result>` 追加各层 K/V。注意链式工具依次执行，不会在旧结果入账前发下一个调用。
+3. **协作式打断（Barge-in）**：活跃轮次内调用 `session.interrupt(new_pcm)` 登记最新打断并唤醒生成循环；在下一个循环检查点，运行时按严格顺序执行：
+   * 协作取消所有在途工具并 `await asyncio.gather()` 等待退出（丢弃旧的待注入结果）；
+   * 取消并重启内部播放协程以清空待播 PCM 队列（`_play()` 把整帧交给 `on_audio` 后按经过时间估算已播采样用于返回与 `save_wav()`，若接真实外部播放器需由外部端自行停播已送出的当前帧）；
+   * 经主干预填 `<user_interrupt><user_audio>`、让新 PCM 走 `AudioFrontend → AudioAdapter`、再预填 `</user_audio></user_interrupt>`，保留此前已入账的上下文历史并重置本轮局部状态后转向新需求。
 
 > **动手体验**：运行 `python examples/custom_tool_session.py`，亲眼看一遍 `IDLE → IN_PROGRESS → ASYNC_CALL → THINK → INTERRUPT & TOOL CANCELLED → SPEAK → IDLE` 的完整时间线。
 
