@@ -8,22 +8,22 @@
 
 ## 1. What Is a Live Model?
 
-Classic voice assistants are built as a **cascaded pipeline**—passing a baton strictly one stage at a time:
+Basic voice assistants are often built as a **cascaded pipeline**—handing work off stage by stage:
 
 ```text
 User speaks ──► [VAD endpointing] ──► [ASR speech-to-text] ──► [LLM generates full text] ──► [TTS text-to-speech] ──► Speaker
 ```
 
 That design hits four structural walls:
-1. **Stacked latency**: Every stage waits for the previous one to complete, pushing Time to First Audio (TTFA) to 1.5–3+ seconds.
+1. **Stacked latency**: Without tight cross-stage streaming, waiting across separate stages compounds Time to First Audio (TTFA).
 2. **Lost acoustic nuance**: Transcribing speech into plain text erases tone, pace, hesitation, and timing before the LLM ever sees it.
 3. **"Dead air" during thinking & tools**: When a request needs a flight lookup, calendar check, or multi-step reasoning, a cascaded bot either guesses blindly or goes awkwardly silent.
 4. **Brittle barge-in (interruption)**: When a user changes their mind mid-sentence or mid-tool, cleanly cancelling in-flight tasks and folding the new audio into the same conversation context is hard to engineer.
 
 **Modern Live models (Gemini 4 Live, OpenAI GPT-Live, Moshi, Mini-Omni) put listening, thinking, tool execution, and speaking on one continuous causal timeline**:
 * **Native audio in, native audio out**: Streaming audio flows directly into the model, and discrete audio streams out alongside text.
-* **Fast/slow coordination with zero dead air**: Simple prompts get an immediate spoken reply; complex prompts trigger a fast spoken acknowledgment (*"I'll check."*), launch a **non-blocking** background tool, and reason **silently** until the tool returns.
-* **Any-time barge-in**: New user audio immediately cancels pending tools, flushes unplayed PCM audio, and injects the interruption straight into the existing `KVCache`.
+* **Fast/slow coordination to reduce dead air**: Simple prompts get a direct spoken reply; complex prompts emit a fast acknowledgment (*"I'll check."*), spawn a **non-blocking** background tool, and queue no new PCM during `<think>` until the tool result arrives.
+* **Explicit barge-in recovery**: During an active turn, `session.interrupt(pcm)` triggers cooperative cancellation of pending tools, clears the unplayed PCM queue, and prefills the interruption tags plus new audio through the backbone to append per-layer K/V.
 
 ---
 
@@ -37,20 +37,20 @@ That design hits four structural walls:
   </picture>
 </p>
 
-Reading left to right shows the full real-time loop:
-1. Incoming speech is sliced into **80 ms chunks**, converted to causal log-Mel frames, and projected by `AudioAdapter` into continuous embeddings fed straight into the Transformer backbone.
-2. At each step, the backbone produces hidden state `h_t` and next text/control token `y_t`; the lightweight `DepthAudioHead` conditions on both to emit 4 audio codebook IDs, which the Codec decoder turns into playable 16 kHz PCM.
-3. When the model emits a non-blocking tool call, the runtime executes it concurrently in an `asyncio.Task` while the model continues silent reasoning; tool results and user interruptions are injected directly into the live `KVCache`.
+The core network flows **bottom-to-top**, paired with the async runtime loop on the right:
+1. Incoming (and barge-in) speech is sliced into **80 ms chunks**, converted to causal log-Mel frames, and projected by `AudioAdapter` into continuous embeddings interleaved with token embeddings entering the backbone.
+2. Each step outputs hidden state `h_t` and next text/control token `y_t`: `y_t` loops back through `Token Embedding` to advance autoregressive decoding, while `[h_t; emb(y_t)]` conditions `DepthAudioHead` to emit 4 Toy audio codes decoded into 16 kHz PCM.
+3. On `</async_call>`, `LiveSession` spawns an `asyncio.Task` running mock tools overlapping `<think>`; tool results prefill through the backbone at segment boundaries, and barge-in cooperatively cancels stale tasks, clears unplayed PCM, and prefills new audio via `AudioFrontend → AudioAdapter`.
 
 ---
 
 ## 3. How We Built It
 
-To make the entire end-to-end Live stack transparent and trainable in minutes on a single RTX 4090—without requiring tens of gigabytes of speech data upfront—`nano-live` is built in four layers:
+To make an end-to-end Live prototype transparent and trainable on a single consumer GPU (such as an RTX 4090), `nano-live` is structured in four layers:
 
 1. **Asymmetric "Continuous-In, Discrete-Out" Audio Interface**  
-   * **Hearing (input)** skips ASR and avoids discrete quantization loss by feeding continuous `log-Mel + AudioAdapter` vectors directly into the Transformer.
-   * **Speaking (output)** uses 4-codebook discrete RVQ audio codes so the Transformer can apply standard next-token classification. Stage 1 uses a zero-download, invertible `ToyRVQCodec` that synthesizes playable `.wav` files, behind a clean `BaseAudioCodec` interface ready for real neural codecs.  
+   * **Hearing (input)** skips ASR and avoids discrete input codebook quantization by feeding continuous `log-Mel + AudioAdapter` vectors directly into the Transformer.
+   * **Speaking (output)** predicts 4 discrete audio codes per frame via standard classification. Stage 1 uses a zero-download deterministic `ToyRVQCodec` (mapping reply text bytes directly to 4 synthetic acoustic channels and playable `.wav` output) behind a `BaseAudioCodec` interface.  
    → Details in **[Lesson 1: How Audio Enters & Leaves the Model](docs/01_audio_and_codec.md)**
 
 2. **Temporal Backbone + Depth Audio Head with 4-Stream Delay Pattern**  
@@ -59,14 +59,14 @@ To make the entire end-to-end Live stack transparent and trainable in minutes on
    * A 12-layer temporal Transformer (RoPE, GQA, SwiGLU, incremental `KVCache`) advances across time, while a 2-layer causal `DepthAudioHead` autoregressively generates the 4 codebooks within each step.  
    → Details in **[Lesson 2: Delay Pattern, Two-Axis Model & Incremental KVCache](docs/02_model_and_timing.md)**
 
-3. **Training Async Thinking, Non-Blocking Tools & Barge-In Into the Weights**  
-   * Explicit control tokens encode the live state machine: audio is active inside `<ack>` / `<speak>`, and strictly supervised to `AUDIO_SILENCE` inside `<async_call>` / `<think>`.
-   * Four zero-ambiguity bilingual scenarios (direct reply, async tool, chained tools, and randomly truncated mid-thought barge-in) train the model end-to-end with a compositional `(entity, slot)` holdout split.
-   * `LiveSession` runs the `IDLE / IN_PROGRESS` lifecycle over `asyncio`, supporting concurrent tools and instant barge-in cancellation.  
+3. **Model Training + Runtime Protocol for Async Thinking, Tools & Barge-In**  
+   * Training supervises active audio codes inside `<ack>` / `<speak>` and `AUDIO_SILENCE` inside `<async_call>`, `<think>`, and protocol tags.
+   * Four zero-ambiguity bilingual scenarios (direct, async tool, chained tools, and random byte-prefix mid-`<think>` barge-in) use a compositional `(entity, slot)` holdout (**39 val / 153 train** pairs).
+   * `LiveSession` combines checkpoint logits with explicit protocol constraints over `asyncio` (`IDLE` / `IN_PROGRESS`), overlapping mock tool tasks and cooperatively cancelling stale work on barge-in.  
    → Details in **[Lesson 3: Async Thinking, Tools, Barge-In & Training](docs/03_async_live_and_training.md)**
 
-4. **Clear Path to Real Human Speech on a Single RTX 4090**  
-   * Keeping the protocol and runtime state machine intact, swap the ear/mouth/brain for **streaming Whisper + Mimi/SNAC + Qwen3-0.6B (LoRA)** in a three-stage recipe.  
+4. **Engineering Roadmap to Real Human Speech on a Single RTX 4090**  
+   * Reusing the two-axis & async session principles while detailing the required adapter, clock-alignment, and tokenizer changes for **streaming Whisper + Mimi/SNAC + Qwen3-0.6B (LoRA)**.  
    → Details in **[Lesson 4: Stage 2 Real-Speech Fine-Tuning Guide](docs/04_stage2_real_speech.md)**
 
 ---
@@ -103,7 +103,7 @@ Requires Python ≥ 3.10 with matching `torch` and `torchaudio` (verified on PyT
 # 1. Editable install (also registers `nanolive-train` and `nanolive-demo`)
 python -m pip install -e .
 
-# 2. CPU-friendly walkthrough (~2s): inspect 4-stream delay matrix, run async barge-in example, run all 16 tests
+# 2. CPU-friendly walkthrough: inspect 4-stream delay matrix, run async barge-in example, run all 16 tests
 python examples/inspect_delay_pattern.py
 python examples/custom_tool_session.py
 python -m unittest discover -s tests -v
@@ -112,7 +112,7 @@ python -m unittest discover -s tests -v
 python -m nanolive.train --preset tiny --steps 30 --batch-size 4 --num-train 80 --num-val 20 --device cuda --save-dir checkpoints/smoke
 python -m nanolive.train --preset small --steps 1000 --batch-size 8 --device cuda --save-dir checkpoints/small
 
-# 4. Run streaming inference demos (guided / `--free` autonomous; saves playable 16 kHz WAVs to outputs/)
+# 4. Run streaming demos (guided uses fixture text + checkpoint audio; `--free` uses checkpoint logits under protocol masks; saves WAVs to outputs/)
 python -m nanolive.stream_infer --demo --device cuda --checkpoint checkpoints/small/best.pt --output-dir outputs/guided
 python -m nanolive.stream_infer --demo --free --device cuda --checkpoint checkpoints/small/best.pt --output-dir outputs/free
 ```

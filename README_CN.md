@@ -8,22 +8,22 @@
 
 ## 一、什么是 Live Model？
 
-传统的语音助手采用的是**串行级联管线（Cascaded Pipeline）**——像对讲机一样一棒接一棒：
+传统基础语音助手常采用**串行级联管线（Cascaded Pipeline）**——像对讲机一样逐段接力：
 
 ```text
 用户说话 ──► [VAD 判停] ──► [ASR 语音转文字] ──► [LLM 生成全部文本] ──► [TTS 文字转语音] ──► 播放
 ```
 
 这种架构有四个结构性瓶颈：
-1. **延迟层层叠加**：必须等前一段全部完成才进下一段，首音延迟（TTFA）动辄 1.5–3 秒。
+1. **延迟层层叠加**：在无深度流式协同的传统串行设计下，各阶段首尾等待会叠加显著的首音延迟（TTFA）。
 2. **丢失声学信息**：语音经 ASR 压成纯文字后，语速、停顿、犹豫和情绪在进入模型前就被抹平。
 3. **思考和查工具时死寂冷场（Dead Air）**：遇到需要查天气、查航班或多步推理的复杂问题，传统助手要么不思考就瞎猜，要么静音卡死好几秒。
 4. **打断（Barge-in）生硬**：用户在模型说话或等待工具期间插嘴改主意时，很难干净地取消旧任务并把新语音无缝接进同一段上下文。
 
 **Live Model（如 Gemini 4 Live、OpenAI GPT-Live、Moshi、Mini-Omni）的核心突破，是把“听、想、查工具、说”放进同一条连续时间轴里端到端协同**：
 * **原生听声与发声**：流式音频直接进入大模型，离散音频流与文本并行吐出；
-* **快慢协同不冷场**：简单问题直接开口答；复杂问题先亚秒级口头承接（*“我来查一下。”*），同时异步派发非阻塞工具并在后台**静默思考**，等工具返回后再开口汇报；
-* **随时可打断**：任何时刻插入新语音，立即取消在途旧工具、清空未播完的音频，并在同一份 `KVCache` 上转向新意图。
+* **快慢协同减少冷场**：简单问题直接开口答；复杂问题先快速口头承接（*“我来查一下。”*），同时异步派发非阻塞工具并在后台思考段停止新增待播音频，等工具返回后再开口汇报；
+* **显式打断恢复**：在活跃会话轮次中注入新语音时，运行时通过协作取消结束在途旧工具、清空未播完的 PCM 队列，再经主干预填新语音与打断边界（追加各层 K/V）转向新意图。
 
 ---
 
@@ -37,20 +37,20 @@
   </picture>
 </p>
 
-从左到右看，这就是一次实时会话的完整闭环：
-1. 用户语音按 **80 ms 分块**送入流式声学前端与 `AudioAdapter`，直接变成连续向量进入主干 Transformer；
-2. 主干 Transformer 每步产出隐状态 `h_t` 和下一个文本/控制 Token `y_t`，二者拼在一起交给轻量级 `DepthAudioHead` 吐出 4 路音频码本，经 Codec 解码成可播放的 16 kHz PCM；
-3. 当模型生成非阻塞工具调用时，运行时通过 `asyncio.Task` 在后台并发执行工具，模型不阻塞地继续在静音状态思考；工具返回或用户打断时，直接把事件写进同一个 `KVCache` 驱动后续生成。
+主干数据流**自下而上**推进，配合右侧异步运行时闭环：
+1. 用户（及打断）语音按 **80 ms 分块**经流式声学前端与 `AudioAdapter` 投影为连续向量，与离散 Token Embedding 混排进入主干 Transformer；
+2. 主干每步产出隐状态 `h_t` 与下一文本/控制 Token `y_t`：`y_t` 一方面沿左侧回环回到 `Token Embedding` 驱动下一步自回归生成，另一方面与 `h_t` 拼接送入 `DepthAudioHead` 生成 4 路 Toy 音频码本，经对齐与 Codec 解码输出 16 kHz PCM；
+3. 模型闭合 `</async_call>` 时，运行时通过 `asyncio.Task` 在后台执行模拟工具并与 `<think>` 生成重叠；工具结果在段边界经主干预填追加各层 K/V，打断时协作取消旧任务、清队列后再经声学前端预填新语音。
 
 ---
 
 ## 三、我们是怎么做的？
 
-为了在单张消费级显卡（如 RTX 4090）上从零跑通整套原理而不被几十 GB 语料卡死，`nano-live` 分四步搭建这套系统：
+为了让单张消费级显卡（如 RTX 4090）也能从零跑通整套端到端原理，`nano-live` 分四步搭建这套教学原型：
 
 1. **声音进出采用「连续进、离散出」的非对称路线**  
-   * **听（输入）**不经 ASR，也不做离散量化，直接用流式 `log-Mel + AudioAdapter` 把声音变成连续向量喂给 Transformer，避免量化信息损失；
-   * **说（输出）**则使用 4 码本离散 Codec（RVQ 思路），让 Transformer 发挥最擅长的离散分类能力。第一阶段内置零下载、可逆、能产出真实 `.wav` 的 `ToyRVQCodec` 做教学平替，并抽象好 `BaseAudioCodec` 接口留待第二阶段替换真人语音 Codec。  
+   * **听（输入）**不经 ASR，也不做输入侧离散码本量化，直接用流式 `log-Mel + AudioAdapter` 把声音变成连续向量喂给 Transformer；
+   * **说（输出）**则使用 4 路离散码本，让 Transformer 用标准的离散分类目标生成声学帧。Stage 1 内置零下载的确定性 `ToyRVQCodec`（直接将回复文本字节映射为 4 路声学参数并合成可播放 `.wav`，用于原理验证），并抽象出 `BaseAudioCodec` 接口留作后续替换。  
    → 原理与细节见 **[第 1 课：声音怎么进出大模型](docs/01_audio_and_codec.md)**
 
 2. **用「时间主干 + 深度音频头」和 4 路延迟错位并行生成文本与音频**  
@@ -59,14 +59,14 @@
    * 12 层时间主干（RoPE + GQA + SwiGLU + 增量 `KVCache`）决定“下一刻说什么”，2 层因果 `DepthAudioHead` 在同一步内顺次预测 4 个码本。  
    → 原理与细节见 **[第 2 课：延迟错位、双轴模型与增量 KVCache](docs/02_model_and_timing.md)**
 
-3. **把异步思考、非阻塞工具与打断直接编进序列并端到端训练**  
-   * 用显式控制符把实时状态机写进词表：`<ack>` / `<speak>` 段音频头激活发声，`<async_call>` / `<think>` 段音频头强制监督为静音（`AUDIO_SILENCE`）；
-   * 构造 4 类零意图歧义的中英文合成场景（简单直答、单步异步工具、多步链式工具、随机字节截断的中途打断），按 `(entity, slot)` 做组合泛化留出；
-   * 运行时 `LiveSession` 维护 `IDLE / IN_PROGRESS` 状态机，支持真实并发工具协程与中途打断取消。  
+3. **模型训练与运行时协议协同实现异步思考、非阻塞工具与打断**  
+   * 训练阶段用显式控制符监督模型行为：`<ack>` / `<speak>` 监督活跃音频码，`<async_call>` / `<think>` 及开闭标签监督静音码（`AUDIO_SILENCE`）；
+   * 构造 4 类零意图歧义的中英文合成场景（直答、异步工具、链式工具、`<think>` 内随机字节截断打断），按 `(entity, slot)` 组合留出 **39 组验证 / 153 组训练**；
+   * 运行时 `LiveSession` 在协议约束下维护 `IDLE / IN_PROGRESS` 状态机、重叠执行模拟工具协程，并在打断时协作取消旧任务与清理待播队列。  
    → 原理与细节见 **[第 3 课：后台思考、非阻塞工具、打断与训练](docs/03_async_live_and_training.md)**
 
-4. **预留单卡 4090 升级真人语音的清晰路径**  
-   * 吃透整套骨架后，保持协议和实时状态机不变，把耳/嘴/脑替换为 **流式 Whisper + Mimi/SNAC + Qwen3-0.6B (LoRA)** 即可进入真实人声三阶段微调。  
+4. **给出单卡 4090 升级真人语音的工程路线图**  
+   * 沿用双轴与异步会话设计思路，说明替换为 **流式 Whisper + Mimi/SNAC + Qwen3-0.6B (LoRA)** 时需要配套改造的时钟对齐、Tokenizer 调度与编解码适配层。  
    → 升级路线见 **[第 4 课：Stage 2 真人语音微调指南](docs/04_stage2_real_speech.md)**
 
 ---
@@ -103,7 +103,7 @@
 # 1. 可编辑安装（同时注册 nanolive-train 和 nanolive-demo 命令）
 python -m pip install -e .
 
-# 2. 纯 CPU 体验（约 2 秒）：看 4 路延迟矩阵、跑自定义异步打断、跑全部 16 项单测
+# 2. 纯 CPU 体验：看 4 路延迟矩阵、跑自定义异步打断、跑全部 16 项单测
 python examples/inspect_delay_pattern.py
 python examples/custom_tool_session.py
 python -m unittest discover -s tests -v
@@ -112,7 +112,7 @@ python -m unittest discover -s tests -v
 python -m nanolive.train --preset tiny --steps 30 --batch-size 4 --num-train 80 --num-val 20 --device cuda --save-dir checkpoints/smoke
 python -m nanolive.train --preset small --steps 1000 --batch-size 8 --device cuda --save-dir checkpoints/small
 
-# 4. 流式推理演示（引导模式 / --free 自由自主模式，导出可播放 16 kHz WAV 到 outputs/）
+# 4. 流式推理演示（引导模式用夹具文本+模型音频码 / --free 由模型在协议约束下自主选文本，会话后导出 WAV 到 outputs/）
 python -m nanolive.stream_infer --demo --device cuda --checkpoint checkpoints/small/best.pt --output-dir outputs/guided
 python -m nanolive.stream_infer --demo --free --device cuda --checkpoint checkpoints/small/best.pt --output-dir outputs/free
 ```
