@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nanolive"
+version = "0.1.0"
+description = "An educational PyTorch project for streaming audio, asynchronous tools, and barge-in."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["torch", "torchaudio", "numpy", "scipy", "einops"]
+
+[project.scripts]
+nanolive-train = "nanolive.train:main"
+nanolive-demo = "nanolive.stream_infer:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["nanolive", "nanolive.*"]
+namespaces = false
