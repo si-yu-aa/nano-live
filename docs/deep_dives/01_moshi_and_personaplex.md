@@ -81,7 +81,7 @@
 - **再竖着猜声音**：把 $z_s$ 和刚猜出来的 `W[s]` 交给头顶上的 **6 层小模型 Depth Transformer**，在这一拍内部从上到下依次接龙生成 8 个助手音频码（先猜语义码，再猜声学 1……直到声学 7）。这一拍算完，Depth 的内部缓存直接清零，不跨帧保留。
 - **位置编码怎么配？** **Temporal 主干**和 **Mimi 编解码 Transformer** 均使用标准 **1D RoPE**（每 80 ms 走 1 步，1D 位置天然等价于物理时间）；而 **Depth Transformer 故意不加位置编码**，靠给每个深度步 $k$ 分配完全独立的 QKV、输出投影和 FFN 权重（*Depthwise Parametrization*）来区分码本层级。
 
-#### 3. 把开场前两拍用具体整数走一遍（彻底搞懂 $V_0$ 与两次位移）
+#### 3. 把开场前两拍用具体整数走一遍（彻底搞懂 $V_{\text{init}}$、$V_0$ 与两次位移）
 
 在真实源码 [`lm.py#L350-L397`](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/moshi/moshi/models/lm.py#L350-L397) 里，就像普通 GPT 开局必须先喂一个 `<bos>` 才能预测第 1 个字一样，Moshi 会在错位表 `delayed_codes` 的最左边再插一整列**全起始哨兵 $V_{\text{init}}$**（17 路并排的 `<bos>`）：
 
@@ -167,6 +167,7 @@ PersonaPlex 的解法非常巧妙——**既然模型只认 17 路平行流，�
 - **长对话不遗忘人设（`PinnedRingKVCache` 的 RoPE 相位平移巧思）**：PersonaPlex 的上下文窗口只有 2,048 帧（163.84 秒）。如果只是简单地把前缀钉在 `0..n-1` 格，聊超 2,048 帧后 `pos_q - pos_k > 2048` 会直接被滑窗掩码裁掉，RoPE 距离也会越界。源码 [`transformer.py#L389-L539`](https://github.com/NVIDIA/personaplex/blob/5eaf65760b25b076478166b62a7b84c44bb81124/moshi/moshi/modules/transformer.py#L389-L539) 的解法非常精妙：
   1. 把 2,048 个槽位劈成两段：**`[0, n)`**（默认 `max_pinned = 512` 帧 = 40.96 s）永久钉死不覆写，**`[n, 2048)`** 做普通 FIFO 环形缓存滚动存对话；
   2. 一旦绕环（`shift = max(0, end - 2048) > 0`），利用 RoPE 旋转矩阵的可加性，每步用 fused kernel (`_reencode_pinned_prefix`) 把备份的原始前缀 `pinned_keys` 统一再旋转一个相位 `shift`（`V` 不含位置信息无需改动），并把前缀逻辑位置标为 `[end - 2048, end - 2048 + n)`——让音色与角色前缀**永远紧贴在当前滑窗最老那帧的正前方**，既不被掩码裁掉，又永远落在训练见过的 `≤ 2047` RoPE 距离内！
+  3. **窗口满了确实每 80 ms 都要重旋一次前缀，但代价极小**：代码每次都是拿干净的原始 `pinned_keys` 在 **`float32`** 里一步旋到当前总偏移 `shift`（防止在 BF16 上每步累乘产生精度漂移）；即便按上限 `max_pinned = 512` 算，32 层读写总带宽仅约 **256 MB/步**，还不到读一遍 7B BF16 权重（~14 GB/步）的 **1.8%**（耗时约 0.1–0.3 ms，相对 80 ms 帧预算几乎可忽略），换来的是无需魔改 SDPA 注意力内核，且张量形状全程静态，直接兼容 CUDA Graph。
 
 ---
 
@@ -235,6 +236,7 @@ PersonaPlex 的解法非常巧妙——**既然模型只认 17 路平行流，�
      - **文字提前（`-0.6 s`，练“嘴” / 内置 TTS）**：Moshi 虽然扔掉了外部 TTS，但说话时内部每步都要“看着刚吐出的文字 `W[s]` 实时念出语音码 `A[s]`”，**内置 TTS 能力是它不口不对心的命根子**；
      - **声音提前（`+0.6 s`，练“耳” / ASR）+ 30% 遮文字**：真正对话时**用户麦克风 `U` 永远没有文字**！让模型在没看到字之前先靠纯声音猜出后来的词，才能打通 7B 大脑听懂纯音频的耳朵；
      - **最贵母机一鱼三吃**：Kyutai 拿这同一个 Stage 2 底座另训了一个**文字提前 2 秒的离线多流 TTS 模型**，专门用来给 Stage 5 合成 >20,000 小时高质量双轨对话数据！同时随机抖动还能扛住 Whisper 自动时间戳的一两百毫秒误差。
+     - *实证边界*：[Moshi 表 6](https://arxiv.org/html/2410.00037#S5.T6) 明确证实了整套 Inner Monologue 的收益（去掉文本轨后音频模型 NLL 从 `2.77` 恶化到 `3.65`，连续生成长度从 `1,920` 跌到 `602` 字符），但**论文并未单独公布** `-0.6 s` vs `0 / +0.6 s` 或更高 mask 比例的拆项消融。
 3. **Stage 3 · 模拟双轨后训练（首次解锁 17 路，100k 步）**：用 PyAnnote 把海量单轨音频硬切成双轨，教会模型分清“哪 8 行是用户、哪 8 行是自己”，同时把 **`Text delay` 锁死为 `0`**、**声学延迟收紧为 `1`**（混 10% 纯文本）。
 4. **Stage 4 · Fisher 真实双麦微调（17 路，2,000 小时，10k 步）**：换上真实双人电话录音（8 kHz 经 AudioSR 升频至 24 kHz，随机互换双方身份数据翻倍），真正学会抢话、重叠、笑声和“嗯嗯”附和。
 5. **Stage 5 · 合成指令对话微调（17 路，>20,000 小时，30k 步）**：用大模型写口语问答剧本 + 刚才派生的离线多流 TTS 合成干净双轨（固定助手音色、随机用户音色，并对用户轨随机叠加增益、环境噪声、混响与回声模拟真实手机通话），定型成实用语音助手。
@@ -257,11 +259,22 @@ PersonaPlex 的解法非常巧妙——**既然模型只认 17 路平行流，�
 2. **Temporal 一次并行跑完时间轴 `T`**：吃 `[:, :, :-1]`（17 路相加成 `[B, T, 4096]`），一次算出所有帧的 `z` 和 `text_logits`；
 3. **Depth 把 `B` 与 `T` 合并成大 Batch `[B·T, K=8/16]`**，一次并行算出所有帧、所有码本的 `audio_logits`。
 
-**为什么语义码本权重是声学码本的 100 倍？** 一帧有 1 个语义码 + 7 个声学码；若等权，7 个声学码会把梯度抢走，导致模型声音清晰却满嘴胡话。Moshi 设 **$\alpha_{\text{sem}} = 100$、$\alpha_{\text{ac}} = 1$**（训练期助手 8 本 + 用户 8 本共 16 本一起算 CE，总分母 214）：
+**为什么语义码本权重是声学码本的 100 倍？** 一帧有 1 个语义码 + 7 个声学码；若等权，7 个声学码会把梯度抢走，导致模型声音清晰却满嘴胡话。Moshi 设 **$\alpha_{\text{sem}} = 100$、$\alpha_{\text{ac}} = 1$**，整体公式为：
 
 $$
-\mathcal{L}_{\text{Moshi}} = \frac{1}{T}\sum_{s=1}^{T}\left[\mathrm{CE}(\ell_{s,0}, V_{s,0}) + \frac{\sum_{k=1}^{K-1}\alpha_k \mathrm{CE}(\ell_{s,k}, V_{s,k})}{\sum_{k=1}^{K-1}\alpha_k}\right], \qquad \alpha_{\text{sem}} = 100,\;\; \alpha_{\text{ac}} = 1
+\mathcal{L}_{\text{Moshi}} = \frac{1}{T}\sum_{s=0}^{T-1}\left[\mathrm{CE}(\ell_{s,0}, V_{s,0}) + \frac{\sum_{k=1}^{K-1}\alpha_k \mathrm{CE}(\ell_{s,k}, V_{s,k})}{\sum_{k=1}^{K-1}\alpha_k}\right], \qquad \alpha_{\text{sem}} = 100,\;\; \alpha_{\text{ac}} = 1
 $$
+
+其中 $\ell_{s,k}$ 是模型在第 $s$ 列（$s = 0, \dots, T-1$）对第 $k$ 路预测的 logits，$V_{s,k}$ 是该列对应的错位真实整数 ID（即源码 `delayed_codes[:, :, 1:]`；声学延迟尾部无对应目标的位置、`INIT_A(2048)` 以及 `zero_token_id(-1)` 在计算交叉熵时均被掩码屏蔽）。
+
+**预训练与后训练的 Loss 主干一致，但通道数、配比与正则策略有明显差异：**
+
+| 目标函数维度 | Stage 2 单轨语音预训练（9 路） | Stage 3–5 双轨后训练 / 微调（17 路） |
+| :--- | :--- | :--- |
+| **音频路数 & 归一化分母** | 仅 1 路单轨（1 语义 + 7 声学），$\sum\alpha_k = 107$ | 助手 8 路 + 用户 8 路联合预测，$\sum\alpha_k = 214$（注：公开推理版默认仅保留助手 8 路 Depth 头） |
+| **纯文本混训与优化器** | **50%** 纯文本 batch（只算标准文本 CE），并用**两套独立 AdamW 状态**保智商 | Stage 3 降至 **10%**，Stage 4–5 降为 **0%** |
+| **文本加权与遮蔽** | 音频 batch **30%** 全遮文本；文本 `PAD` CE **×0.5**；文本 Emb/Head LR **×0.75** | 不再随机遮文本（PersonaPlex 进一步对前缀区置 `0`、对话 `PAD` ×0.3、非语义声学 ×0.02） |
+| **Delay 设定** | `text delay ∈ [-0.6, +0.6] s` 随机，`acoustic delay = 2` | `text delay = 0` 锁死，`acoustic delay = 1` |
 
 ### 5.5 PersonaPlex 如何站在 Moshi 上只用 6 小时微调出换音色 + 人设？
 
@@ -293,6 +306,9 @@ $$
 2. **想加摄像头看视频？序列长度会爆炸**：如果每帧塞进 $m$ 个图像 patch token，Temporal 序列就会瞬间膨胀为 $(1+m)T$，80 ms 的轻快节拍立刻崩溃（所以需要看视频的模型后面大多转向了 [第 02 篇 MiniCPM-o 的 1 s TDM](02_minicpm_o_and_lws.md) 或 [第 03 篇 Thinking Machines 的 200 ms Micro-Turns](03_thinking_machines.md)）。
 3. **可无限运行，但属于“固定滑动窗口注意力”会滑动失忆**：Moshi 的 [`RingKVCache`](https://github.com/kyutai-labs/moshi/blob/e6a55d2722a65870ef52a6c9f6ecfc0e90f38362/moshi/moshi/modules/transformer.py#L196-L287) 不是全局 Attention，而是固定容量的**滑动窗口注意力（`0 <= pos_q - pos_k < context`）**——超出 **4 分钟（3,000 帧）** 后新帧按取模原地覆写最老帧、直接丢弃（不压缩、不摘要），因此显存恒定、技术上可无限运行，但超过 4 分钟前的精确人名和细节会彻底遗忘（PersonaPlex 靠上文 `PinnedRingKVCache` + RoPE 相位平移保住开头人设与音色不被冲掉，旧对话仍按 FIFO 淘汰）。
 4. **没法直接调外部工具 / 查库**：必须额外改造协议往 80 ms 流里塞外部信息——这正是 [第 06 篇（MoshiRAG / Context Spanning / KAME）](06_async_thinking_and_rag.md) 专门解决的问题。
+
+> **顺带预告：Moshi 和后续 Thinking Machines（第 03 篇）的根本分叉在哪？**  
+> 表面看都在做极低延迟语音对话，实际在三个底层决定上完全分道扬镳：① **序列组织**：Moshi 每 80 ms 把 17 路强压成 1 个向量等拍推进，Thinking Machines 用 **200 ms Micro-Turns** 把用户音频、控制符与输出拼成一条变长扁平序列；② **声音建模**：Moshi 依赖冻结编解码器 Mimi（离散码本）+ 独立 Depth 头，Thinking Machines 走 **Encoder-Free** 连续音频直入主干 + 连续 Flow Head；③ **思考与工具分工**：Moshi 靠 12.5 tok/s 同步文字轨硬扛一切，Thinking Machines 直接拆出前台交互模型 + 异步委派 **Background Model** 做长思考和工具调用。详见 [第 03 篇深度拆解](03_thinking_machines.md)。
 
 ---
 
