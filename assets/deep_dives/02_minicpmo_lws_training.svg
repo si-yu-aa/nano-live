@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 680">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-grid: #1e293b;
+      --mask: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --arrow: #64748b;
+      --color-primary-fill: rgba(8,51,68,0.48);
+      --color-primary-stroke: #22d3ee;
+      --color-secondary-fill: rgba(6,78,59,0.48);
+      --color-secondary-stroke: #34d399;
+      --color-tertiary-fill: rgba(76,29,149,0.45);
+      --color-tertiary-stroke: #a78bfa;
+      --color-accent-fill: rgba(120,53,15,0.40);
+      --color-accent-stroke: #fbbf24;
+      --color-alert-fill: rgba(136,19,55,0.42);
+      --color-alert-stroke: #fb7185;
+      --color-connector-fill: rgba(251,146,60,0.28);
+      --color-connector-stroke: #fb923c;
+      --color-neutral-fill: rgba(30,41,59,0.72);
+      --color-neutral-stroke: #64748b;
+      --color-highlight-fill: rgba(59,130,246,0.30);
+      --color-highlight-stroke: #60a5fa;
+    }
+    text {
+      font-family: 'JetBrains Mono', 'SF Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+    }
+  </style>
+
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arrow-primary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-primary-stroke)"/>
+    </marker>
+    <marker id="arrow-secondary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-secondary-stroke)"/>
+    </marker>
+    <marker id="arrow-tertiary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-tertiary-stroke)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-accent-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="var(--bg)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+
+  <!-- Title Header -->
+  <text x="36" y="34" fill="var(--text)" font-size="19" font-weight="700">MiniCPM-o 4.5 四阶段全模态课程 与 LWS 两阶段因果标注微调</text>
+  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">上：4.5 从视觉大模型 MiniCPM-V 4.5 演进到 9.34B 音视频全双工 + GRPO 平滑长度奖励 · 下：LWS 冻结语音侧、32×A100 仅 4,000 步微调主 LLM</text>
+
+  <!-- ==================== TOP PANEL: MINICPM-O 4.5 4 STAGES ==================== -->
+  <rect x="36" y="70" width="1368" height="286" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="54" y="92" fill="var(--text)" font-size="12.5" font-weight="700">A. MiniCPM-o 4.5 四阶段训练管道（论文 §4–5 · 底座：MiniCPM-V 4.5 + Whisper Medium + Qwen3-8B）</text>
+
+  <!-- Arrows between 4 stages -->
+  <line x1="366" y1="224" x2="392" y2="224" stroke="var(--color-primary-stroke)" stroke-width="2" marker-end="url(#arrow-primary)"/>
+  <line x1="706" y1="224" x2="732" y2="224" stroke="var(--color-highlight-stroke)" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1046" y1="224" x2="1072" y2="224" stroke="var(--color-secondary-stroke)" stroke-width="2" marker-end="url(#arrow-secondary)"/>
+
+  <!-- Stage 1 -->
+  <rect x="54" y="110" width="312" height="230" rx="10" fill="var(--mask)"/>
+  <rect x="54" y="110" width="312" height="230" rx="10" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.6"/>
+  <text x="210" y="134" fill="var(--color-primary-stroke)" font-size="12" font-weight="700" text-anchor="middle">Stage 1 · Speech Pretraining</text>
+  <text x="210" y="152" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">对齐语音接口，保护已有视觉智商</text>
+  <line x1="70" y1="162" x2="350" y2="162" stroke="var(--color-primary-stroke)" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="70" y="184" fill="var(--text)" font-size="10">• <tspan font-weight="700">冻结</tspan>：MiniCPM-V 4.5 骨干 + Whisper</text>
+  <text x="70" y="206" fill="var(--text)" font-size="10">• <tspan font-weight="700">仅训新接模块</tspan>：</text>
+  <text x="82" y="226" fill="var(--text-muted)" font-size="9.5">- Audio Projector (21.0M)</text>
+  <text x="82" y="244" fill="var(--text-muted)" font-size="9.5">- LLM→Speech Projector (10.5M)</text>
+  <text x="82" y="262" fill="var(--text-muted)" font-size="9.5">- Llama Speech Decoder (305.6M)</text>
+  <rect x="70" y="282" width="280" height="44" rx="6" fill="var(--bg)" fill-opacity="0.68"/>
+  <text x="210" y="301" fill="var(--color-primary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">目的：让冷启动的语音编解码先对齐主干</text>
+  <text x="210" y="317" fill="var(--text-muted)" font-size="9" text-anchor="middle">防止随机梯度冲毁预训练视觉语言能力</text>
+
+  <!-- Stage 2 -->
+  <rect x="394" y="110" width="312" height="230" rx="10" fill="var(--mask)"/>
+  <rect x="394" y="110" width="312" height="230" rx="10" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.6"/>
+  <text x="550" y="134" fill="var(--color-highlight-stroke)" font-size="12" font-weight="700" text-anchor="middle">Stage 2 · Joint Pretraining</text>
+  <text x="550" y="152" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">全量 9.34B 解冻 · 统一 Next-Token 预测</text>
+  <line x1="410" y1="162" x2="690" y2="162" stroke="var(--color-highlight-stroke)" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="410" y="184" fill="var(--text)" font-size="10">• <tspan font-weight="700">配比稳定</tspan>：按 DP rank 分配视觉 / 语音 /</text>
+  <text x="422" y="202" fill="var(--text)" font-size="10">Omni 数据，每步维持固定模态配比</text>
+  <text x="410" y="224" fill="var(--text)" font-size="10">• <tspan font-weight="700">网页视听清洗</tspan>：OCR 去字幕、Talking-</text>
+  <text x="422" y="242" fill="var(--text)" font-size="10">head 检测、ASR 滤掉弱视听关联独白</text>
+  <text x="410" y="264" fill="var(--text)" font-size="10">• <tspan font-weight="700">人工合成</tspan>：持续场景描述 + 主动提醒</text>
+  <rect x="410" y="282" width="280" height="44" rx="6" fill="var(--bg)" fill-opacity="0.68"/>
+  <text x="550" y="301" fill="var(--color-highlight-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">同时学会常规轮次、全双工与主动交互</text>
+  <text x="550" y="317" fill="var(--text-muted)" font-size="9" text-anchor="middle">并混入数百万小时处理语音 + MiniCPM 4.1 文本</text>
+
+  <!-- Stage 3 -->
+  <rect x="734" y="110" width="312" height="230" rx="10" fill="var(--mask)"/>
+  <rect x="734" y="110" width="312" height="230" rx="10" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="890" y="134" fill="var(--color-secondary-stroke)" font-size="12" font-weight="700" text-anchor="middle">Stage 3 · Joint SFT</text>
+  <text x="890" y="152" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">大规模指令适配 + 人标高质量精调</text>
+  <line x1="750" y1="162" x2="1030" y2="162" stroke="var(--color-secondary-stroke)" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="750" y="184" fill="var(--text)" font-size="10">• <tspan font-weight="700">动态视觉鲁棒性</tspan>：</text>
+  <text x="762" y="204" fill="var(--text)" font-size="10">- 帧率均匀采样 <tspan fill="var(--color-secondary-stroke)" font-weight="700">1–5 FPS</tspan></text>
+  <text x="762" y="224" fill="var(--text)" font-size="10">- 最大分辨率随机 <tspan fill="var(--color-secondary-stroke)" font-weight="700">0.2–0.4 MP</tspan></text>
+  <text x="750" y="246" fill="var(--text)" font-size="10">• <tspan font-weight="700">TAIL 音文分桶</tspan>：按词起始时间落入</text>
+  <text x="762" y="264" fill="var(--text)" font-size="10">[(k-1)Δ, kΔ) 对齐文本与 25 Hz 声码</text>
+  <rect x="750" y="282" width="280" height="44" rx="6" fill="var(--bg)" fill-opacity="0.68"/>
+  <text x="890" y="301" fill="var(--color-secondary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">配音员重录高质量对话 + 密集视频描述</text>
+  <text x="890" y="317" fill="var(--text-muted)" font-size="9" text-anchor="middle">（注：各域精确配比与逐位 mask 未公开）</text>
+
+  <!-- Stage 4 -->
+  <rect x="1074" y="110" width="312" height="230" rx="10" fill="var(--mask)"/>
+  <rect x="1074" y="110" width="312" height="230" rx="10" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.6"/>
+  <text x="1230" y="134" fill="var(--color-accent-stroke)" font-size="12" font-weight="700" text-anchor="middle">Stage 4 · RL (GRPO + 长度奖)</text>
+  <text x="1230" y="152" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">精简思考冗余 + RLAIF-V 去视觉幻觉</text>
+  <line x1="1090" y1="162" x2="1370" y2="162" stroke="var(--color-accent-stroke)" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="1090" y="184" fill="var(--text)" font-size="10">• <tspan font-weight="700">GRPO 核验</tspan>：规则 + Judge 判对错/格式</text>
+  <text x="1090" y="206" fill="var(--text)" font-size="10">• <tspan font-weight="700">平滑长度奖励</tspan>：前 <tspan fill="var(--color-accent-stroke)" font-weight="700">480 步</tspan>关闭，</text>
+  <text x="1102" y="224" fill="var(--text)" font-size="10">错答只给非正长度奖（防偷懒变短）</text>
+  <text x="1090" y="246" fill="var(--text)" font-size="10">• <tspan font-weight="700">视觉对齐</tspan>：通用 RM + RLAIF-V 降幻觉</text>
+  <rect x="1090" y="274" width="280" height="52" rx="6" fill="var(--bg)" fill-opacity="0.72" stroke="var(--color-accent-stroke)" stroke-opacity="0.5" stroke-width="1"/>
+  <text x="1230" y="294" fill="var(--color-accent-stroke)" font-size="10" font-weight="700" text-anchor="middle">Table 9 实测收益（Thinking 模式）</text>
+  <text x="1230" y="314" fill="var(--text)" font-size="9.8" text-anchor="middle">长度缩短 35.3% · 均分反升 73.5 → 74.3</text>
+
+  <!-- ==================== BOTTOM PANEL: LWS 2-STAGE DATA + SFT ==================== -->
+  <rect x="36" y="374" width="1368" height="284" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="54" y="396" fill="var(--text)" font-size="12.5" font-weight="700">B. LWS（Listen-Write-Speak）两阶段前缀因果标注与单骨干微调（论文 §4–5 · 开源 500K 双语数据）</text>
+
+  <!-- Arrows between 3 LWS stages -->
+  <line x1="480" y1="528" x2="506" y2="528" stroke="var(--color-tertiary-stroke)" stroke-width="2" marker-end="url(#arrow-tertiary)"/>
+  <line x1="934" y1="528" x2="960" y2="528" stroke="var(--color-secondary-stroke)" stroke-width="2" marker-end="url(#arrow-secondary)"/>
+
+  <!-- LWS Stage 1 -->
+  <rect x="54" y="414" width="426" height="228" rx="10" fill="var(--mask)"/>
+  <rect x="54" y="414" width="426" height="228" rx="10" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.6"/>
+  <text x="267" y="438" fill="var(--color-tertiary-stroke)" font-size="12" font-weight="700" text-anchor="middle">Step 1 · 文本前缀因果标注（Qwen3-235B 教师）</text>
+  <text x="267" y="456" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">确保第 k 秒听时思考绝不偷看第 k+1 秒以后的话</text>
+  <line x1="70" y1="466" x2="464" y2="466" stroke="var(--color-tertiary-stroke)" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="70" y="488" fill="var(--text)" font-size="10">• <tspan font-weight="700">按语速切前缀</tspan>：中文 <tspan fill="var(--color-tertiary-stroke)" font-weight="700">7 字/s</tspan>、英文 <tspan fill="var(--color-tertiary-stroke)" font-weight="700">3.5 词/s</tspan></text>
+  <text x="70" y="510" fill="var(--text)" font-size="10">• <tspan font-weight="700">逐秒生成 ls_cogn</tspan>：早段复述，t₀=min(2,T) 后实质推理</text>
+  <text x="70" y="532" fill="var(--text)" font-size="10">• <tspan font-weight="700">口写分离</tspan>：voice_response 压缩为原答 <tspan fill="var(--color-tertiary-stroke)" font-weight="700">30–40%</tspan></text>
+  <text x="70" y="554" fill="var(--text)" font-size="10">• <tspan font-weight="700">保留书面</tspan>：完整结构化答案（代码/公式）留作 reply_cogn</text>
+  <rect x="70" y="574" width="394" height="52" rx="6" fill="var(--bg)" fill-opacity="0.68"/>
+  <text x="267" y="594" fill="var(--color-tertiary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">Pydantic Schema 强校验 · temp=0.3 · 过滤无口述/超长样本</text>
+  <text x="267" y="612" fill="var(--text-muted)" font-size="9" text-anchor="middle">每条生成 C=40±10 字符/s 流式推理链，供下一阶段对齐真实音频</text>
+
+  <!-- LWS Stage 2 -->
+  <rect x="508" y="414" width="426" height="228" rx="10" fill="var(--mask)"/>
+  <rect x="508" y="414" width="426" height="228" rx="10" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.6"/>
+  <text x="721" y="438" fill="var(--color-primary-stroke)" font-size="12" font-weight="700" text-anchor="middle">Step 2 · 真实音频时间轴对齐（500K 双语数据）</text>
+  <text x="721" y="456" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">CTC 字符级时间戳 + 多轮静音与插话增广</text>
+  <line x1="524" y1="466" x2="918" y2="466" stroke="var(--color-primary-stroke)" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="524" y="488" fill="var(--text)" font-size="10">• <tspan font-weight="700">CTC 字符级对齐</tspan>：将文本精确钉到真实语音波形秒格</text>
+  <text x="524" y="510" fill="var(--text)" font-size="10">• <tspan font-weight="700">全局轴增广</tspan>：多轮插入随机静音 + 构造用户插话样本</text>
+  <text x="524" y="532" fill="var(--text)" font-size="10">• <tspan font-weight="700">双类 Unit 切分</tspan>：助手发声且有口述 → Speaking Unit；</text>
+  <text x="536" y="552" fill="var(--text)" font-size="10">其余秒 → Listening Unit（细分 early / effective / post）</text>
+  <rect x="524" y="574" width="394" height="52" rx="6" fill="var(--bg)" fill-opacity="0.68"/>
+  <text x="721" y="594" fill="var(--color-primary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">已开源：CowboyZ/lws-dataset-500k（中英 50 万条）</text>
+  <text x="721" y="612" fill="var(--text-muted)" font-size="9" text-anchor="middle">含中英文分片、问答 TTS 音频分片与中文流式 JSONL 标注</text>
+
+  <!-- LWS Stage 3 -->
+  <rect x="962" y="414" width="424" height="228" rx="10" fill="var(--mask)"/>
+  <rect x="962" y="414" width="424" height="228" rx="10" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.8"/>
+  <text x="1174" y="438" fill="var(--color-secondary-stroke)" font-size="12" font-weight="700" text-anchor="middle">Step 3 · 冻结语音侧，仅训主 LLM（4,000 步）</text>
+  <text x="1174" y="456" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">纯文本 Masked CE · 极低成本解锁三通道</text>
+  <line x1="978" y1="466" x2="1370" y2="466" stroke="var(--color-secondary-stroke)" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="978" y="488" fill="var(--text)" font-size="10">• <tspan font-weight="700">完全冻结</tspan>：Whisper + Projector + TTS 全部组件</text>
+  <text x="978" y="510" fill="var(--text)" font-size="10">• <tspan font-weight="700">仅更新 Qwen3-8B</tspan>：同时监督 ls_cogn / speak / reply_cogn</text>
+  <text x="978" y="532" fill="var(--text)" font-size="10">• <tspan font-weight="700">超参</tspan>：32×A100 · BF16 · max 4096 · LR 5e-6→1e-6</text>
+  <text x="978" y="554" fill="var(--text)" font-size="10">• <tspan font-weight="700">均衡收敛</tspan>：三通道 Loss 1.16 / 0.93 / 0.84（CV &lt; 8%）</text>
+  <rect x="978" y="574" width="392" height="52" rx="6" fill="var(--bg)" fill-opacity="0.72" stroke="var(--color-secondary-stroke)" stroke-opacity="0.6" stroke-width="1"/>
+  <text x="1174" y="594" fill="var(--color-secondary-stroke)" font-size="10" font-weight="700" text-anchor="middle">Spoken-MQA 收益：42.62 → 52.31 (+9.69)</text>
+  <text x="1174" y="612" fill="var(--text)" font-size="9.8" text-anchor="middle">长数字计算题暴涨 3.6×：10.98 → 39.31！</text>
+</svg>

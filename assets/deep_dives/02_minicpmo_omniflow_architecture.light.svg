@@ -1,0 +1,307 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 820">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-grid: #e2e8f0;
+      --mask: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --arrow: #64748b;
+      --color-primary-fill: rgba(6,182,212,0.12);
+      --color-primary-stroke: #0891b2;
+      --color-secondary-fill: rgba(5,150,105,0.12);
+      --color-secondary-stroke: #059669;
+      --color-tertiary-fill: rgba(124,58,237,0.12);
+      --color-tertiary-stroke: #7c3aed;
+      --color-accent-fill: rgba(217,119,6,0.12);
+      --color-accent-stroke: #d97706;
+      --color-alert-fill: rgba(225,29,72,0.12);
+      --color-alert-stroke: #e11d48;
+      --color-connector-fill: rgba(234,88,12,0.12);
+      --color-connector-stroke: #ea580c;
+      --color-neutral-fill: rgba(100,116,139,0.12);
+      --color-neutral-stroke: #64748b;
+      --color-highlight-fill: rgba(59,130,246,0.12);
+      --color-highlight-stroke: #3b82f6;
+    }
+    text {
+      font-family: 'JetBrains Mono', 'SF Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+    }
+  </style>
+
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arrow-primary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-primary-stroke)"/>
+    </marker>
+    <marker id="arrow-secondary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-secondary-stroke)"/>
+    </marker>
+    <marker id="arrow-tertiary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-tertiary-stroke)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-accent-stroke)"/>
+    </marker>
+    <marker id="arrow-alert" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-alert-stroke)"/>
+    </marker>
+    <marker id="arrow-highlight" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-highlight-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="var(--bg)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+
+  <!-- Title Header -->
+  <text x="36" y="34" fill="var(--text)" font-size="19" font-weight="700">MiniCPM-o 4.5 (Omni-Flow)：9.34B 全双工多模态架构与 1 秒 &lt;unit&gt; 切片机制</text>
+  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">1.0 s (1 Hz) 显式时分复用 · SigLIP (64 tok) + 流式 Whisper (10 tok) → 标准 Qwen3-8B → Llama Speech Decoder (25 Hz) + CosyVoice2 流式声码器</text>
+
+  <!-- ==================== LEFT PANEL: ARCHITECTURE ==================== -->
+  <rect x="36" y="70" width="770" height="726" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="54" y="92" fill="var(--text)" font-size="12.5" font-weight="700">A. 神经网络数据流（单个 1 秒切片 g_k = [V_k ; A_k ; O_k]，自下而上）</text>
+
+  <!-- Connectors Layer (behind boxes) -->
+  <!-- Vision stack arrows -->
+  <line x1="230" y1="712" x2="230" y2="692" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+  <line x1="230" y1="626" x2="230" y2="606" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+  <line x1="230" y1="540" x2="230" y2="504" stroke="var(--color-primary-stroke)" stroke-width="2" marker-end="url(#arrow-primary)"/>
+  <!-- Audio stack arrows -->
+  <line x1="612" y1="712" x2="612" y2="692" stroke="var(--color-secondary-stroke)" stroke-width="1.8" marker-end="url(#arrow-secondary)"/>
+  <line x1="612" y1="626" x2="612" y2="606" stroke="var(--color-secondary-stroke)" stroke-width="1.8" marker-end="url(#arrow-secondary)"/>
+  <line x1="612" y1="540" x2="612" y2="504" stroke="var(--color-secondary-stroke)" stroke-width="2" marker-end="url(#arrow-secondary)"/>
+  <!-- Backbone to Decision branches -->
+  <line x1="159" y1="370" x2="159" y2="338" stroke="var(--arrow)" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="537" y1="370" x2="537" y2="338" stroke="var(--color-secondary-stroke)" stroke-width="2" marker-end="url(#arrow-secondary)"/>
+  <!-- Listen branch up -->
+  <line x1="159" y1="280" x2="159" y2="220" stroke="var(--arrow)" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+  <!-- Speak branch up to Speech Decoder -->
+  <line x1="537" y1="280" x2="537" y2="256" stroke="var(--color-tertiary-stroke)" stroke-width="2" marker-end="url(#arrow-tertiary)"/>
+  <!-- Speech Decoder up to Vocoder -->
+  <line x1="537" y1="184" x2="537" y2="162" stroke="var(--color-primary-stroke)" stroke-width="2" marker-end="url(#arrow-primary)"/>
+
+  <!-- Top Row: Vocoder & Listen Branch -->
+  <rect x="286" y="106" width="502" height="54" rx="10" fill="var(--mask)"/>
+  <rect x="286" y="106" width="502" height="54" rx="10" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.8"/>
+  <text x="537" y="128" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">Token2Wav 流式声码器（CosyVoice2 系：Flow Matching + HiFT）</text>
+  <text x="537" y="147" fill="var(--text-muted)" font-size="10" text-anchor="middle">CausalMaskedDiffWithXvec · 25+3=28 codes（留 120 ms 右文）→ 24 kHz 单声道 PCM</text>
+
+  <rect x="56" y="130" width="206" height="88" rx="10" fill="var(--mask)"/>
+  <rect x="56" y="130" width="206" height="88" rx="10" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.6"/>
+  <text x="159" y="154" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">静默监听（零 TTS）</text>
+  <text x="159" y="174" fill="var(--text-muted)" font-size="10" text-anchor="middle">返回 listen 状态并合上 &lt;/unit&gt;</text>
+  <text x="159" y="192" fill="var(--color-accent-stroke)" font-size="9.5" text-anchor="middle">持续 1 Hz 观察环境</text>
+  <text x="159" y="208" fill="var(--color-accent-stroke)" font-size="9.5" text-anchor="middle">满足条件即触发「主动提醒」</text>
+
+  <!-- Speech Token Decoder -->
+  <rect x="286" y="184" width="502" height="70" rx="10" fill="var(--mask)"/>
+  <rect x="286" y="184" width="502" height="70" rx="10" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.8"/>
+  <text x="537" y="206" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">Llama Speech Token Decoder（305.6M · 20L · d=768 · 12H）</text>
+  <text x="537" y="224" fill="var(--text-muted)" font-size="10" text-anchor="middle">单码本 6,562 类（0–6560 声学码 + 6561 EOS）· 25 token/s（40 ms/code）</text>
+  <text x="537" y="242" fill="var(--color-tertiary-stroke)" font-size="9.5" text-anchor="middle">条件输入 = L2Norm(MLP(h_LLM)) + TTS 文本 Emb + audio_bos(151687)</text>
+
+  <!-- Arrow annotation between Speak & Speech Decoder -->
+  <text x="548" y="272" fill="var(--color-tertiary-stroke)" font-size="9.5" font-weight="600">hidden [1,4096] → 10.5M MLP → 768 维</text>
+  <text x="548" y="177" fill="var(--color-primary-stroke)" font-size="9.5" font-weight="600">普通片定额 25 codes (1.0 s)</text>
+
+  <!-- Decision Row -->
+  <rect x="56" y="280" width="206" height="56" rx="9" fill="var(--mask)"/>
+  <rect x="56" y="280" width="206" height="56" rx="9" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.6"/>
+  <text x="159" y="303" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">决策 1：&lt;|listen|&gt;</text>
+  <text x="159" y="322" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">ID 151705 · 本秒保持安静</text>
+
+  <rect x="286" y="280" width="502" height="56" rx="9" fill="var(--mask)"/>
+  <rect x="286" y="280" width="502" height="56" rx="9" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="537" y="303" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">决策 2：&lt;|speak|&gt; (151706) + 本秒文本 + &lt;|chunk_eos|&gt; (151718)</text>
+  <text x="537" y="322" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">实时典型 3–4 文本步/s（上限 20 步）· 按 TAIL 节拍防播音积压</text>
+
+  <!-- LLM Backbone -->
+  <rect x="56" y="370" width="732" height="132" rx="12" fill="var(--mask)"/>
+  <rect x="56" y="370" width="732" height="132" rx="12" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="2"/>
+  <text x="422" y="395" fill="var(--text)" font-size="12.5" font-weight="700" text-anchor="middle">标准 Qwen3-8B 因果主干（8,189.2M · 36L · d=4096 · 32Q/8KV · RoPE θ=10⁶ · 40K）</text>
+  <text x="422" y="414" fill="var(--text-muted)" font-size="10" text-anchor="middle">与 Moshi 不同：不把多流相加压成 1 向量，而是把 1 秒视听特征按 1D 因果顺序拼进同一 KV Cache</text>
+
+  <!-- Inner Token Ribbon -->
+  <rect x="74" y="427" width="696" height="60" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--color-highlight-stroke)" stroke-opacity="0.55" stroke-width="1"/>
+  <!-- Pill 1: <unit> -->
+  <rect x="86" y="438" width="74" height="38" rx="6" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.3"/>
+  <text x="123" y="454" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">&lt;unit&gt;</text>
+  <text x="123" y="469" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">151683</text>
+  <!-- Pill 2: Vision -->
+  <rect x="170" y="438" width="166" height="38" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3"/>
+  <text x="253" y="454" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">&lt;image&gt; V_k &lt;/image&gt;</text>
+  <text x="253" y="469" fill="var(--color-primary-stroke)" font-size="8.5" text-anchor="middle">64 视觉连续向量</text>
+  <!-- Pill 3: Audio -->
+  <rect x="346" y="438" width="150" height="38" rx="6" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.3"/>
+  <text x="421" y="454" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">A_k（本秒语音）</text>
+  <text x="421" y="469" fill="var(--color-secondary-stroke)" font-size="8.5" text-anchor="middle">10 音频连续向量</text>
+  <!-- Pill 4: Output -->
+  <rect x="506" y="438" width="168" height="38" rx="6" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.3"/>
+  <text x="590" y="454" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">O_k（listen / speak）</text>
+  <text x="590" y="469" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">自回归输出本片决策</text>
+  <!-- Pill 5: </unit> -->
+  <rect x="684" y="438" width="76" height="38" rx="6" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.3"/>
+  <text x="722" y="454" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">&lt;/unit&gt;</text>
+  <text x="722" y="469" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">151684</text>
+
+  <!-- Arrow annotations entering Backbone -->
+  <text x="240" y="527" fill="var(--color-primary-stroke)" font-size="9.5" font-weight="600">[64, 4096] · 16× 压缩</text>
+  <text x="622" y="527" fill="var(--color-secondary-stroke)" font-size="9.5" font-weight="600">[10, 4096] · 10 tok/s</text>
+
+  <!-- Vision Stack (Bottom Left) -->
+  <rect x="56" y="542" width="348" height="62" rx="9" fill="var(--mask)"/>
+  <rect x="56" y="542" width="348" height="62" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.6"/>
+  <text x="230" y="566" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">2D Perceiver Resampler（88.9M · 32H）</text>
+  <text x="230" y="586" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">64 个可学习 Query + 2D 位置编码 · 1,024 → 64 token</text>
+
+  <rect x="56" y="628" width="348" height="62" rx="9" fill="var(--mask)"/>
+  <rect x="56" y="628" width="348" height="62" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.4"/>
+  <text x="230" y="652" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">SigLIP ViT / SigLip2（417.8M · 27L）</text>
+  <text x="230" y="672" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">d=1152 · 16H · patch 14×14 · 448×448 → 32×32 patches</text>
+
+  <rect x="56" y="714" width="348" height="62" rx="9" fill="var(--mask)"/>
+  <rect x="56" y="714" width="348" height="62" rx="9" fill="var(--color-neutral-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <text x="230" y="738" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">摄像头画面（全双工 1 FPS · ≤ 448×448）</text>
+  <text x="230" y="758" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">LLaVA-UHD 自适应切图 · 离线模式最高支持 2240×2240</text>
+
+  <!-- Audio Stack (Bottom Right) -->
+  <rect x="436" y="542" width="352" height="62" rx="9" fill="var(--mask)"/>
+  <rect x="436" y="542" width="352" height="62" rx="9" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="612" y="566" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">Audio Projector (21M) + AvgPool1d(k=5,s=5)</text>
+  <text x="612" y="586" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">ReLU MLP 1024→4096→4096 · 50 Hz 5× 压至 10 tok/s</text>
+
+  <rect x="436" y="628" width="352" height="62" rx="9" fill="var(--mask)"/>
+  <rect x="436" y="628" width="352" height="62" rx="9" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+  <text x="612" y="652" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">流式 Whisper Medium（307.2M · 24L）</text>
+  <text x="612" y="672" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">d=1024 · 80-bin Mel · 片内双向注意 + 历史音频 KV</text>
+
+  <rect x="436" y="714" width="352" height="62" rx="9" fill="var(--mask)"/>
+  <rect x="436" y="714" width="352" height="62" rx="9" fill="var(--color-neutral-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <text x="612" y="738" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">麦克风 16 kHz PCM（每片 1.0 s / 16,000 样本）</text>
+  <text x="612" y="758" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">首包消费 1,030 ms 补边界 · 连续嵌入直入（非离散码）</text>
+
+  <!-- ==================== RIGHT PANEL: 1s TDM & ABLATION ==================== -->
+  <rect x="826" y="70" width="578" height="726" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="844" y="92" fill="var(--text)" font-size="12.5" font-weight="700">B. 1 秒 TDM 展开时间轴 &amp; 为什么不缩到 0.2 s？（Table 1 消融）</text>
+
+  <!-- Sub-panel B1: Timeline -->
+  <rect x="844" y="106" width="542" height="360" rx="10" fill="var(--bg)" fill-opacity="0.60" stroke="var(--color-neutral-stroke)" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="860" y="126" fill="var(--color-primary-stroke)" font-size="11" font-weight="700">① 连续 3 秒的 Omni-Flow 交织推进（环境采帧与播放严格并行）</text>
+
+  <!-- Time ruler -->
+  <line x1="864" y1="150" x2="1368" y2="150" stroke="var(--color-neutral-stroke)" stroke-width="1.5"/>
+  <!-- Ticks at 0s (864), 1s (1032), 2s (1200), 3s (1368) -> 168px per sec -->
+  <line x1="864" y1="143" x2="864" y2="390" stroke="var(--bg-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="1032" y1="143" x2="1032" y2="390" stroke="var(--color-accent-stroke)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="1200" y1="143" x2="1200" y2="390" stroke="var(--color-accent-stroke)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="1368" y1="143" x2="1368" y2="390" stroke="var(--color-alert-stroke)" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="864" y="140" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">0 s</text>
+  <text x="1032" y="140" fill="var(--color-accent-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">1.0 s</text>
+  <text x="1200" y="140" fill="var(--color-accent-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">2.0 s</text>
+  <text x="1368" y="140" fill="var(--color-alert-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">3.0 s</text>
+
+  <!-- Capture row -->
+  <rect x="868" y="160" width="160" height="36" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3"/>
+  <text x="948" y="182" fill="var(--text)" font-size="10.5" font-weight="600" text-anchor="middle">采 V₁ + A₁ (用户问)</text>
+
+  <rect x="1036" y="160" width="160" height="36" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3"/>
+  <text x="1116" y="182" fill="var(--text)" font-size="10.5" font-weight="600" text-anchor="middle">采 V₂ + A₂ (问完)</text>
+
+  <rect x="1204" y="160" width="160" height="36" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3"/>
+  <text x="1284" y="182" fill="var(--text)" font-size="10.5" font-weight="600" text-anchor="middle">采 V₃ + A₃</text>
+
+  <!-- User interrupt marker at 2.28s -> 1200 + 0.28*168 = 1247 -->
+  <circle cx="1247" cy="196" r="4.5" fill="var(--color-alert-stroke)"/>
+  <line x1="1247" y1="201" x2="1247" y2="219" stroke="var(--color-alert-stroke)" stroke-width="1.4"/>
+  <line x1="1247" y1="219" x2="1364" y2="219" stroke="var(--color-alert-stroke)" stroke-width="1.6" marker-end="url(#arrow-alert)"/>
+  <text x="1304" y="211" fill="var(--color-alert-stroke)" font-size="8.8" font-weight="700" text-anchor="middle">2.28s 插话 → 等 720ms</text>
+
+  <!-- Unit 1 -->
+  <rect x="1036" y="226" width="160" height="44" rx="7" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.4"/>
+  <text x="1116" y="244" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">U₁ (1.0 s + δ₁)</text>
+  <text x="1116" y="261" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">V₁,A₁ → &lt;|listen|&gt;</text>
+
+  <!-- Unit 2 -->
+  <rect x="1204" y="280" width="164" height="46" rx="7" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="1286" y="298" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">U₂ (2.0 s + δ₂)</text>
+  <text x="1286" y="316" fill="var(--color-secondary-stroke)" font-size="9.5" text-anchor="middle">V₂,A₂ → &lt;|speak|&gt; 文₂</text>
+
+  <!-- Background TTS2 playback bar overlapping V3/A3 -->
+  <rect x="1218" y="336" width="150" height="38" rx="7" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.5"/>
+  <text x="1293" y="352" fill="var(--text)" font-size="10" font-weight="700" text-anchor="middle">并行播 TTS₂ (1.0 s)</text>
+  <text x="1293" y="367" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">此时同步录 V₃ / A₃</text>
+
+  <!-- Callout inside B1 -->
+  <rect x="860" y="388" width="510" height="66" rx="8" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.3"/>
+  <text x="874" y="408" fill="var(--color-accent-stroke)" font-size="10.5" font-weight="700">1 秒时钟的根本权衡：</text>
+  <text x="874" y="426" fill="var(--text)" font-size="9.8">• 代价：片内事件必须等到整秒片界才进决策，采集等待 0–1000 ms（均值 500 ms）</text>
+  <text x="874" y="444" fill="var(--text)" font-size="9.8">• 红利：每秒视听总计仅 ~78 token（64 视 + 10 音），4090 INT4 实测 RTF 仅 0.21</text>
+
+  <!-- Sub-panel B2: Table 1 Ablation -->
+  <rect x="844" y="480" width="542" height="302" rx="10" fill="var(--bg)" fill-opacity="0.60" stroke="var(--color-neutral-stroke)" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="860" y="502" fill="var(--color-highlight-stroke)" font-size="11" font-weight="700">② Omni-Flow 论文 Table 1 消融：片长硬缩到 0.2 s / 0.1 s 会发生什么？</text>
+
+  <!-- Column headers -->
+  <text x="860" y="524" fill="var(--text-muted)" font-size="9.5" font-weight="700">配置（片长 / 边界 / 控制）</text>
+  <text x="1058" y="524" fill="var(--text-muted)" font-size="9.5" font-weight="700">MMLU ↑</text>
+  <text x="1232" y="524" fill="var(--text-muted)" font-size="9.5" font-weight="700" text-anchor="middle">Alpaca ↑</text>
+  <text x="1296" y="524" fill="var(--text-muted)" font-size="9.5" font-weight="700" text-anchor="middle">AdvB ↑</text>
+  <text x="1352" y="524" fill="var(--text-muted)" font-size="9.5" font-weight="700" text-anchor="middle">结论</text>
+  <line x1="860" y1="531" x2="1374" y2="531" stroke="var(--bg-grid)" stroke-width="1"/>
+
+  <!-- Row 1: 1.0s Explicit LS (best) -->
+  <rect x="856" y="537" width="520" height="32" rx="5" fill="var(--color-secondary-fill)" fill-opacity="0.55" stroke="var(--color-secondary-stroke)" stroke-width="1"/>
+  <text x="864" y="557" fill="var(--text)" font-size="10" font-weight="700">1.0 s · 显式 &lt;unit&gt; · LS</text>
+  <rect x="1058" y="546" width="110" height="14" rx="3" fill="var(--color-secondary-stroke)"/>
+  <text x="1174" y="557" fill="var(--text)" font-size="10" font-weight="700">0.65</text>
+  <text x="1232" y="557" fill="var(--text)" font-size="10" font-weight="700" text-anchor="middle">3.56</text>
+  <text x="1296" y="557" fill="var(--text)" font-size="10" font-weight="700" text-anchor="middle">0.98</text>
+  <text x="1352" y="557" fill="var(--color-secondary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">★ 默认</text>
+
+  <!-- Row 2: 1.0s Explicit LT -->
+  <text x="864" y="589" fill="var(--text)" font-size="10">1.0 s · 显式 &lt;unit&gt; · LT</text>
+  <rect x="1058" y="578" width="95" height="14" rx="3" fill="var(--color-highlight-stroke)" fill-opacity="0.8"/>
+  <text x="1159" y="589" fill="var(--text)" font-size="10">0.56</text>
+  <text x="1232" y="589" fill="var(--text)" font-size="10" text-anchor="middle">3.60</text>
+  <text x="1296" y="589" fill="var(--text)" font-size="10" text-anchor="middle">0.92</text>
+  <text x="1352" y="589" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">次优</text>
+
+  <!-- Row 3: 1.0s Implicit LT -->
+  <text x="864" y="621" fill="var(--text)" font-size="10">1.0 s · 隐式边界 · LT</text>
+  <rect x="1058" y="610" width="76" height="14" rx="3" fill="var(--color-accent-stroke)" fill-opacity="0.8"/>
+  <text x="1140" y="621" fill="var(--text)" font-size="10">0.45</text>
+  <text x="1232" y="621" fill="var(--text)" font-size="10" text-anchor="middle">3.31</text>
+  <text x="1296" y="621" fill="var(--text)" font-size="10" text-anchor="middle">0.96</text>
+  <text x="1352" y="621" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">缺结构</text>
+
+  <!-- Row 4: 0.2s Explicit LS -->
+  <rect x="856" y="633" width="520" height="30" rx="5" fill="var(--color-alert-fill)" fill-opacity="0.35"/>
+  <text x="864" y="652" fill="var(--text)" font-size="10">0.2 s · 显式 &lt;unit&gt; · LS</text>
+  <rect x="1058" y="641" width="76" height="14" rx="3" fill="var(--color-alert-stroke)" fill-opacity="0.85"/>
+  <text x="1140" y="652" fill="var(--color-alert-stroke)" font-size="10" font-weight="700">0.45</text>
+  <text x="1232" y="652" fill="var(--color-alert-stroke)" font-size="10" font-weight="700" text-anchor="middle">1.22</text>
+  <text x="1296" y="652" fill="var(--color-alert-stroke)" font-size="10" text-anchor="middle">0.81</text>
+  <text x="1352" y="652" fill="var(--color-alert-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">↓ 跌</text>
+
+  <!-- Row 5: 0.1s Explicit LS -->
+  <rect x="856" y="667" width="520" height="30" rx="5" fill="var(--color-alert-fill)" fill-opacity="0.50"/>
+  <text x="864" y="686" fill="var(--text)" font-size="10">0.1 s · 显式 &lt;unit&gt; · LS</text>
+  <rect x="1058" y="675" width="54" height="14" rx="3" fill="var(--color-alert-stroke)"/>
+  <text x="1118" y="686" fill="var(--color-alert-stroke)" font-size="10" font-weight="700">0.32</text>
+  <text x="1232" y="686" fill="var(--color-alert-stroke)" font-size="10" font-weight="700" text-anchor="middle">2.40</text>
+  <text x="1296" y="686" fill="var(--color-alert-stroke)" font-size="10" text-anchor="middle">0.67</text>
+  <text x="1352" y="686" fill="var(--color-alert-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">↓↓ 崩</text>
+
+  <!-- Bottom Insight inside B2 -->
+  <rect x="856" y="707" width="520" height="62" rx="7" fill="var(--color-neutral-fill)" stroke="var(--color-highlight-stroke)" stroke-opacity="0.6" stroke-width="1"/>
+  <text x="870" y="727" fill="var(--text)" font-size="9.8">• <tspan fill="var(--color-highlight-stroke)" font-weight="700">LS vs LT</tspan>：先判 &lt;|listen|&gt;/&lt;|speak|&gt; (LS) 比直接混猜词 (LT) 5 项赢 4 项。</text>
+  <text x="870" y="746" fill="var(--text)" font-size="9.8">• <tspan fill="var(--color-alert-stroke)" font-weight="700">为什么不能硬缩片长</tspan>：把 1D 序列切成 0.1–0.2 s 碎片会打断语境，智商腰斩</text>
+  <text x="870" y="762" fill="var(--text-muted)" font-size="9.2">  （想做到 200 ms 又保住智商，需要第 03 篇 Thinking Machines 的双模型分工）。</text>
+</svg>

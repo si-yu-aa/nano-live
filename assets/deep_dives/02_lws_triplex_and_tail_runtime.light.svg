@@ -1,0 +1,261 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 780">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-grid: #e2e8f0;
+      --mask: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --arrow: #64748b;
+      --color-primary-fill: rgba(6,182,212,0.12);
+      --color-primary-stroke: #0891b2;
+      --color-secondary-fill: rgba(5,150,105,0.12);
+      --color-secondary-stroke: #059669;
+      --color-tertiary-fill: rgba(124,58,237,0.12);
+      --color-tertiary-stroke: #7c3aed;
+      --color-accent-fill: rgba(217,119,6,0.12);
+      --color-accent-stroke: #d97706;
+      --color-alert-fill: rgba(225,29,72,0.12);
+      --color-alert-stroke: #e11d48;
+      --color-connector-fill: rgba(234,88,12,0.12);
+      --color-connector-stroke: #ea580c;
+      --color-neutral-fill: rgba(100,116,139,0.12);
+      --color-neutral-stroke: #64748b;
+      --color-highlight-fill: rgba(59,130,246,0.12);
+      --color-highlight-stroke: #3b82f6;
+    }
+    text {
+      font-family: 'JetBrains Mono', 'SF Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+    }
+  </style>
+
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arrow-primary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-primary-stroke)"/>
+    </marker>
+    <marker id="arrow-secondary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-secondary-stroke)"/>
+    </marker>
+    <marker id="arrow-tertiary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-tertiary-stroke)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-accent-stroke)"/>
+    </marker>
+    <marker id="arrow-connector" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-connector-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="var(--bg)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+
+  <!-- Title Header -->
+  <text x="36" y="34" fill="var(--text)" font-size="19" font-weight="700">TAIL 音文防漂移配速、4.5 打断边界与 LWS 听-写-说三线程并发流水线</text>
+  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">上左：TAIL 按累计播音进度配速 + 120 ms 声码器前瞻 · 上右：4.5 四步运行时与源码实测打断真相 · 下：LWS 同片边说边写三线程并发</text>
+
+  <!-- ==================== TOP LEFT: TAIL PACING ==================== -->
+  <rect x="36" y="70" width="674" height="296" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="54" y="92" fill="var(--text)" font-size="12.5" font-weight="700">A. TAIL（Time-Aligned Interleaving）音文配速与 120 ms 前瞻</text>
+
+  <!-- Time ruler: 0s=68, 1s=260, 2s=452, 3s=644 (192px/s) -->
+  <line x1="68" y1="120" x2="664" y2="120" stroke="var(--color-neutral-stroke)" stroke-width="1.5"/>
+  <line x1="68" y1="114" x2="68" y2="254" stroke="var(--bg-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="260" y1="114" x2="260" y2="254" stroke="var(--color-accent-stroke)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="452" y1="114" x2="452" y2="254" stroke="var(--color-accent-stroke)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <line x1="644" y1="114" x2="644" y2="254" stroke="var(--color-accent-stroke)" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="68" y="111" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">0 s</text>
+  <text x="260" y="111" fill="var(--color-accent-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">1.0 s</text>
+  <text x="452" y="111" fill="var(--color-accent-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">2.0 s</text>
+  <text x="644" y="111" fill="var(--color-accent-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">3.0 s</text>
+
+  <!-- Track 1: Text Bucketing -->
+  <text x="68" y="138" fill="var(--color-secondary-stroke)" font-size="9.5" font-weight="700">文本分桶（训练按词发声起点落入 [(k-1)Δ, kΔ)，片尾少量词提前作韵律右文）</text>
+  <rect x="70" y="144" width="144" height="32" rx="6" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.3"/>
+  <text x="142" y="164" fill="var(--text)" font-size="10" font-weight="600" text-anchor="middle">片 1 文本（~3–4 步）</text>
+  <rect x="218" y="144" width="38" height="32" rx="5" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.2"/>
+  <text x="237" y="164" fill="var(--color-accent-stroke)" font-size="8.5" font-weight="700" text-anchor="middle">前瞻</text>
+
+  <rect x="264" y="144" width="144" height="32" rx="6" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.3"/>
+  <text x="336" y="164" fill="var(--text)" font-size="10" font-weight="600" text-anchor="middle">片 2 文本（防超前）</text>
+  <rect x="412" y="144" width="36" height="32" rx="5" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.2"/>
+  <text x="430" y="164" fill="var(--color-accent-stroke)" font-size="8.5" font-weight="700" text-anchor="middle">前瞻</text>
+
+  <rect x="456" y="144" width="186" height="32" rx="6" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.3"/>
+  <text x="549" y="164" fill="var(--text)" font-size="10" font-weight="600" text-anchor="middle">片 3 文本 + &lt;|turn_eos|&gt;</text>
+
+  <!-- Track 2: Speech Codes & Vocoder Lookahead -->
+  <text x="68" y="198" fill="var(--color-primary-stroke)" font-size="9.5" font-weight="700">语音码定额与声码器窗口（25 Hz · 40 ms/code · 窗口 25+3=28 codes）</text>
+  <rect x="70" y="206" width="186" height="36" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.4"/>
+  <text x="163" y="222" fill="var(--text)" font-size="10" font-weight="700" text-anchor="middle">Chunk 1：25 codes (1.0 s)</text>
+  <text x="163" y="236" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">min=max=26 屏蔽 EOS，截前 25</text>
+
+  <!-- 3-code lookahead pill bridging 1s boundary -->
+  <rect x="260" y="206" width="188" height="36" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.4"/>
+  <rect x="260" y="206" width="36" height="36" rx="5" fill="var(--color-connector-fill)" stroke="var(--color-connector-stroke)" stroke-width="1.4"/>
+  <text x="278" y="222" fill="var(--color-connector-stroke)" font-size="8.5" font-weight="700" text-anchor="middle">+3码</text>
+  <text x="278" y="235" fill="var(--color-connector-stroke)" font-size="8" text-anchor="middle">120ms</text>
+  <text x="372" y="222" fill="var(--text)" font-size="10" font-weight="700" text-anchor="middle">Chunk 2：25 codes</text>
+  <text x="372" y="236" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">先耗 25 码，留 3 码给下片</text>
+
+  <rect x="456" y="206" width="186" height="36" rx="6" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.4"/>
+  <text x="549" y="222" fill="var(--text)" font-size="10" font-weight="700" text-anchor="middle">轮末：last_chunk=True</text>
+  <text x="549" y="236" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">排尽尾音后重置 TTS 状态</text>
+
+  <!-- Bottom summary inside A -->
+  <rect x="54" y="264" width="638" height="86" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--color-neutral-stroke)" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="68" y="284" fill="var(--text)" font-size="10">• <tspan fill="var(--color-primary-stroke)" font-weight="700">核心目的</tspan>：第 k 片念完后让累计播音进度紧贴 k·Δ，防止 LLM 生成超速导致播音积压漂移。</text>
+  <text x="68" y="304" fill="var(--text)" font-size="10">• <tspan fill="var(--color-accent-stroke)" font-weight="700">质量代价（SeedTTS 表 10）</tspan>：比固定交织中文 CER 0.86→1.04，英文 WER 2.38→3.93 (+1.55 pt)。</text>
+  <text x="68" y="324" fill="var(--text)" font-size="10">• <tspan fill="var(--color-connector-stroke)" font-weight="700">边界平滑</tspan>：声码器每次收 28 codes（耗 25 留 3 = 120 ms 右文），防止整秒切片边缘咔嗒声。</text>
+  <text x="68" y="341" fill="var(--text-muted)" font-size="9">  注：论文片尾“文字前瞻 token 数”未公开；源码已明确声学前瞻 pre_lookahead_len = 3。</text>
+
+  <!-- ==================== TOP RIGHT: 4.5 RUNTIME & TRUTHS ==================== -->
+  <rect x="730" y="70" width="674" height="296" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="748" y="92" fill="var(--text)" font-size="12.5" font-weight="700">B. 4.5 四步运行时流水线 &amp; 源码实测的两个工程真相</text>
+
+  <!-- 4 Pipeline Steps -->
+  <line x1="890" y1="142" x2="908" y2="142" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="1052" y1="142" x2="1070" y2="142" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="1214" y1="142" x2="1232" y2="142" stroke="var(--arrow)" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="748" y="110" width="142" height="64" rx="8" fill="var(--mask)"/>
+  <rect x="748" y="110" width="142" height="64" rx="8" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.4"/>
+  <text x="819" y="131" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">1. prepare()</text>
+  <text x="819" y="148" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">系统前缀+参考音</text>
+  <text x="819" y="162" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">登记滑窗保护区</text>
+
+  <rect x="910" y="110" width="142" height="64" rx="8" fill="var(--mask)"/>
+  <rect x="910" y="110" width="142" height="64" rx="8" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.4"/>
+  <text x="981" y="131" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">2. prefill()</text>
+  <text x="981" y="148" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">&lt;unit&gt;+图+10音</text>
+  <text x="981" y="162" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">保留末尾 logits</text>
+
+  <rect x="1072" y="110" width="142" height="64" rx="8" fill="var(--mask)"/>
+  <rect x="1072" y="110" width="142" height="64" rx="8" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+  <text x="1143" y="131" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">3. generate()</text>
+  <text x="1143" y="148" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">采 ≤20步/≥28字断</text>
+  <text x="1143" y="162" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">抽 hidden 进 TTS</text>
+
+  <rect x="1234" y="110" width="152" height="64" rx="8" fill="var(--mask)"/>
+  <rect x="1234" y="110" width="152" height="64" rx="8" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.4"/>
+  <text x="1310" y="131" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">4. finalize()</text>
+  <text x="1310" y="148" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">先发包再合推 &lt;/unit&gt;</text>
+  <text x="1310" y="162" fill="var(--color-tertiary-stroke)" font-size="8.8" text-anchor="middle">省 30–50ms + Event锁</text>
+
+  <!-- Two Source-Verified Engineering Truth Cards -->
+  <rect x="748" y="190" width="310" height="160" rx="9" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.5"/>
+  <text x="762" y="212" fill="var(--color-accent-stroke)" font-size="11" font-weight="700">源码真相 1：未完话轮的「续说保护」</text>
+  <text x="762" y="230" fill="var(--text-muted)" font-size="9">modeling_minicpmo.py#L3085-L3136</text>
+  <line x1="762" y1="238" x2="1044" y2="238" stroke="var(--color-accent-stroke)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="762" y="257" fill="var(--text)" font-size="9.8">当模型尚未结束话轮 (not current_turn_ended)：</text>
+  <text x="762" y="276" fill="var(--text)" font-size="9.8">即使采样到了 &lt;|listen|&gt; (151705)，代码会</text>
+  <text x="762" y="295" fill="var(--color-accent-stroke)" font-size="9.8" font-weight="700">立刻原地篡改为 &lt;|tts_bos|&gt; (151703) 续说！</text>
+  <text x="762" y="317" fill="var(--text)" font-size="9.5">→ 单靠模型自然采到 listen 不会清缓冲，</text>
+  <text x="762" y="335" fill="var(--text)" font-size="9.5">   也不会触发浏览器立刻停播。</text>
+
+  <rect x="1074" y="190" width="312" height="160" rx="9" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="1.5"/>
+  <text x="1088" y="212" fill="var(--color-alert-stroke)" font-size="11" font-weight="700">源码真相 2：Force Listen 的「局部重置」</text>
+  <text x="1088" y="230" fill="var(--text-muted)" font-size="9">modeling_minicpmo_unified.py#L5040</text>
+  <line x1="1088" y1="238" x2="1372" y2="238" stroke="var(--color-alert-stroke)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="1088" y="257" fill="var(--text)" font-size="9.8">• 前端点击按钮：stopAll() 立刻停播清队列</text>
+  <text x="1088" y="276" fill="var(--text)" font-size="9.8">• 服务端收标志：注 &lt;|turn_eos|&gt; + 重置</text>
+  <text x="1088" y="295" fill="var(--text)" font-size="9.8">  token2wav（填 [4218×3]），丢弃未合成码</text>
+  <text x="1088" y="317" fill="var(--color-alert-stroke)" font-size="9.5" font-weight="700">• 隐患：未清 tts_past_key_values，且前端</text>
+  <text x="1088" y="335" fill="var(--color-alert-stroke)" font-size="9.5" font-weight="700">  缺取消代际号，旧在途音频包晚到可能复播！</text>
+
+  <!-- ==================== BOTTOM FULL WIDTH: LWS 3-THREAD PIPELINE ==================== -->
+  <rect x="36" y="384" width="1368" height="374" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="54" y="406" fill="var(--text)" font-size="12.5" font-weight="700">C. LWS（Listen-Write-Speak）三通道与三线程并发（async_model.py）：如何做到「听时写笔记，嘴上正播摘要、手里同步写代码」</text>
+
+  <!-- Unit Column Headers -->
+  <text x="428" y="428" fill="var(--color-accent-stroke)" font-size="11" font-weight="700" text-anchor="middle">Unit 1：Listening Unit（用户在说话，t = 0–1 s）</text>
+  <text x="1028" y="428" fill="var(--color-secondary-stroke)" font-size="11" font-weight="700" text-anchor="middle">Unit 2：Speaking Unit（模型开口作答，t = 1–2 s · 边说边写同片并行）</text>
+  <line x1="654" y1="418" x2="654" y2="704" stroke="var(--color-neutral-stroke)" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="5,4"/>
+
+  <!-- Connectors inside C -->
+  <!-- Prefill U1 -> LLM U1 -->
+  <line x1="305" y1="494" x2="305" y2="518" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+  <!-- Prefill U2 -> LLM U2 Speak -->
+  <line x1="755" y1="494" x2="755" y2="518" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+  <!-- LLM U2 Speak -> LLM U2 Write -->
+  <line x1="964" y1="558" x2="988" y2="558" stroke="var(--color-tertiary-stroke)" stroke-width="2" marker-end="url(#arrow-tertiary)"/>
+  <!-- LLM U2 Speak -> TTS Worker (immediate push on chunk_eos!) -->
+  <path d="M 926 598 L 926 622" fill="none" stroke="var(--color-connector-stroke)" stroke-width="2.2" marker-end="url(#arrow-connector)"/>
+
+  <!-- Swimlane 1: Audio Prefill Thread -->
+  <rect x="54" y="440" width="150" height="54" rx="8" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.5"/>
+  <text x="129" y="463" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">线程 1：音频编码</text>
+  <text x="129" y="480" fill="var(--text-muted)" font-size="9" text-anchor="middle">Prefill 调用线程</text>
+
+  <rect x="220" y="440" width="176" height="54" rx="8" fill="var(--mask)"/>
+  <rect x="220" y="440" width="176" height="54" rx="8" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.4"/>
+  <text x="308" y="462" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">Whisper 编 A₁ (10 tok)</text>
+  <text x="308" y="480" fill="var(--text-muted)" font-size="9" text-anchor="middle">→ audio_embed_queue (cap=5)</text>
+
+  <rect x="670" y="440" width="176" height="54" rx="8" fill="var(--mask)"/>
+  <rect x="670" y="440" width="176" height="54" rx="8" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.4"/>
+  <text x="758" y="462" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">Whisper 编 A₂ (10 tok)</text>
+  <text x="758" y="480" fill="var(--text-muted)" font-size="9" text-anchor="middle">→ audio_embed_queue (cap=5)</text>
+
+  <rect x="1208" y="440" width="176" height="54" rx="8" fill="var(--color-neutral-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <text x="1296" y="462" fill="var(--text)" font-size="10.5" font-weight="600" text-anchor="middle">持续编 A₃ 进队…</text>
+  <text x="1296" y="480" fill="var(--text-muted)" font-size="9" text-anchor="middle">不阻塞麦克风采集</text>
+
+  <!-- Swimlane 2: LLM Worker Thread -->
+  <rect x="54" y="520" width="150" height="78" rx="8" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.5"/>
+  <text x="129" y="548" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">线程 2：LLM Worker</text>
+  <text x="129" y="566" fill="var(--text-muted)" font-size="9" text-anchor="middle">单份因果 KV Cache</text>
+  <text x="129" y="582" fill="var(--color-highlight-stroke)" font-size="8.8" text-anchor="middle">写与说共享同一上下文</text>
+
+  <!-- U1 Listening Write Box -->
+  <rect x="220" y="520" width="418" height="78" rx="9" fill="var(--mask)"/>
+  <rect x="220" y="520" width="418" height="78" rx="9" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.6"/>
+  <text x="429" y="541" fill="var(--color-accent-stroke)" font-size="11" font-weight="700" text-anchor="middle">Listening Unit：听时写作（ls_cogn · 不送 TTS）</text>
+  <text x="429" y="563" fill="var(--text)" font-size="10" font-weight="600" text-anchor="middle">&lt;unit&gt; A₁ → &lt;|ls_think_bos|&gt; 实时听题笔记/推导 &lt;|ls_think_eos|&gt; &lt;/unit&gt;</text>
+  <text x="429" y="583" fill="var(--text-muted)" font-size="9" text-anchor="middle">前端默认隐藏（show_ls_think=1 可见），提前帮大模型把题意理清</text>
+
+  <!-- U2 Speak Box -->
+  <rect x="670" y="520" width="294" height="78" rx="9" fill="var(--mask)"/>
+  <rect x="670" y="520" width="294" height="78" rx="9" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.8"/>
+  <text x="817" y="541" fill="var(--color-secondary-stroke)" font-size="11" font-weight="700" text-anchor="middle">Step 1 · 先吐极短口语摘要</text>
+  <text x="817" y="563" fill="var(--text)" font-size="9.8" font-weight="600" text-anchor="middle">&lt;unit&gt; A₂ → &lt;|speak|&gt; 简短口述 &lt;|chunk_eos|&gt;</text>
+  <text x="817" y="583" fill="var(--text-muted)" font-size="9" text-anchor="middle">长度约书面 30–40%，一闭合立刻丢给 TTS！</text>
+
+  <!-- U2 Reply Write Box -->
+  <rect x="990" y="520" width="394" height="78" rx="9" fill="var(--mask)"/>
+  <rect x="990" y="520" width="394" height="78" rx="9" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.8"/>
+  <text x="1187" y="541" fill="var(--color-tertiary-stroke)" font-size="11" font-weight="700" text-anchor="middle">Step 2 · 同片紧接写完整书面内容（reply_cogn）</text>
+  <text x="1187" y="563" fill="var(--text)" font-size="9.6" font-weight="600" text-anchor="middle">&lt;|reply_think_bos|&gt; Markdown / 代码 / 公式 &lt;|reply_think_eos|&gt; &lt;/unit&gt;</text>
+  <text x="1187" y="583" fill="var(--text-muted)" font-size="9" text-anchor="middle">至少 8 token、上限 200 token · 写作 hidden 不送 TTS</text>
+
+  <!-- Push queue annotation -->
+  <text x="942" y="614" fill="var(--color-connector-stroke)" font-size="9.5" font-weight="700">一遇 &lt;|chunk_eos|&gt; 立即推 llm_to_tts_queue (cap=50)</text>
+
+  <!-- Swimlane 3: TTS Worker Thread -->
+  <rect x="54" y="624" width="150" height="72" rx="8" fill="var(--color-connector-fill)" stroke="var(--color-connector-stroke)" stroke-width="1.5"/>
+  <text x="129" y="654" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">线程 3：TTS Worker</text>
+  <text x="129" y="672" fill="var(--text-muted)" font-size="9" text-anchor="middle">后台并行声码合成</text>
+
+  <rect x="220" y="628" width="418" height="62" rx="8" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <text x="429" y="655" fill="var(--text-muted)" font-size="10.5" text-anchor="middle">空闲待命（Listening Unit 不送任何音频合成任务）</text>
+  <text x="429" y="674" fill="var(--text-muted)" font-size="9" text-anchor="middle">节省全部语音解码算力，专心思考</text>
+
+  <rect x="850" y="624" width="534" height="72" rx="9" fill="var(--mask)"/>
+  <rect x="850" y="624" width="534" height="72" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.8"/>
+  <text x="1117" y="646" fill="var(--color-primary-stroke)" font-size="11" font-weight="700" text-anchor="middle">⚡ 与上方 LLM 写 reply_think 严格并行！</text>
+  <text x="1117" y="666" fill="var(--text)" font-size="10" text-anchor="middle">消费口述 hidden → Llama Speech Decoder (25 Hz) → Token2Wav → output_queue (cap=50)</text>
+  <text x="1117" y="684" fill="var(--text-muted)" font-size="9" text-anchor="middle">用户听觉收到简洁口语摘要的同时，视觉窗口同步刷出完整代码、长数字和表格</text>
+
+  <!-- Bottom Token Mapping Bar -->
+  <rect x="54" y="712" width="1330" height="34" rx="7" fill="var(--bg)" fill-opacity="0.80" stroke="var(--color-tertiary-stroke)" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="719" y="733" fill="var(--text)" font-size="10" text-anchor="middle">
+    <tspan fill="var(--color-tertiary-stroke)" font-weight="700">源码词表映射勘误：</tspan>LWS 复用 4.5 的 timbre_8..11 槽位作 &lt;|ls_think_bos/eos|&gt; (151724–25) 与 &lt;|reply_think_bos/eos|&gt; (151726–27)；论文 &lt;|spk|&gt; 实为 151706 (&lt;|speak|&gt;)，论文 &lt;|eos|&gt; 实为 151718 (&lt;|chunk_eos|&gt;)
+  </text>
+</svg>
