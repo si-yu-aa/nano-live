@@ -57,30 +57,31 @@
 
 它和 Moshi 的根本区别在于**如何组织时间轴**：
 - **Moshi（平行求和）**：把 17 路离散码硬压成 **1 个**向量，每 80 ms 推进 1 步；
-- **Omni-Flow（串行展平 TDM）**：把第 $k$ 秒的视觉 $V_k$、音频 $A_k$ 和输出 $O_k$ 首尾相接拼成一包显式切片 $g_k$，直接按普通 1D 因果序列往同一份 KV Cache 里追加：
+- **Omni-Flow（串行展平 TDM）**：约定第 $k$ 秒（$k = 1, 2, 3, \dots$）对应物理时间段 $[(k-1)\text{ s},\; k\text{ s}]$。每到整秒时刻 $t = k\text{ s}$ 刚录满本秒的视觉 $V_k$ 与音频 $A_k$，就往同一份 Qwen3-8B KV Cache 尾部依次追加三段，最终落盘成第 $k$ 个完整单元 $g_k$：
 
 $$
-g_k = \big[\,\langle\text{unit}\rangle,\; V_k\,(64\text{ tok}),\; A_k\,(10\text{ tok}),\; O_k,\; \langle/\text{unit}\rangle\,\big], \qquad \text{Sequence} = g_1;\, g_2;\, g_3;\, \dots
+g_k = \big[\,\underbrace{\langle\text{unit}\rangle,\; V_k\,(64\text{ tok}),\; A_k\,(10\text{ tok})}_{\text{① 代码 Prefill 输入}},\; \underbrace{O_k}_{\text{② 模型 Decode 写回 KV}},\; \underbrace{\langle/\text{unit}\rangle}_{\text{③ 代码硬合盖}}\,\big], \qquad \text{Sequence} = g_1;\, g_2;\, g_3;\, \dots
 $$
 
-把连续 3 秒钟走一遍（对照上图 B1），瞬间就能明白“边录边播”怎么靠单条 1D 序列跑起来：
+把官方横轴时间 × 纵轴分层示意图按**真实物理墙钟**细化展开（`0.0 s → 5.0 s`），就能一眼看清「物理并行」与「KV 因果顺序」如何丝毫不打架：
 
-```text
-【第 1 秒结束（t = 1.0 s + δ₁）：执行 Unit 1】
-  输入：  <unit>  [V₁: 64 视觉向量]  [A₁: 10 音频向量（用户刚开口问）]
-  输出：  Qwen3-8B 判定话还没说完 → 吐出 <|listen|> → 合上 </unit>（零 TTS 开销）
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/deep_dives/02_minicpmo_realtime_timeline.dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="../../assets/deep_dives/02_minicpmo_realtime_timeline.light.png">
+    <img alt="MiniCPM-o 4.5 Physical Timeline Layered Architecture (0.0s to 5.0s)" src="../../assets/deep_dives/02_minicpmo_realtime_timeline.light.png" width="100%">
+  </picture>
+</p>
 
-【第 2 秒结束（t = 2.0 s + δ₂）：执行 Unit 2】
-  输入：  <unit>  [V₂: 64 视觉向量]  [A₂: 10 音频向量（用户问完）]
-  输出：  Qwen3-8B 判定该答了 → 吐出 <|speak|> + 本秒文本（约 3–4 步）+ <|chunk_eos|>
-  发声：  把本片文本的 LLM hidden 交给 20 层 Llama Speech Decoder（25 Hz）+ Token2Wav，
-          合成 1.0 秒 PCM，在 t = 2~3 s 期间后台播放！
-
-【第 3 秒结束（t = 3.0 s + δ₃）：执行 Unit 3】
-  并行：  就在后台播放 TTS₂ 的同时，摄像头与麦克风照常录制 V₃ / A₃！
-  注意：  假设用户在 t = 2.28 s 突然插话，这句插话必须等到 t = 3.0 s 片界才随 A₃ 进 Unit 3——
-          片内采集等待 = 720 ms（均匀相位下平均 500 ms）。
-```
+看懂这张细化时间轴图，四个最容易搞混的底层问题会一次性全部打通：
+1. **`<unit>` 与 `</unit>` 都是代码硬拼的，不是模型吐的**：每片开头由 `duplex_prefill()` 硬喂 `<unit> + V_k + A_k`；模型只在中间自回归吐出 $O_k$（`<|listen|>` 或 `<|speak|>…<|chunk_eos|>`）；无论哪条分支，一吐完终止符立刻停采，再由代码统一补喂 `</unit>` 合盖（Unified 路径在音频发出后通过 `duplex_finalize()` 异步补写，省 30–50 ms）。
+2. **为什么 $V_k, A_k$ 后面配的是 $O_k$，而不是 $O_{k-1}$？**
+   - **物理墙钟上**：在 `2.0–3.0 s` 录制 $V_3, A_3$ 的同时，扬声器确实正在播放上一秒 $U_2$ 算出来的声音（`"Look, this..."`），$O_3$ 此时还没产出；
+   - **KV 因果序列里**：等到 `t = 3.0 s` 触发 $U_3$ 时，上一秒的 $O_2$（`"Look, this is"`）早已和 `</unit>` 一起写死在前面 $g_2$ 的 KV Cache 里；$U_3$ 先把新录好的 $V_3, A_3$ 做 Prefill，再**当场 Decode 长出新的 $O_3$（`"Mini CPM Omni."`）** 留在 KV 里形成 $g_3$。
+3. **上一秒的输出到底进没进这一秒的输入？（与 Moshi 的一大架构分水岭）**
+   - **上一秒的文字与决策（`[silent]` / `Look, this is`）**：✅ **100% 留在 Qwen3-8B 的同一份 KV Cache 里**，所以 $U_3$ 看着前文就能顺着说出 `"Mini CPM Omni."`（新喂入的外部传感器输入只需给本秒的 $V_3 + A_3$）；
+   - **上一秒的 25 Hz 语音码与波形**：❌ **不回流给 Qwen3-8B**！区别于第 01 篇 Moshi 把上一帧助手 8 路音频码喂回 7B 主干，4.5 的 Qwen3 只记文字和状态，跨秒声音连贯性全权由上方独立的 Speech Decoder 用自己的 `tts_past_key_values` 维持。
+4. **物理采集等待的由来**：假设用户在 `2.28 s` 突然插话，这句声音要随 $A_3$ 一直等到 `3.0 s` 满片才送进 $U_3$ 的 Prefill（等待 `720 ms`，均匀相位下均值 `500 ms`）。
 
 **语音怎么从文本变成声音的？** 当本片决定 `<|speak|>` 时，MiniCPM-o 4.5 并不把纯文字直接丢给外部黑盒 TTS，而是取出 LLM 生成每个文本 token 时的 **隐藏态 $h \in \mathbb{R}^{4096}$**，过一个 10.5M MLP（`4096→768→768`）并做 **L2 归一化**，与 TTS 文本 Embedding 相加再拼上 `audio_bos (151687)`，送给一个 **20 层 Llama Speech Token Decoder（305.6M，单码本 6,562 类，25 token/s = 40 ms/code）**，最后经 **CosyVoice2 系流式声码器（`CausalMaskedDiffWithXvec` + HiFT）** 还原为 24 kHz 单声道 PCM。
 
