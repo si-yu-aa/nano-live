@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 800">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-grid: #1e293b;
+      --mask: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --arrow: #64748b;
+      --color-primary-fill: rgba(8,51,68,0.48);
+      --color-primary-stroke: #22d3ee;
+      --color-secondary-fill: rgba(6,78,59,0.48);
+      --color-secondary-stroke: #34d399;
+      --color-tertiary-fill: rgba(76,29,149,0.45);
+      --color-tertiary-stroke: #a78bfa;
+      --color-accent-fill: rgba(120,53,15,0.40);
+      --color-accent-stroke: #fbbf24;
+      --color-alert-fill: rgba(136,19,55,0.42);
+      --color-alert-stroke: #fb7185;
+      --color-connector-fill: rgba(251,146,60,0.28);
+      --color-connector-stroke: #fb923c;
+      --color-neutral-fill: rgba(30,41,59,0.72);
+      --color-neutral-stroke: #64748b;
+      --color-highlight-fill: rgba(59,130,246,0.30);
+      --color-highlight-stroke: #60a5fa;
+    }
+    text {
+      font-family: 'JetBrains Mono', 'SF Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+    }
+  </style>
+
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arrow-primary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-primary-stroke)"/>
+    </marker>
+    <marker id="arrow-secondary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-secondary-stroke)"/>
+    </marker>
+    <marker id="arrow-tertiary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-tertiary-stroke)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-accent-stroke)"/>
+    </marker>
+    <marker id="arrow-connector" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-connector-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="var(--bg)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+
+  <!-- Title Header -->
+  <text x="36" y="34" fill="var(--text)" font-size="19" font-weight="700">双脑异步协同（前台 200 ms + 后台推理）与 SGLang Streaming Sessions (PR #19171)</text>
+  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">上：快嘴前台永不阻塞，重思考/搜索/UI 异步委派后台并流式回传 · 下：SGLang SessionAwareCache 跨请求零拷贝接管 GPU 驻留 KV</text>
+
+  <!-- ==================== TOP PANEL: DUAL-MODEL ASYNC COLLABORATION ==================== -->
+  <rect x="36" y="70" width="1408" height="352" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="54" y="92" fill="var(--text)" font-size="12.5" font-weight="700">A. Interaction Model + Background Model 双模型异步协作（前台保 5 Hz 对话，后台做重推理与工具链）</text>
+
+  <!-- BigBench Proof Pill (Top Right inside Panel A) -->
+  <rect x="1086" y="77" width="340" height="24" rx="6" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.2"/>
+  <text x="1256" y="93" fill="var(--color-secondary-stroke)" font-size="10" font-weight="700" text-anchor="middle">BigBench Audio：仅前台 75.7 → 启用后台 96.5 (+20.8!)</text>
+
+  <!-- Swimlane 1: Foreground Interaction Model (y=114..206) -->
+  <rect x="54" y="114" width="170" height="90" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.6"/>
+  <text x="139" y="142" fill="var(--color-primary-stroke)" font-size="11.5" font-weight="700" text-anchor="middle">前台：Interaction</text>
+  <text x="139" y="160" fill="var(--text)" font-size="9.5" text-anchor="middle">276B / 12B MoE</text>
+  <text x="139" y="178" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">200 ms 节拍永不阻塞</text>
+  <text x="139" y="194" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">管话权 / 停顿 / 附和</text>
+
+  <!-- Foreground Step Arrows -->
+  <line x1="474" y1="159" x2="508" y2="159" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+  <line x1="772" y1="159" x2="806" y2="159" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+  <line x1="1086" y1="159" x2="1120" y2="159" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+
+  <!-- Delegate arrow DOWN (Fg1 -> Bg1) -->
+  <path d="M 358 204 L 358 242" fill="none" stroke="var(--color-connector-stroke)" stroke-width="2.2" marker-end="url(#arrow-connector)"/>
+  <text x="370" y="227" fill="var(--color-connector-stroke)" font-size="9.2" font-weight="700">异步委派（传完整对话上下文）</text>
+
+  <!-- Stream back arrows UP (Bg2 -> Fg3 & Fg4) -->
+  <path d="M 946 244 L 946 206" fill="none" stroke="var(--color-secondary-stroke)" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arrow-secondary)"/>
+  <text x="958" y="229" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700">流式增量回传</text>
+
+  <path d="M 1244 244 L 1244 206" fill="none" stroke="var(--color-secondary-stroke)" stroke-width="2.2" marker-end="url(#arrow-secondary)"/>
+  <text x="1256" y="229" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700">最终结果 / UI</text>
+
+  <!-- Foreground Boxes -->
+  <rect x="242" y="114" width="232" height="90" rx="9" fill="var(--mask)"/>
+  <rect x="242" y="114" width="232" height="90" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.5"/>
+  <text x="358" y="136" fill="var(--text)" font-size="10.8" font-weight="700" text-anchor="middle">① 接住复杂需求 + 触发委派</text>
+  <text x="358" y="156" fill="var(--text-muted)" font-size="9.2" text-anchor="middle">用户问复杂查票/代码/算账</text>
+  <text x="358" y="174" fill="var(--color-primary-stroke)" font-size="9.5" text-anchor="middle">先自然回："好，我帮你查一下…"</text>
+  <text x="358" y="192" fill="var(--text-muted)" font-size="8.6" text-anchor="middle">同时非阻塞发起后台任务</text>
+
+  <rect x="510" y="114" width="262" height="90" rx="9" fill="var(--mask)"/>
+  <rect x="510" y="114" width="262" height="90" rx="9" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.4"/>
+  <text x="641" y="136" fill="var(--text)" font-size="10.8" font-weight="700" text-anchor="middle">② 后台运行期间继续 5 Hz 对话</text>
+  <text x="641" y="156" fill="var(--text-muted)" font-size="9.2" text-anchor="middle">持续吞进每 200 ms 新音视频</text>
+  <text x="641" y="174" fill="var(--text)" font-size="9.5" text-anchor="middle">自然答追问、附和、聊偏好条件</text>
+  <text x="641" y="192" fill="var(--text-muted)" font-size="8.6" text-anchor="middle">彻底消灭“卡死等工具返回”</text>
+
+  <rect x="808" y="114" width="278" height="90" rx="9" fill="var(--mask)"/>
+  <rect x="808" y="114" width="278" height="90" rx="9" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.5"/>
+  <text x="947" y="136" fill="var(--color-secondary-stroke)" font-size="10.8" font-weight="700" text-anchor="middle">③ 自主择机融入中间进度</text>
+  <text x="947" y="156" fill="var(--text)" font-size="9.2" text-anchor="middle">看用户当下行为：在说话就先憋着，</text>
+  <text x="947" y="174" fill="var(--text)" font-size="9.2" text-anchor="middle">遇自然停顿点顺口播报新进展</text>
+  <text x="947" y="192" fill="var(--text-muted)" font-size="8.6" text-anchor="middle">（择机仲裁规则与头结构 [未公开]）</text>
+
+  <rect x="1122" y="114" width="304" height="90" rx="9" fill="var(--mask)"/>
+  <rect x="1122" y="114" width="304" height="90" rx="9" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.7"/>
+  <text x="1274" y="136" fill="var(--color-secondary-stroke)" font-size="10.8" font-weight="700" text-anchor="middle">④ 完整结论口述 + 同步界面呈现</text>
+  <text x="1274" y="156" fill="var(--text)" font-size="9.5" text-anchor="middle">把高智商结论揉成口语播给用户</text>
+  <text x="1274" y="174" fill="var(--text)" font-size="9.2" text-anchor="middle">同步驱动搜索卡片 / Generative UI</text>
+  <text x="1274" y="192" fill="var(--text-muted)" font-size="8.6" text-anchor="middle">FD-bench v3 工具 Pass@1 达 68.0%</text>
+
+  <!-- Swimlane 2: Background Reasoning Model (y=244..332) -->
+  <rect x="54" y="244" width="170" height="86" rx="9" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.6"/>
+  <text x="139" y="270" fill="var(--color-tertiary-stroke)" font-size="11.5" font-weight="700" text-anchor="middle">后台：Background</text>
+  <text x="139" y="288" fill="var(--text)" font-size="9.5" text-anchor="middle">7月开源候选：Inkling</text>
+  <text x="139" y="305" fill="var(--text-muted)" font-size="8.6" text-anchor="middle">Inkling-Small 276B/12B</text>
+  <text x="139" y="320" fill="var(--text-muted)" font-size="8.4" text-anchor="middle">（5月评测权重 [未公开]）</text>
+
+  <line x1="654" y1="287" x2="688" y2="287" stroke="var(--color-tertiary-stroke)" stroke-width="1.8" marker-end="url(#arrow-tertiary)"/>
+  <line x1="1038" y1="287" x2="1072" y2="287" stroke="var(--color-tertiary-stroke)" stroke-width="1.8" marker-end="url(#arrow-tertiary)"/>
+
+  <rect x="242" y="244" width="412" height="86" rx="9" fill="var(--mask)"/>
+  <rect x="242" y="244" width="412" height="86" rx="9" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.5"/>
+  <text x="448" y="268" fill="var(--text)" font-size="10.8" font-weight="700" text-anchor="middle">长链条深度推理（CoT）+ 工具规划</text>
+  <text x="448" y="288" fill="var(--text-muted)" font-size="9.3" text-anchor="middle">不受 200 ms 时钟约束，自由思考数秒甚至数十秒</text>
+  <text x="448" y="308" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">（完整上下文是音视频/转录/嵌入如何序列化 [未公开]）</text>
+
+  <rect x="690" y="244" width="348" height="86" rx="9" fill="var(--mask)"/>
+  <rect x="690" y="244" width="348" height="86" rx="9" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.5"/>
+  <text x="864" y="268" fill="var(--text)" font-size="10.8" font-weight="700" text-anchor="middle">执行网页搜索 / 外部 API / 多步工具链</text>
+  <text x="864" y="288" fill="var(--text-muted)" font-size="9.3" text-anchor="middle">边跑边把阶段发现推回前台</text>
+  <text x="864" y="308" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">（后台并发上限、任务修订与取消传播 [未公开]）</text>
+
+  <rect x="1074" y="244" width="352" height="86" rx="9" fill="var(--mask)"/>
+  <rect x="1074" y="244" width="352" height="86" rx="9" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.5"/>
+  <text x="1250" y="268" fill="var(--text)" font-size="10.8" font-weight="700" text-anchor="middle">汇总结构化结果 / 生成式 UI 代码</text>
+  <text x="1250" y="288" fill="var(--text-muted)" font-size="9.3" text-anchor="middle">交付最终事实结论与前端可视化组件</text>
+  <text x="1250" y="308" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">可支持用户改口后发起新任务（应用侧协议见下）</text>
+
+  <!-- API Cancellation Comparison Strip inside Panel A -->
+  <rect x="54" y="346" width="1372" height="62" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--color-accent-stroke)" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="70" y="366" fill="var(--color-accent-stroke)" font-size="10.2" font-weight="700">三家「打断停播 vs 后台取消」公开契约对照：</text>
+  <text x="70" y="384" fill="var(--text)" font-size="9.4">• <tspan fill="var(--color-primary-stroke)" font-weight="700">OpenAI GPT-Live</tspan>：打断说话不自动杀后台（由应用按 delegation_id 取消）；WebSocket 客户端清队列并用 audio_end_ms 上报已播长度</text>
+  <text x="70" y="400" fill="var(--text)" font-size="9.4">• <tspan fill="var(--color-secondary-stroke)" font-weight="700">Google Gemini Live</tspan>：服务端检出打断下发 serverContent.interrupted（停播）+ toolCallCancellation.ids（通知撤销工具） ｜ <tspan fill="var(--color-alert-stroke)" font-weight="700">TML</tspan>：取消传播协议 [未公开]</text>
+
+  <!-- ==================== BOTTOM PANEL: SGLANG STREAMING SESSIONS ==================== -->
+  <rect x="36" y="438" width="1408" height="342" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="54" y="460" fill="var(--text)" font-size="12.5" font-weight="700">B. 开源工程基建：SGLang Streaming Sessions（PR #19171 · commit c6cb0c9）如何扛住每秒 5N 次 200 ms 请求？</text>
+
+  <!-- Left Side (B1): Regular vs Streaming Session Architecture -->
+  <rect x="54" y="476" width="820" height="288" rx="10" fill="var(--bg)" fill-opacity="0.62" stroke="var(--color-neutral-stroke)" stroke-opacity="0.55" stroke-width="1"/>
+
+  <!-- Old Path (Red/Amber) -->
+  <text x="72" y="500" fill="var(--color-alert-stroke)" font-size="10.8" font-weight="700">① 传统请求 / Regular Session（每 200 ms 重复交“过路费”）</text>
+  <rect x="72" y="510" width="150" height="44" rx="6" fill="var(--color-neutral-fill)" stroke="var(--color-alert-stroke)" stroke-width="1.2"/>
+  <text x="147" y="529" fill="var(--text)" font-size="9.5" font-weight="700" text-anchor="middle">200 ms 新 chunk</text>
+  <text x="147" y="544" fill="var(--text-muted)" font-size="8.3" text-anchor="middle">16 in / 8 out tok</text>
+
+  <line x1="222" y1="532" x2="246" y2="532" stroke="var(--color-alert-stroke)" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="248" y="510" width="214" height="44" rx="6" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="1.3"/>
+  <text x="355" y="529" fill="var(--text)" font-size="9.5" font-weight="700" text-anchor="middle">Radix Tree 前缀匹配 + 树锁</text>
+  <text x="355" y="544" fill="var(--color-alert-stroke)" font-size="8.3" text-anchor="middle">轮数越长前缀树查找越慢</text>
+
+  <line x1="462" y1="532" x2="486" y2="532" stroke="var(--color-alert-stroke)" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="488" y="510" width="184" height="44" rx="6" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="1.3"/>
+  <text x="580" y="529" fill="var(--text)" font-size="9.5" font-weight="700" text-anchor="middle">结束写回树节点/释放行</text>
+  <text x="580" y="544" fill="var(--text-muted)" font-size="8.3" text-anchor="middle">反复分配与回收内存</text>
+
+  <line x1="672" y1="532" x2="696" y2="532" stroke="var(--color-alert-stroke)" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="698" y="510" width="160" height="44" rx="6" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="1.5"/>
+  <text x="778" y="529" fill="var(--color-alert-stroke)" font-size="10" font-weight="700" text-anchor="middle">末 10 轮：150.4 ms</text>
+  <text x="778" y="544" fill="var(--text-muted)" font-size="8.3" text-anchor="middle">随轮数持续爬坡！</text>
+
+  <!-- New Path (Green/Cyan): SessionAwareCache -->
+  <text x="72" y="582" fill="var(--color-secondary-stroke)" font-size="10.8" font-weight="700">② SGLang Streaming Session（/open_session streaming=true · SessionAwareCache 快路径）</text>
+
+  <rect x="72" y="594" width="218" height="84" rx="7" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.4"/>
+  <text x="181" y="614" fill="var(--color-primary-stroke)" font-size="10" font-weight="700" text-anchor="middle">首轮建 SessionSlot</text>
+  <text x="181" y="632" fill="var(--text)" font-size="9" text-anchor="middle">走一次常规 radix cache 后</text>
+  <text x="181" y="648" fill="var(--text)" font-size="9" text-anchor="middle">永久钉住 req_pool_idx、</text>
+  <text x="181" y="664" fill="var(--text)" font-size="9" text-anchor="middle">kv_committed_len 与树引用</text>
+
+  <line x1="290" y1="636" x2="316" y2="636" stroke="var(--color-secondary-stroke)" stroke-width="2" marker-end="url(#arrow-secondary)"/>
+
+  <rect x="318" y="594" width="308" height="84" rx="7" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="472" y="614" fill="var(--color-secondary-stroke)" font-size="10" font-weight="700" text-anchor="middle">后续每 200 ms：_VirtualNode 零拷贝直连</text>
+  <text x="472" y="632" fill="var(--text)" font-size="9.2" text-anchor="middle">• match_prefix() 直接恢复 pool row + 设备索引</text>
+  <text x="472" y="649" fill="var(--text)" font-size="9.2" text-anchor="middle">• <tspan fill="var(--color-secondary-stroke)" font-weight="700">完全绕过 Radix 树锁与树更新</tspan></text>
+  <text x="472" y="666" fill="var(--text)" font-size="9.2" text-anchor="middle">• 结束直接将更新后 KV 交回 slot，拒绝 replace/offset</text>
+
+  <line x1="626" y1="636" x2="652" y2="636" stroke="var(--color-secondary-stroke)" stroke-width="2" marker-end="url(#arrow-secondary)"/>
+
+  <rect x="654" y="594" width="204" height="84" rx="7" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="756" y="614" fill="var(--color-secondary-stroke)" font-size="10.2" font-weight="700" text-anchor="middle">末 10 轮稳在 61.0 ms!</text>
+  <text x="756" y="634" fill="var(--text)" font-size="9.2" text-anchor="middle">300 轮延迟几乎零爬坡</text>
+  <text x="756" y="652" fill="var(--text-muted)" font-size="8.6" text-anchor="middle">直到 /close_session 或</text>
+  <text x="756" y="668" fill="var(--text-muted)" font-size="8.6" text-anchor="middle">timeout 才统一释放 KV</text>
+
+  <!-- Production Gotcha Callout -->
+  <rect x="72" y="692" width="786" height="58" rx="7" fill="var(--color-alert-fill)" fill-opacity="0.45" stroke="var(--color-alert-stroke)" stroke-width="1.2"/>
+  <text x="86" y="712" fill="var(--color-alert-stroke)" font-size="10" font-weight="700">⚠ 生产级显存警示（SGLang Issue #27024）：</text>
+  <text x="86" y="730" fill="var(--text)" font-size="9.3">• 典型 32L/8KV/BF16 按 60 位置/s 估算，单会话每分钟即吃 ~450 MiB KV；旧版固定驻留 KV 在高并发下曾导致调度卡死。</text>
+  <text x="86" y="744" fill="var(--text-muted)" font-size="8.8">• 社区后续由 PR #42537 / #42539 与 SGLang-Omni #2069 持续修补；长会话上下文驱逐仍是 TML 明确标注的待解难题。</text>
+
+  <!-- Right Side (B2): PR #19171 Benchmark Bar Chart -->
+  <rect x="892" y="476" width="534" height="288" rx="10" fill="var(--bg)" fill-opacity="0.62" stroke="var(--color-neutral-stroke)" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="910" y="500" fill="var(--color-highlight-stroke)" font-size="11" font-weight="700">③ SGLang PR #19171 实测客户端延迟（越低越好 ↓）</text>
+  <text x="910" y="518" fill="var(--text-muted)" font-size="9.2">负载：4 并发 session × 300 轮 · 每轮 16 输入 + 8 输出文本 token</text>
+
+  <!-- Group 1: Average Latency -->
+  <text x="910" y="546" fill="var(--text)" font-size="10" font-weight="700">全 300 轮平均延迟 (ms)</text>
+  <text x="910" y="568" fill="var(--text-muted)" font-size="9.5">no_session</text>
+  <rect x="1034" y="556" width="222" height="16" rx="3" fill="var(--color-neutral-stroke)" fill-opacity="0.75"/>
+  <text x="1264" y="568" fill="var(--text)" font-size="9.8">97.4 ms</text>
+
+  <text x="910" y="592" fill="var(--text-muted)" font-size="9.5">regular_session</text>
+  <rect x="1034" y="580" width="219" height="16" rx="3" fill="var(--color-accent-stroke)" fill-opacity="0.75"/>
+  <text x="1261" y="592" fill="var(--text)" font-size="9.8">96.2 ms</text>
+
+  <text x="910" y="616" fill="var(--color-secondary-stroke)" font-size="9.5" font-weight="700">streaming_session</text>
+  <rect x="1034" y="604" width="143" height="16" rx="3" fill="var(--color-secondary-stroke)"/>
+  <text x="1185" y="616" fill="var(--color-secondary-stroke)" font-size="10" font-weight="700">62.9 ms (1.55× 加速)</text>
+
+  <!-- Group 2: Last 10 Turns Latency -->
+  <line x1="910" y1="636" x2="1408" y2="636" stroke="var(--bg-grid)" stroke-width="1"/>
+  <text x="910" y="656" fill="var(--text)" font-size="10" font-weight="700">末 10 轮延迟 (ms · 检验长会话衰减)</text>
+  <text x="910" y="678" fill="var(--text-muted)" font-size="9.5">no_session</text>
+  <rect x="1034" y="666" width="320" height="16" rx="3" fill="var(--color-alert-stroke)" fill-opacity="0.80"/>
+  <text x="1362" y="678" fill="var(--color-alert-stroke)" font-size="9.8" font-weight="700">150.4</text>
+
+  <text x="910" y="702" fill="var(--text-muted)" font-size="9.5">regular_session</text>
+  <rect x="1034" y="690" width="319" height="16" rx="3" fill="var(--color-alert-stroke)" fill-opacity="0.65"/>
+  <text x="1361" y="702" fill="var(--color-alert-stroke)" font-size="9.8">150.0</text>
+
+  <text x="910" y="726" fill="var(--color-secondary-stroke)" font-size="9.5" font-weight="700">streaming_session</text>
+  <rect x="1034" y="714" width="130" height="16" rx="3" fill="var(--color-secondary-stroke)"/>
+  <text x="1172" y="726" fill="var(--color-secondary-stroke)" font-size="10" font-weight="700">61.0 ms (2.47× 加速!)</text>
+
+  <text x="910" y="751" fill="var(--text-muted)" font-size="8.6">注：以上为文本短请求基准；TML 真实音视频并发容量与 P99 仍 [未公开]。</text>
+</svg>
