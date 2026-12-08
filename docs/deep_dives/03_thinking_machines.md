@@ -30,6 +30,11 @@
 | **时间与视觉主动性** | 音视频文本共享 200 ms 时间轴；支持定时提醒、线索重叠插话与纯画面变化触发开口 | `gpt-live-1.1` 为音频+文本；`gpt-realtime-2.1` 支持图像输入 | `realtimeInput.video` 最高 1 fps；**Gemini 4 Live**（2026-12-02）支持 `proactivity.proactiveVideo` 配合 `proactiveAudio` 触发视觉主动提醒（[能力文档](https://aistudio.google.com/docs/live-api/capabilities#proactive-video)） |
 | **后台推理与工具** | 前台把完整对话上下文委派给独立 Background Model，后台流式回传、前台择机融入 | **GPT-Live** 提供托管 `responses` 与应用侧 `client`（经 `session.thinking.append` / `session.commentary.append` 注入）两种委派（[委派指南](https://developers.openai.com/api/docs/guides/live-delegation)） | 3.8 Live 与 **4 Live** 支持 `NON_BLOCKING` 异步函数与后台思考（`LOW/MEDIUM/HIGH` 档位暴露 `interaction_status`）（[工具文档](https://aistudio.google.com/docs/live-api/tools#async-function-calling)） |
 
+> **关键辨析：别把「可打断的双向流式（Barge-in）」和「原生全双工」混为一谈**  
+> 1. **`realtimeInput` 不是另一个模型，只是 Gemini Live API 里的实时上行流字段**（对应结构化历史通道 `clientContent`）；  
+> 2. **从公开 API 契约看，Gemini Live（及早期 GPT-Realtime）本质上是“可随时打断的回合制半双工”**：协议默认开启自动 VAD，策略 `START_OF_ACTIVITY_INTERRUPTS`（“一开口就打断”）一旦听见用户出声就掐断当前生成，并向前端下发 `serverContent.interrupted`（通知客户端清队列闭嘴）；开发者也可设 `NO_INTERRUPTION`（禁止插嘴），或关闭自动 VAD 改成微信“按住说话”式由客户端手动发 `activityStart` / `activityEnd`；  
+> 3. **语义补丁与边界**：Gemini 3.8 / 4 Live 新增了建连布尔开关 `proactivity: { proactiveAudio: true, proactiveVideo: true }`，让模型能忽略旁人闲聊/背景声并在无人说话时看画面主动提醒，但同传仍拆为独立纯音频端点 `gemini-4-live-translate`。正因未彻底脱离回合制 VAD 切轮，Gemini 3.1 Flash Live 在 FD-bench v1.5 抗重叠上仅得 **54.3**（原生全双工的 TML 为 **77.8**）。
+
 ---
 
 ## 2. 核心架构：看图三步拆懂 Encoder-Free 与 200 ms 微轮次（先看总图，再分步拆解）
@@ -48,9 +53,9 @@
 
 与第 02 篇 MiniCPM-o 4.5（1,000 ms TDM）同属“周期时间片”思路，但 TML 把片长压小 **5 倍** 到 **200 ms（5 Hz）**——每 2 秒推进 **10 步**（对照 Moshi 25 步、DuplexOmni 4.2 步、MiniCPM-o 4.5 2 步）：
 
-1. **模型内部是一条单线交错因果序列**：输入块 $I_n$ 与输出块 $O_n$ 严格交替排进同一份 GPU 驻留 KV Cache：
+1. **模型侧（KV 因果序列视角）**：Transformer 内部不能“同时”吃 $I_1$ 和吐 $O_0$，必须把输入块 $I_n$ 与输出块 $O_n$ 严格交替排成单线先来后到，持续写入同一份 GPU 驻留 KV Cache：
    $$I_0 \;\to\; O_0 \;\to\; I_1 \;\to\; O_1 \;\to\; I_2 \;\to\; O_2 \;\to\; I_3 \;\to\; O_3 \;\to\; \dots$$
-2. **人类感知上是严格物理重叠的全双工**：当 `t = 200 ms` 录完 $I_0$ 后，模型立刻增量 prefill $I_0$ 并生成对应的 200 ms 输出 $O_0$；**在 `200–400 ms` 播放 $O_0$ 的同时，麦克风和摄像头正在同步采集 $I_1$**！静默、思考停顿、短附和、自我纠正与纯视觉变化全部原样留在序列里，不再依赖外部 VAD 切轮。
+2. **物理墙钟侧（麦克风采集与扬声器播放视角）**：当 `t = 200 ms` 录完 $I_0$ 后，模型立刻增量 prefill $I_0$ 并生成对应的 200 ms 输出 $O_0$；**在 `200–400 ms` 扬声器播放 $O_0$ 的同时，麦克风和摄像头正在同步采集 $I_1$**——所以在通话者的感受里，$I_1$ 和 $O_0$ 是严格物理重叠发生的！静默、思考停顿、短附和、自我纠正与纯视觉变化全部原样留在序列里，彻底扔掉外挂 VAD 切轮。
 3. **采集等待缩短 5 倍**：相比 1 秒片长（均匀相位均值等 **500 ms**），200 ms 片长把片内采集等待压到了均值 **100 ms**，配合轻量前端把 FD-bench v1 接话延迟实测压到了 **0.40 s**。
 
 > **回应第 02 篇留下的悬念：MiniCPM-o 4.5 表 1 刚证明片长缩到 200 ms 智商会腰斩，TML 凭什么能跑稳 200 ms？**  
@@ -64,16 +69,25 @@
 
 1. **音频输入（`dMel + 轻量 Embedding`）**：省去 Whisper，直接将 log-Mel 滤波器能量离散量化进有限 bin（引用 [Bai et al. 2024](https://arxiv.org/html/2407.15835) 的 `dMel` 思路），再查轻量嵌入表直入主干；
 2. **视频输入（`40×40 Patch + hMLP`）**：省去 27 层 ViT，直接把画面切成 **40×40 像素块**，过一个分层 MLP stem（引用 [Touvron et al. 2022](https://arxiv.org/html/2203.09795#S5) 的 `hMLP`，在单块内逐级聚合子块，等价于 `kernel = stride` 卷积）；
-3. **三模态早融合（`Bag of Embeddings`）**：音频、视频和文本/后台事件嵌入汇入同一输入流，**单轮微轮次可接收三模态的任意子集**；
-4. **连续音频输出（`Flow Matching Head → Mel`）**：省去离散 RVQ 码本与 Depth Transformer，由共享主干直接驱动一个 **Flow Head**（引用 [Lipman et al. 2022](https://arxiv.org/html/2210.02747) 的 Flow Matching 速度场回归），经 ODE 积分直接生成连续 Mel 频谱，再送流式 Vocoder 还原波形！
+3. **三模态早融合（`Bag of Embeddings`）**：这是官方 5 月 11 日架构图里的原始高层标签——音频、视频和文本/后台事件嵌入共同打包汇入共享主干，**单轮微轮次可接收三模态的任意子集**（*注：袋内具体排序与时间/模态位置编码 `[未公开]`*）；
+4. **双输出头（`Unembedding` 文本头 + `Flow Matching` 连续音频头）**：官方原图在共享 Transformer 顶上明确分出两条出口——文本走标准线性 `Unembedding`，音频走 **Flow Head**（引用 [Lipman et al. 2022](https://arxiv.org/html/2210.02747) 回归速度场，经 ODE 积分直接生成连续 Mel 频谱再送流式 Vocoder，省去离散 RVQ 码本与 20 层独立 TTS；*注：单个 200 ms 输出块 $O_n$ 内文本与 Mel 是并行还是先后条件生成 `[未公开]`*）。
 
 ---
 
-### 第三步：撑起 200 ms 双向服务的底层 Kernel 细节
+### 第三步：撑起 200 ms 双向服务的两项硬核底层 Kernel 细节
 
-原文还坦言，当初更大的预训练模型跑不动 200 ms 节拍，即使压到 `12B active` MoE，仍需两项底层算子优化：
-- **小形状 MoE 专用算子**：每 200 ms 的 prefill 和 decode 批量都很小，常规 GEMM 利用率很低，TML 对小形状双向 MoE 改用 **`gather + GEMV`**；
-- **Trainer–Sampler 逐比特数值对齐**：为消除训练与推理采样之间的浮点非确定性（尤其对 RL 至关重要），TML 启用了 batch-invariant kernels（Blackwell 上用 **NVLS** 做确定性 all-reduce / reduce-scatter，并统一 prefill 与 decode 的 **Split-KV** 累加顺序），报告端到端额外开销 **< 5%**（[确定性推理博客](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)）。
+原文坦言，当初更大的预训练模型跑不动 200 ms 节拍，即使压到 `12B active` MoE，仍依赖两项底层 GPU 算子级优化：
+
+1. **为什么小批量 MoE 必须改用 `gather + GEMV`？**
+   - **GEMM（矩阵 × 矩阵）**适合大批量把 Tensor Core 算力打满；而 **GEMV（矩阵 × 向量）**专为极小批量优化显存 HBM 读取带宽。
+   - 在 200 ms 高频双向流式服务里，每次只进极少 token，经 MoE 路由分散到各专家后，**每个激活专家可能只分到 1–2 个 token**！如果硬跑常规 grouped GEMM，必须为了对齐矩阵维度补一大堆零（padding），白白浪费算力与显存带宽；改用 **`gather + GEMV`** 直接按路由索引捞出这几个向量逐个做矩阵-向量乘，彻底砍掉 padding 浪费与 GEMM 启动开销。
+
+2. **什么是 `Trainer–Sampler 逐比特对齐`？什么是 `Split-KV`、为什么训练时不做 Split-KV？**（[官方系统长文](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)）
+   - **根源（浮点加法不满足结合律）**：计算机里 `(a + b) + c ≠ a + (b + c)`。做 RL 时，线上采样引擎（Sampler）与训练引擎（Trainer）哪怕权重和输入完全一样，只要并行累加顺序不同，算出来的 logits 尾数就会差几个 bit；在 200 ms 几百步长会话里，这点尾差会滚雪球，导致 **RL 隐形 off-policy 漂移甚至发散**！
+   - **什么是 `Split-KV`（FlashDecoding），为什么训练时不做？** 以一张拥有 **132 个计算车间（SM）** 的 H100 为例：
+     - **推理 Decode 阶段**：每次只算 **1 个新 Query**（$L_q = 1$）。若并发小（如 $B=1$、GQA 8 个 KV 头），总任务只有 `1 × 8 × 1 = 8` 块，**124 个车间全在摸鱼**！于是推理引擎把长达 32K 的 KV Cache 横着劈成 16 份（**Split-KV**），让 128 个车间并行算局部 Attention 再归约合并，提速十几倍；
+     - **训练阶段（和长 Prefill）**：整句 Teacher Forcing 一次输入 $L_q = 4096+$ 个 Query，光靠 `B × H × (L_q / 128)` 就轻松拆出几千个任务块，**132 个车间早就 100% 满载**；此时再去拆 KV 反而多出把局部结果写回慢速 HBM 再读出合并的额外开销，所以标准训练不拆 KV，直接沿单线从头加到尾！
+   - **TML 的三板斧（端到端额外开销 < 5%）**：① **Batch-Invariant Kernels** 锁死 RMSNorm 与矩阵乘归约树，不随 batch size 变化；② **统一 Prefill 与 Decode 的 Split-KV 切刀位置**（原文举例固定每 4,096 token 一刀、left-aligned），让训练与推理按完全一致的分块树累加；③ 在 Blackwell 上借助 **NVLS** 硬件集合通信做确定性 All-Reduce / Reduce-Scatter，锁死跨卡求和顺序——最终实现 **Trainer 与 Sampler 逐比特 100% 对齐**！
 
 <details>
 <summary><b>展开查看：Encoder-Free 各模态路径的论文引用基线与 [未公开] 参数清单</b></summary>
