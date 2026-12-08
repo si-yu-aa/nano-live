@@ -1,0 +1,263 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 840">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-grid: #1e293b;
+      --mask: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --arrow: #64748b;
+      --color-primary-fill: rgba(8,51,68,0.48);
+      --color-primary-stroke: #22d3ee;
+      --color-secondary-fill: rgba(6,78,59,0.48);
+      --color-secondary-stroke: #34d399;
+      --color-tertiary-fill: rgba(76,29,149,0.45);
+      --color-tertiary-stroke: #a78bfa;
+      --color-accent-fill: rgba(120,53,15,0.40);
+      --color-accent-stroke: #fbbf24;
+      --color-alert-fill: rgba(136,19,55,0.42);
+      --color-alert-stroke: #fb7185;
+      --color-connector-fill: rgba(251,146,60,0.28);
+      --color-connector-stroke: #fb923c;
+      --color-neutral-fill: rgba(30,41,59,0.72);
+      --color-neutral-stroke: #64748b;
+      --color-highlight-fill: rgba(59,130,246,0.30);
+      --color-highlight-stroke: #60a5fa;
+    }
+    text {
+      font-family: 'JetBrains Mono', 'SF Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+    }
+  </style>
+
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arrow-primary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-primary-stroke)"/>
+    </marker>
+    <marker id="arrow-secondary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-secondary-stroke)"/>
+    </marker>
+    <marker id="arrow-tertiary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-tertiary-stroke)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-accent-stroke)"/>
+    </marker>
+    <marker id="arrow-connector" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-connector-stroke)"/>
+    </marker>
+    <marker id="arrow-highlight" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-highlight-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="var(--bg)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+
+  <!-- Header -->
+  <text x="36" y="34" fill="var(--text)" font-size="19" font-weight="700">NVIDIA 全双工工具调用双路线：VoiceChat-11B (单模型双头) vs Frontend-Backend (外包代理)</text>
+  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">2026 年 9 月同源双论文对照：A 在 80 ms Hybrid Mamba/Transformer 上挂独立 Function Head；B 把选工具、填参和多步执行彻底交给 LangGraph</text>
+
+  <!-- ==================== LEFT PANEL: ROUTE A (VOICECHAT-11B) ==================== -->
+  <rect x="36" y="70" width="694" height="746" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-primary-stroke)" stroke-opacity="0.65" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="54" y="92" fill="var(--color-primary-stroke)" font-size="12.5" font-weight="700">路线 A · NemotronLabs VoiceChat-11B（单模型内置独立 Function Head · 开源权重 + C++）</text>
+
+  <!-- Connectors in Left Panel -->
+  <!-- Audio -> FastConformer -->
+  <line x1="382" y1="686" x2="382" y2="664" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+  <!-- FastConformer -> RNN-T (left) and Fusion (right) -->
+  <path d="M 270 598 L 160 598 L 160 562" fill="none" stroke="var(--color-accent-stroke)" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+  <line x1="454" y1="598" x2="454" y2="562" stroke="var(--color-primary-stroke)" stroke-width="2" marker-end="url(#arrow-primary)"/>
+  <!-- Fusion -> Backbone -->
+  <line x1="454" y1="498" x2="454" y2="472" stroke="var(--color-highlight-stroke)" stroke-width="2" marker-end="url(#arrow-highlight)"/>
+  <!-- Backbone -> Agent-Text Head (left) and Function Head (right) -->
+  <line x1="224" y1="362" x2="224" y2="334" stroke="var(--color-secondary-stroke)" stroke-width="2" marker-end="url(#arrow-secondary)"/>
+  <line x1="544" y1="362" x2="544" y2="334" stroke="var(--color-tertiary-stroke)" stroke-width="2" marker-end="url(#arrow-tertiary)"/>
+  <!-- Agent-Text Head -> VoiceChat-TTS -->
+  <line x1="224" y1="256" x2="224" y2="224" stroke="var(--color-secondary-stroke)" stroke-width="2" marker-end="url(#arrow-secondary)"/>
+  <!-- Function Head -> Fast-Decode/Executor/Fast-Inject -->
+  <line x1="544" y1="256" x2="544" y2="224" stroke="var(--color-tertiary-stroke)" stroke-width="2" marker-end="url(#arrow-tertiary)"/>
+  <!-- Feedback loop arrow from Fast-Inject back to Fusion (along right edge x=712) -->
+  <path d="M 698 164 L 716 164 L 716 530 L 698 530" fill="none" stroke="var(--color-connector-stroke)" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arrow-connector)"/>
+  <!-- RNN-T heuristic line up to TTS -->
+  <path d="M 76 508 L 48 508 L 48 164 L 54 164" fill="none" stroke="var(--color-accent-stroke)" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#arrow-accent)"/>
+
+  <!-- Top Row A: VoiceChat-TTS & Tool Fast-Path -->
+  <rect x="56" y="108" width="332" height="114" rx="10" fill="var(--mask)"/>
+  <rect x="56" y="108" width="332" height="114" rx="10" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="222" y="130" fill="var(--color-secondary-stroke)" font-size="11.5" font-weight="700" text-anchor="middle">VoiceChat-TTS（778M Gemma 3 + 199M Codec）</text>
+  <text x="222" y="150" fill="var(--text)" font-size="9.5" text-anchor="middle">• 3 s 参考音色 · 1 帧 (80 ms) 文本前瞻 · 4–8 步 MoG</text>
+  <text x="222" y="168" fill="var(--text)" font-size="9.5" text-anchor="middle">• 31 级 RVQ (每本 1,024) · 22.05 kHz / 12.5 Hz</text>
+  <text x="222" y="186" fill="var(--text-muted)" font-size="9" text-anchor="middle">• C++ WebSocket 重采样输出 24 kHz PCM16</text>
+  <text x="222" y="206" fill="var(--color-accent-stroke)" font-size="8.8" text-anchor="middle">← 左侧虚线：RNN-T 启发式可补发 BOS / EOS 停播</text>
+
+  <rect x="404" y="108" width="294" height="114" rx="10" fill="var(--mask)"/>
+  <rect x="404" y="108" width="294" height="114" rx="10" fill="var(--color-connector-fill)" stroke="var(--color-connector-stroke)" stroke-width="1.6"/>
+  <text x="551" y="130" fill="var(--color-connector-stroke)" font-size="11.5" font-weight="700" text-anchor="middle">快路径引擎（脱离 80 ms 时钟！）</text>
+  <text x="551" y="150" fill="var(--text)" font-size="9.5" text-anchor="middle">1. fast-decode：全零音频全速吐 JSON</text>
+  <text x="551" y="168" fill="var(--text)" font-size="9.5" text-anchor="middle">2. 外部执行器跑工具 + 播预配置 ack</text>
+  <text x="551" y="186" fill="var(--text)" font-size="9.5" text-anchor="middle">3. fast-inject：全速回写 KV &amp; Mamba 态</text>
+  <text x="551" y="206" fill="var(--color-connector-stroke)" font-size="8.8" text-anchor="middle">右侧虚线：两路 token + 结果回流主干 ↘</text>
+
+  <!-- Dual Output Heads Row A -->
+  <rect x="56" y="256" width="332" height="76" rx="9" fill="var(--mask)"/>
+  <rect x="56" y="256" width="332" height="76" rx="9" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.5"/>
+  <text x="222" y="278" fill="var(--color-secondary-stroke)" font-size="11" font-weight="700" text-anchor="middle">输出头 1：agent-text Head</text>
+  <text x="222" y="298" fill="var(--text)" font-size="9.5" text-anchor="middle">输出口语文本 + 话轮边界</text>
+  <text x="222" y="317" fill="var(--text-muted)" font-size="9" text-anchor="middle">BOS(&lt;s&gt;=1) · EOS(&lt;/s&gt;=2) · PAD(12)</text>
+
+  <rect x="404" y="256" width="294" height="76" rx="9" fill="var(--mask)"/>
+  <rect x="404" y="256" width="294" height="76" rx="9" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.6"/>
+  <text x="551" y="278" fill="var(--color-tertiary-stroke)" font-size="11" font-weight="700" text-anchor="middle">输出头 2：独立 Function Head</text>
+  <text x="551" y="298" fill="var(--text)" font-size="9.5" text-anchor="middle">独立权重 function_head.weight 投影</text>
+  <text x="551" y="317" fill="var(--text-muted)" font-size="9" text-anchor="middle">&lt;SOTC&gt;(20) · &lt;EOTC&gt;(21) · &lt;EOTR&gt;(22)</text>
+
+  <!-- Hybrid Mamba/Transformer Backbone A -->
+  <rect x="56" y="362" width="642" height="108" rx="11" fill="var(--mask)"/>
+  <rect x="56" y="362" width="642" height="108" rx="11" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="2"/>
+  <text x="377" y="388" fill="var(--text)" font-size="12.5" font-weight="700" text-anchor="middle">共享主干：NVIDIA-Nemotron-Nano-9B-v2-Base</text>
+  <text x="377" y="408" fill="var(--color-highlight-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">Hybrid Mamba / Transformer 混合架构（同步更新 Attention KV + Mamba 递归态）</text>
+  <text x="377" y="430" fill="var(--text)" font-size="9.6" text-anchor="middle">同一次前向同时产出 agent-text logits 与共享 hidden state → 双头独立采样并回流</text>
+  <text x="377" y="450" fill="var(--text-muted)" font-size="9" text-anchor="middle">80 ms 模型时钟（12.5 Hz）· C++ 默认每调用处理 2 帧 = 160 ms</text>
+
+  <!-- RNN-T Side Branch + 1:1:2 Fusion Row -->
+  <rect x="76" y="498" width="168" height="62" rx="8" fill="var(--mask)"/>
+  <rect x="76" y="498" width="168" height="62" rx="8" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.4"/>
+  <text x="160" y="520" fill="var(--color-accent-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">侧路 RNN-T 字幕</text>
+  <text x="160" y="538" fill="var(--text)" font-size="9" text-anchor="middle">1,024 BPE + blank</text>
+  <text x="160" y="552" fill="var(--text-muted)" font-size="8.4" text-anchor="middle">实时转写 + 启发式停播</text>
+
+  <rect x="260" y="498" width="438" height="62" rx="8" fill="var(--mask)"/>
+  <rect x="260" y="498" width="438" height="62" rx="8" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.5"/>
+  <text x="479" y="520" fill="var(--text)" font-size="10.8" font-weight="700" text-anchor="middle">1 : 1 : 2 三路特征融合入口</text>
+  <text x="479" y="540" fill="var(--text-muted)" font-size="9.2" text-anchor="middle">投影音频 state (1) + 上帧 agent-text Emb (1) + 上帧 function Emb (2)</text>
+
+  <!-- FastConformer & Audio Input -->
+  <rect x="56" y="598" width="642" height="64" rx="9" fill="var(--mask)"/>
+  <rect x="56" y="598" width="642" height="64" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.5"/>
+  <text x="377" y="622" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">因果 FastConformer 感知编码器（600M · 24L · 宽 1024）</text>
+  <text x="377" y="643" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">128-bin log-Mel (25 ms 窗 / 10 ms hop) → 8× 下采样至 80 ms/帧 · 左看 70 帧 / 右看 0 帧</text>
+
+  <rect x="56" y="688" width="642" height="50" rx="8" fill="var(--color-neutral-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="377" y="710" fill="var(--text)" font-size="10.8" font-weight="700" text-anchor="middle">🎙 用户 16 kHz 单声道 PCM（1,280 samples / 80 ms）</text>
+  <text x="377" y="728" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">开源闭环：HF 11B 权重 (OpenMDW 1.1) + Apache-2.0 NeMo-Speech.cpp (Q4_K_M ≥16 GB GPU)</text>
+
+  <!-- Bottom takeaway pill A -->
+  <rect x="56" y="750" width="642" height="52" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--color-primary-stroke)" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="72" y="771" fill="var(--color-primary-stroke)" font-size="9.8" font-weight="700">路线 A 定位：单模型极简部署，省去下游文本代理；工具选择 F1 高达 82.5%</text>
+  <text x="72" y="790" fill="var(--text-muted)" font-size="9.2">硬伤：复杂参数 Acc 骤降至 42.2% (Pass@1 33.0%)，建议 ≤5 工具，且执行期不可 barge-in</text>
+
+  <!-- ==================== RIGHT PANEL: ROUTE B (FRONTEND-BACKEND) ==================== -->
+  <rect x="750" y="70" width="694" height="746" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-tertiary-stroke)" stroke-opacity="0.65" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="768" y="92" fill="var(--color-tertiary-stroke)" font-size="12.5" font-weight="700">路线 B · Frontend-Backend（前台双工 + LangGraph 多步文本代理 · 权重/源码 [未公开]）</text>
+
+  <!-- Connectors in Right Panel -->
+  <!-- Audio -> Parakeet -->
+  <line x1="948" y1="686" x2="948" y2="664" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+  <!-- Parakeet -> 9B Frontend -->
+  <line x1="948" y1="598" x2="948" y2="564" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+  <!-- 9B Frontend -> ASR & Agent-Text outputs -->
+  <line x1="948" y1="448" x2="948" y2="416" stroke="var(--color-secondary-stroke)" stroke-width="2" marker-end="url(#arrow-secondary)"/>
+  <!-- Filler/Repeat -> VoiceChat-TTS -->
+  <line x1="948" y1="256" x2="948" y2="224" stroke="var(--color-secondary-stroke)" stroke-width="2" marker-end="url(#arrow-secondary)"/>
+  <!-- Delegate arrow RIGHT: <tc_eos> + ASR(<user_eos>) -> LangGraph -->
+  <path d="M 1126 350 L 1164 350" fill="none" stroke="var(--color-connector-stroke)" stroke-width="2.2" marker-end="url(#arrow-connector)"/>
+  <!-- Return arrow LEFT: LangGraph natural language reply -> <pf_bos> Prefill-and-Repeat -->
+  <path d="M 1166 290 L 1128 290" fill="none" stroke="var(--color-tertiary-stroke)" stroke-width="2.2" marker-end="url(#arrow-tertiary)"/>
+  <!-- LangGraph internal agent <-> tools loop -->
+  <line x1="1296" y1="364" x2="1296" y2="404" stroke="var(--color-tertiary-stroke)" stroke-width="1.8" marker-end="url(#arrow-tertiary)"/>
+  <path d="M 1350 404 L 1350 364" fill="none" stroke="var(--color-tertiary-stroke)" stroke-width="1.8" marker-end="url(#arrow-tertiary)"/>
+
+  <!-- Top Left B: VoiceChat-TTS -->
+  <rect x="770" y="108" width="356" height="114" rx="10" fill="var(--mask)"/>
+  <rect x="770" y="108" width="356" height="114" rx="10" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="948" y="130" fill="var(--color-secondary-stroke)" font-size="11.5" font-weight="700" text-anchor="middle">复用 VoiceChat-TTS（31 级 RVQ）</text>
+  <text x="948" y="150" fill="var(--text)" font-size="9.5" text-anchor="middle">• 先播模型自生成的 ~1 s 过渡语 (filler)</text>
+  <text x="948" y="168" fill="var(--text)" font-size="9.5" text-anchor="middle">• 工具执行期间强制 PAD → 保持静音</text>
+  <text x="948" y="186" fill="var(--text)" font-size="9.5" text-anchor="middle">• 收到正式复述后播完整答案</text>
+  <text x="948" y="206" fill="var(--color-accent-stroke)" font-size="8.8" text-anchor="middle">常规打断：上游显式发 interruption token (EOS=2) 停播</text>
+
+  <!-- Middle Left B: Frontend Output Protocol (3-Step State) -->
+  <rect x="770" y="256" width="356" height="158" rx="10" fill="var(--mask)"/>
+  <rect x="770" y="256" width="356" height="158" rx="10" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.6"/>
+  <text x="948" y="278" fill="var(--color-accent-stroke)" font-size="11" font-weight="700" text-anchor="middle">前台 agent-text + ASR 双通道协议</text>
+  <line x1="786" y1="287" x2="1110" y2="287" stroke="var(--color-accent-stroke)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="786" y="308" fill="var(--text)" font-size="9.5">③ <tspan fill="var(--color-tertiary-stroke)" font-weight="700">&lt;pf_bos&gt; 后端答复 &lt;pf_eos&gt;</tspan>（预填不发声）</text>
+  <text x="798" y="325" fill="var(--color-secondary-stroke)" font-size="9.5" font-weight="700">→ &lt;agent_bos&gt; 逐字复述送 TTS 播音!</text>
+  <line x1="786" y1="336" x2="1110" y2="336" stroke="var(--color-accent-stroke)" stroke-opacity="0.25" stroke-width="1"/>
+  <text x="786" y="355" fill="var(--text)" font-size="9.5">① <tspan fill="var(--color-connector-stroke)" font-weight="700">&lt;tc_bos&gt; 过渡语 (~1s) &lt;tc_eos&gt;</tspan> 触发委派</text>
+  <text x="798" y="372" fill="var(--text-muted)" font-size="8.8">顺便给 ASR 多留窗口，把带 &lt;user_eos&gt; 转写发后端</text>
+  <text x="786" y="393" fill="var(--color-alert-stroke)" font-size="9.2" font-weight="700">② 工具在途：前台 agent-text 强制填 PAD 静音</text>
+
+  <!-- Frontend 9B Backbone B -->
+  <rect x="770" y="448" width="356" height="114" rx="10" fill="var(--mask)"/>
+  <rect x="770" y="448" width="356" height="114" rx="10" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.8"/>
+  <text x="948" y="472" fill="var(--text)" font-size="11.8" font-weight="700" text-anchor="middle">9B 全双工语音前台（Duplex STT）</text>
+  <text x="948" y="493" fill="var(--text)" font-size="9.5" text-anchor="middle">输入融合：音频 Emb + 上帧 ASR + 上帧 agent-text</text>
+  <text x="948" y="513" fill="var(--text)" font-size="9.5" text-anchor="middle">单次解码同时输出：用户转写 + 助手文本</text>
+  <text x="948" y="534" fill="var(--color-highlight-stroke)" font-size="9" text-anchor="middle">只学何时委派、说过渡语与复述（不学填 JSON！）</text>
+  <text x="948" y="551" fill="var(--text-muted)" font-size="8.6" text-anchor="middle">部分评测支持直接替换为外部独立 ASR</text>
+
+  <!-- Parakeet Encoder & Audio Input B -->
+  <rect x="770" y="598" width="356" height="64" rx="9" fill="var(--mask)"/>
+  <rect x="770" y="598" width="356" height="64" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.5"/>
+  <text x="948" y="622" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">600M Parakeet 流式编码器</text>
+  <text x="948" y="643" fill="var(--text-muted)" font-size="9.3" text-anchor="middle">输出 80 ms 音频 embedding 帧</text>
+
+  <rect x="770" y="688" width="356" height="50" rx="8" fill="var(--color-neutral-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="948" y="710" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">🎙 用户 16 kHz PCM 流</text>
+  <text x="948" y="728" fill="var(--text-muted)" font-size="8.6" text-anchor="middle">常规闲聊由前台 9B 直接全双工秒回</text>
+
+  <!-- RIGHT SUB-COLUMN: LANGGRAPH BACKEND (x=1166..1426, y=108..738) -->
+  <rect x="1166" y="108" width="260" height="630" rx="12" fill="var(--color-tertiary-fill)" fill-opacity="0.25" stroke="var(--color-tertiary-stroke)" stroke-width="1.8"/>
+  <text x="1296" y="132" fill="var(--color-tertiary-stroke)" font-size="11.8" font-weight="700" text-anchor="middle">LangGraph 文本代理后端</text>
+  <text x="1296" y="150" fill="var(--text-muted)" font-size="9" text-anchor="middle">按 thread 独立保存对话历史</text>
+
+  <!-- Hot-swappable LLM card -->
+  <rect x="1182" y="166" width="228" height="72" rx="8" fill="var(--mask)"/>
+  <rect x="1182" y="166" width="228" height="72" rx="8" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.4"/>
+  <text x="1296" y="187" fill="var(--text)" font-size="10.2" font-weight="700" text-anchor="middle">可热插拔纯文本大模型</text>
+  <text x="1296" y="206" fill="var(--color-secondary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">7B → 30B → 235B 随时升级</text>
+  <text x="1296" y="224" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">无需重训前台语音权重!</text>
+
+  <!-- Agent Node -->
+  <rect x="1182" y="264" width="228" height="98" rx="9" fill="var(--mask)"/>
+  <rect x="1182" y="264" width="228" height="98" rx="9" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.5"/>
+  <text x="1296" y="286" fill="var(--color-highlight-stroke)" font-size="10.8" font-weight="700" text-anchor="middle">agent 节点（选工具 / 填参）</text>
+  <text x="1296" y="306" fill="var(--text)" font-size="9.2" text-anchor="middle">• 收到带 &lt;user_eos&gt; 的转写</text>
+  <text x="1296" y="324" fill="var(--text)" font-size="9.2" text-anchor="middle">• 决定多步调用或直接总结</text>
+  <text x="1296" y="344" fill="var(--color-secondary-stroke)" font-size="9" text-anchor="middle">← 形成完整自然语言答复回传</text>
+
+  <!-- Tools Node -->
+  <rect x="1182" y="406" width="228" height="86" rx="9" fill="var(--mask)"/>
+  <rect x="1182" y="406" width="228" height="86" rx="9" fill="var(--color-connector-fill)" stroke="var(--color-connector-stroke)" stroke-width="1.5"/>
+  <text x="1296" y="429" fill="var(--color-connector-stroke)" font-size="10.8" font-weight="700" text-anchor="middle">tools 节点（多步执行循环）</text>
+  <text x="1296" y="449" fill="var(--text)" font-size="9.2" text-anchor="middle">执行 API / 查库 / 校验参数</text>
+  <text x="1296" y="468" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">结果返回 agent 继续规划…</text>
+  <text x="1296" y="483" fill="var(--text-muted)" font-size="8.3" text-anchor="middle">（6–8 步超长链仍有难度）</text>
+
+  <!-- State drift warning inside LangGraph -->
+  <rect x="1182" y="514" width="228" height="206" rx="9" fill="var(--color-alert-fill)" fill-opacity="0.45" stroke="var(--color-alert-stroke)" stroke-width="1.3"/>
+  <text x="1296" y="538" fill="var(--color-alert-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">⚠ 路线 B 的隐藏工程代价</text>
+  <line x1="1194" y1="547" x2="1398" y2="547" stroke="var(--color-alert-stroke)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="1194" y="568" fill="var(--text)" font-size="9.2">1. <tspan font-weight="700">首答延迟拉长</tspan>：需等 filler 结束</text>
+  <text x="1206" y="584" fill="var(--text)" font-size="9.2">+ LangGraph 全跑完 + 前台复述</text>
+  <text x="1206" y="600" fill="var(--color-accent-stroke)" font-size="9.2">（中位 2.80 / 3.14 s！）</text>
+  <text x="1194" y="622" fill="var(--text)" font-size="9.2">2. <tspan font-weight="700">双轨状态漂移</tspan>：前台直答或</text>
+  <text x="1206" y="638" fill="var(--text)" font-size="9.2">中途纠错若未写入 LangGraph</text>
+  <text x="1206" y="654" fill="var(--text)" font-size="9.2">checkpointer，后端会失忆！</text>
+  <text x="1194" y="676" fill="var(--text)" font-size="9.2">3. <tspan font-weight="700">停顿误抢恶化</tspan>：CANDOR 停顿</text>
+  <text x="1206" y="692" fill="var(--color-alert-stroke)" font-size="9.2">TOR 从 53.2% 升至 68.2%</text>
+  <text x="1194" y="710" fill="var(--text-muted)" font-size="8.4">4. 在途取消与过期丢弃 [未公开]</text>
+
+  <!-- Bottom takeaway pill B -->
+  <rect x="770" y="750" width="656" height="52" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--color-tertiary-stroke)" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="786" y="771" fill="var(--color-tertiary-stroke)" font-size="9.8" font-weight="700">路线 B 定位：复杂参数与多步任务大胜（语音 BFCL 74.6% · 235B FDB3 Pass@1 48.0% / Res-Q 67.0%）</text>
+  <text x="786" y="790" fill="var(--text-muted)" font-size="9.2">代价：需同时部署前台 + 大后端，端到端响应约 3 秒，且工具在途强制 PAD 静音（长工具难以用 filler 掩盖）</text>
+</svg>

@@ -1,0 +1,255 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 800">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-grid: #e2e8f0;
+      --mask: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --arrow: #64748b;
+      --color-primary-fill: rgba(6,182,212,0.12);
+      --color-primary-stroke: #0891b2;
+      --color-secondary-fill: rgba(5,150,105,0.12);
+      --color-secondary-stroke: #059669;
+      --color-tertiary-fill: rgba(124,58,237,0.12);
+      --color-tertiary-stroke: #7c3aed;
+      --color-accent-fill: rgba(217,119,6,0.12);
+      --color-accent-stroke: #d97706;
+      --color-alert-fill: rgba(225,29,72,0.12);
+      --color-alert-stroke: #e11d48;
+      --color-connector-fill: rgba(234,88,12,0.12);
+      --color-connector-stroke: #ea580c;
+      --color-neutral-fill: rgba(100,116,139,0.12);
+      --color-neutral-stroke: #64748b;
+      --color-highlight-fill: rgba(59,130,246,0.12);
+      --color-highlight-stroke: #3b82f6;
+    }
+    text {
+      font-family: 'JetBrains Mono', 'SF Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+    }
+  </style>
+
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arrow-primary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-primary-stroke)"/>
+    </marker>
+    <marker id="arrow-secondary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-secondary-stroke)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-accent-stroke)"/>
+    </marker>
+    <marker id="arrow-connector" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-connector-stroke)"/>
+    </marker>
+    <marker id="arrow-alert" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-alert-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="var(--bg)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+
+  <!-- Header -->
+  <text x="36" y="34" fill="var(--text)" font-size="19" font-weight="700">工具执行期运行时拆解：为什么两条路线都卡死「执行期 Barge-in」？（C++ 源码实锤）</text>
+  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">上：路线 A（NeMo-Speech.cpp）工具事务 5 态生命周期与 3 大源码级打断死穴 · 下：路线 B 标注时间轴 与 对比 nano-live 显式接管</text>
+
+  <!-- ==================== TOP PANEL: ROUTE A C++ STATE MACHINE ==================== -->
+  <rect x="36" y="70" width="1408" height="364" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="54" y="92" fill="var(--text)" font-size="12.5" font-weight="700">A. 路线 A（NeMo-Speech.cpp · pipeline.cpp#L1317-L1746）工具事务五态生命周期与三大打断死穴</text>
+
+  <!-- State transition arrows (y=176) -->
+  <line x1="286" y1="176" x2="314" y2="176" stroke="var(--color-connector-stroke)" stroke-width="2" marker-end="url(#arrow-connector)"/>
+  <line x1="572" y1="176" x2="600" y2="176" stroke="var(--color-accent-stroke)" stroke-width="2" marker-end="url(#arrow-accent)"/>
+  <line x1="858" y1="176" x2="886" y2="176" stroke="var(--color-primary-stroke)" stroke-width="2" marker-end="url(#arrow-primary)"/>
+  <line x1="1144" y1="176" x2="1172" y2="176" stroke="var(--color-secondary-stroke)" stroke-width="2" marker-end="url(#arrow-secondary)"/>
+
+  <!-- Vertical callout arrows down to the 3 Root Causes -->
+  <line x1="444" y1="244" x2="444" y2="274" stroke="var(--color-alert-stroke)" stroke-width="1.8" stroke-dasharray="4,2" marker-end="url(#arrow-alert)"/>
+  <line x1="872" y1="244" x2="872" y2="274" stroke="var(--color-alert-stroke)" stroke-width="1.8" stroke-dasharray="4,2" marker-end="url(#arrow-alert)"/>
+  <line x1="1300" y1="244" x2="1300" y2="274" stroke="var(--color-alert-stroke)" stroke-width="1.8" stroke-dasharray="4,2" marker-end="url(#arrow-alert)"/>
+
+  <!-- State 1: Idle -->
+  <rect x="54" y="112" width="232" height="130" rx="10" fill="var(--mask)"/>
+  <rect x="54" y="112" width="232" height="130" rx="10" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.5"/>
+  <text x="170" y="134" fill="var(--color-primary-stroke)" font-size="11" font-weight="700" text-anchor="middle">1. Idle（常规 80 ms 帧）</text>
+  <line x1="68" y1="143" x2="272" y2="143" stroke="var(--color-primary-stroke)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="68" y="162" fill="var(--text)" font-size="9.2">逐帧顺序：</text>
+  <text x="68" y="178" fill="var(--text-muted)" font-size="8.8">llm_step → rnnt_eou →</text>
+  <text x="68" y="194" fill="var(--text-muted)" font-size="8.8">turn_taking → display → tts</text>
+  <text x="68" y="216" fill="var(--color-connector-stroke)" font-size="9.2" font-weight="700">chunk 末检出 &lt;SOTC&gt;(20)</text>
+  <text x="68" y="231" fill="var(--text-muted)" font-size="8.6">→ 进入 WaitingForRequest</text>
+
+  <!-- State 2: fast-decode -->
+  <rect x="316" y="112" width="256" height="130" rx="10" fill="var(--mask)"/>
+  <rect x="316" y="112" width="256" height="130" rx="10" fill="var(--color-connector-fill)" stroke="var(--color-connector-stroke)" stroke-width="1.6"/>
+  <text x="444" y="134" fill="var(--color-connector-stroke)" font-size="11" font-weight="700" text-anchor="middle">2. fast-decode 后台线程</text>
+  <line x1="330" y1="143" x2="558" y2="143" stroke="var(--color-connector-stroke)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="330" y="162" fill="var(--text)" font-size="9.2">• 脱离 80 ms 节拍全速跑！</text>
+  <text x="330" y="180" fill="var(--text)" font-size="9.2">• 喂<tspan font-weight="700">全零音频嵌入</tspan>循环 llm_step</text>
+  <text x="330" y="198" fill="var(--text-muted)" font-size="8.8">（默认上限 512 步）至 &lt;EOTC&gt;(21)</text>
+  <text x="330" y="218" fill="var(--text)" font-size="9.2">• 抽 &lt;TOOLCALL&gt; JSON 合法后</text>
+  <text x="330" y="233" fill="var(--color-connector-stroke)" font-size="8.8" font-weight="700">下发客户端执行 dispatch_tool()</text>
+
+  <!-- State 3: SpeakingAck -->
+  <rect x="602" y="112" width="256" height="130" rx="10" fill="var(--mask)"/>
+  <rect x="602" y="112" width="256" height="130" rx="10" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.6"/>
+  <text x="730" y="134" fill="var(--color-accent-stroke)" font-size="11" font-weight="700" text-anchor="middle">3. SpeakingAck（确认语）</text>
+  <line x1="616" y1="143" x2="844" y2="143" stroke="var(--color-accent-stroke)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="616" y="162" fill="var(--text)" font-size="9.2">• 非模型生成！按工具名从配置</text>
+  <text x="616" y="179" fill="var(--text)" font-size="9.2">  ack_messages 随机挑一句覆写</text>
+  <text x="616" y="197" fill="var(--color-accent-stroke)" font-size="9" font-weight="700">• PAD 尾 = max(17, ceil(0.5·len))</text>
+  <text x="616" y="215" fill="var(--text)" font-size="9.2">→ <tspan font-weight="700">最少硬占 1.36 s 模型时间！</tspan></text>
+  <text x="616" y="232" fill="var(--text-muted)" font-size="8.6">结果早到也必须排队等播完</text>
+
+  <!-- State 4: WaitingForResponse -->
+  <rect x="888" y="112" width="256" height="130" rx="10" fill="var(--mask)"/>
+  <rect x="888" y="112" width="256" height="130" rx="10" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.5"/>
+  <text x="1016" y="134" fill="var(--color-highlight-stroke)" font-size="11" font-weight="700" text-anchor="middle">4. WaitingForResponse</text>
+  <line x1="902" y1="143" x2="1130" y2="143" stroke="var(--color-highlight-stroke)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="902" y="162" fill="var(--text)" font-size="9.2">• 普通帧恢复 FastConformer 与</text>
+  <text x="902" y="179" fill="var(--text)" font-size="9.2">  RNN-T 转写（真实音频进 LLM）</text>
+  <text x="902" y="198" fill="var(--text)" font-size="9.2">• 但非 Idle 时采样输出被强覆</text>
+  <text x="902" y="215" fill="var(--text)" font-size="9.2">  为 PAD（扬声器保持静音）</text>
+  <text x="902" y="232" fill="var(--text-muted)" font-size="8.6">• 默认超时：125 帧 ≈ 10 s</text>
+
+  <!-- State 5: fast-inject -->
+  <rect x="1174" y="112" width="252" height="130" rx="10" fill="var(--mask)"/>
+  <rect x="1174" y="112" width="252" height="130" rx="10" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="1300" y="134" fill="var(--color-secondary-stroke)" font-size="11" font-weight="700" text-anchor="middle">5. fast-inject 回写缓存</text>
+  <line x1="1188" y1="143" x2="1412" y2="143" stroke="var(--color-secondary-stroke)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="1188" y="162" fill="var(--text)" font-size="9.2">• 收到 function_call_output 后</text>
+  <text x="1188" y="179" fill="var(--text)" font-size="9.2">  包装 &lt;TOOL_RESPONSE&gt;</text>
+  <text x="1188" y="198" fill="var(--text)" font-size="9.2">• 零音频嵌入全速推 llama_decode</text>
+  <text x="1188" y="215" fill="var(--text)" font-size="9.2">  更新 Attention KV + Mamba 态</text>
+  <text x="1188" y="232" fill="var(--color-secondary-stroke)" font-size="8.6" font-weight="700">• 队列耗尽 → 恢复 Idle 开口回复</text>
+
+  <!-- 3 Root Cause Red Cards (y=276..418) -->
+  <rect x="54" y="276" width="440" height="140" rx="9" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="1.5"/>
+  <text x="70" y="298" fill="var(--color-alert-stroke)" font-size="11" font-weight="700">源码死穴 ①：快路径活跃时直接丢用户输入音频！</text>
+  <text x="70" y="317" fill="var(--text-muted)" font-size="8.8">src/s2s/pipeline.cpp#L1610 (process_chunk)</text>
+  <text x="70" y="338" fill="var(--text)" font-size="9.5">• fast-decode / fast-inject 线程运行期间，process_chunk</text>
+  <text x="82" y="355" fill="var(--text)" font-size="9.5">在写入 audio_buffer <tspan fill="var(--color-alert-stroke)" font-weight="700">之前就直接返回零 PCM</tspan>！</text>
+  <text x="70" y="375" fill="var(--text)" font-size="9.5">• 本 chunk 彻底跳过感知与 RNN-T；虽有 extract_cancelled</text>
+  <text x="82" y="392" fill="var(--text)" font-size="9.5">分支但入口被跳过，无法作为实时打断保证。</text>
+
+  <rect x="512" y="276" width="456" height="140" rx="9" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="1.5"/>
+  <text x="528" y="298" fill="var(--color-alert-stroke)" font-size="11" font-weight="700">源码死穴 ②：等待态可“静音”但无事务接管路径！</text>
+  <text x="528" y="317" fill="var(--text-muted)" font-size="8.8">src/s2s/pipeline.cpp#L1287 (apply_rnnt_turn_taking)</text>
+  <text x="528" y="338" fill="var(--text)" font-size="9.5">• SpeakingAck 期间，RNN-T 启发式虽能检出插话并写 EOS</text>
+  <text x="540" y="355" fill="var(--text)" font-size="9.5">让 TTS 立刻静音，但<tspan fill="var(--color-alert-stroke)" font-weight="700">既不清 ack 队列也不撤销外部工具</tspan>；</text>
+  <text x="528" y="375" fill="var(--text)" font-size="9.5">• Python 参考分支虽有 EOS 停异步生成，但外部工具已在</text>
+  <text x="540" y="392" fill="var(--text)" font-size="9.5">ThreadPoolExecutor 里跑着，随后仍可能阻塞等 Future！</text>
+
+  <rect x="986" y="276" width="440" height="140" rx="9" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="1.5"/>
+  <text x="1002" y="298" fill="var(--color-alert-stroke)" font-size="11" font-weight="700">源码死穴 ③：无 call_id 校验与 response.cancel！</text>
+  <text x="1002" y="317" fill="var(--text-muted)" font-size="8.8">server/http/s2s_realtime.cpp#L301-L555</text>
+  <text x="1002" y="338" fill="var(--text)" font-size="9.5">• WebSocket 收到 function_call_output 直接塞入 FIFO，</text>
+  <text x="1014" y="355" fill="var(--text)" font-size="9.5"><tspan fill="var(--color-alert-stroke)" font-weight="700">不拿 call_id 核对当前事务</tspan>，易发生旧回包串味；</text>
+  <text x="1002" y="375" fill="var(--text)" font-size="9.5">• 服务端事件分派表根本没有 response.cancel 分支——</text>
+  <text x="1014" y="392" fill="var(--text)" font-size="9.5">证明“通话在线能转写”≠“能接管并作废在途工具”！</text>
+
+  <!-- ==================== BOTTOM PANEL: ROUTE B TIMELINE & 3-WAY COMPARISON ==================== -->
+  <!-- Bottom Left (B1): Route B Timeline -->
+  <rect x="36" y="452" width="760" height="326" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <text x="54" y="474" fill="var(--text)" font-size="12.5" font-weight="700">B. 路线 B（Frontend-Backend）标注与运行时时间轴（t = 0 为用户话尾）</text>
+
+  <!-- Timeline ruler inside B1 -->
+  <line x1="62" y1="510" x2="770" y2="510" stroke="var(--color-neutral-stroke)" stroke-width="1.5"/>
+  <text x="62" y="500" fill="var(--text-muted)" font-size="9" text-anchor="middle">t=0 (话尾)</text>
+  <text x="176" y="500" fill="var(--color-accent-stroke)" font-size="9" font-weight="700" text-anchor="middle">+640ms</text>
+  <text x="342" y="500" fill="var(--color-connector-stroke)" font-size="9" font-weight="700" text-anchor="middle">+1.64s</text>
+  <text x="548" y="500" fill="var(--color-tertiary-stroke)" font-size="9" font-weight="700" text-anchor="middle">后端返回 (~2.8–3.1s)</text>
+  <text x="742" y="500" fill="var(--color-secondary-stroke)" font-size="9" font-weight="700" text-anchor="middle">正式播音</text>
+
+  <!-- Track 1: agent-text -->
+  <text x="62" y="532" fill="var(--color-primary-stroke)" font-size="9.5" font-weight="700">前台 agent-text 轨：</text>
+  <rect x="62" y="540" width="110" height="36" rx="5" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.2"/>
+  <text x="117" y="562" fill="var(--text-muted)" font-size="9" text-anchor="middle">PAD (640ms)</text>
+
+  <rect x="178" y="540" width="160" height="36" rx="5" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.3"/>
+  <text x="258" y="556" fill="var(--color-accent-stroke)" font-size="9" font-weight="700" text-anchor="middle">&lt;tc_bos&gt; filler &lt;tc_eos&gt;</text>
+  <text x="258" y="570" fill="var(--text-muted)" font-size="8" text-anchor="middle">模型自生成 ~1 s 过渡</text>
+
+  <rect x="344" y="540" width="174" height="36" rx="5" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="1.3"/>
+  <text x="431" y="556" fill="var(--color-alert-stroke)" font-size="9" font-weight="700" text-anchor="middle">强制 PAD 静音等待</text>
+  <text x="431" y="570" fill="var(--text-muted)" font-size="8" text-anchor="middle">等 LangGraph 全跑完</text>
+
+  <rect x="524" y="540" width="122" height="36" rx="5" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.4"/>
+  <text x="585" y="556" fill="var(--text)" font-size="8.8" font-weight="700" text-anchor="middle">&lt;pf_bos&gt;答复&lt;pf_eos&gt;</text>
+  <text x="585" y="570" fill="var(--text-muted)" font-size="7.8" text-anchor="middle">预填不发声 (mask=0)</text>
+
+  <rect x="652" y="540" width="124" height="36" rx="5" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.5"/>
+  <text x="714" y="556" fill="var(--color-secondary-stroke)" font-size="9" font-weight="700" text-anchor="middle">&lt;agent_bos&gt; 复述</text>
+  <text x="714" y="570" fill="var(--text)" font-size="8" text-anchor="middle">正式送 TTS 播音!</text>
+
+  <!-- Track 2: Backend & TTS -->
+  <text x="62" y="600" fill="var(--color-tertiary-stroke)" font-size="9.5" font-weight="700">LangGraph 后端 &amp; VoiceChat-TTS 同步动作：</text>
+  <rect x="178" y="608" width="160" height="36" rx="5" fill="var(--color-secondary-fill)" fill-opacity="0.45" stroke="var(--color-secondary-stroke)" stroke-width="1.2"/>
+  <text x="258" y="630" fill="var(--text)" font-size="9" text-anchor="middle">🔊 播过渡语音频 (~1 s)</text>
+
+  <rect x="344" y="608" width="174" height="36" rx="5" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.5"/>
+  <text x="431" y="624" fill="var(--text)" font-size="9" font-weight="700" text-anchor="middle">LangGraph agent ↔ tools</text>
+  <text x="431" y="638" fill="var(--text-muted)" font-size="8" text-anchor="middle">多步选工具/填参/跑 API</text>
+
+  <rect x="652" y="608" width="124" height="36" rx="5" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.5"/>
+  <text x="714" y="630" fill="var(--color-secondary-stroke)" font-size="9" font-weight="700" text-anchor="middle">🔊 播正式答复</text>
+
+  <!-- Note box inside B1 -->
+  <rect x="54" y="662" width="722" height="98" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--color-neutral-stroke)" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="70" y="683" fill="var(--text)" font-size="9.6">• <tspan fill="var(--color-accent-stroke)" font-weight="700">巧妙之处</tspan>：&lt;tc_bos&gt; 比普通开说（+320 ms）故意再推迟 320 ms，且由模型边说 ~1 s 过渡语边等 ASR</text>
+  <text x="82" y="700" fill="var(--text)" font-size="9.6">收全用户话尾，直到 &lt;tc_eos&gt; 才提交完整转写（EVA 工具轮实测 filler 起点中位 0.72–0.80 s）。</text>
+  <text x="70" y="721" fill="var(--text)" font-size="9.6">• <tspan fill="var(--color-alert-stroke)" font-weight="700">停播与接管缺口</tspan>：常规对话靠上游显式注入 interruption token 令 TTS 静音，但<tspan font-weight="700">工具执行期间强制 PAD</tspan>，</text>
+  <text x="82" y="738" fill="var(--text-muted)" font-size="9.2">如何在 LangGraph 在途时取消图执行、屏蔽过期 prefill、清客户端队列，论文均 [未公开]。</text>
+
+  <!-- Bottom Right (B2): 3-Way Interrupt Takeover Matrix (A vs B vs nano-live) -->
+  <rect x="814" y="452" width="630" height="326" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-secondary-stroke)" stroke-opacity="0.65" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="832" y="474" fill="var(--color-secondary-stroke)" font-size="12.5" font-weight="700">C. 核心铁律对照：工具在途时，谁真正拥有「显式接管权」？</text>
+
+  <!-- Mini Table Header -->
+  <text x="832" y="506" fill="var(--text-muted)" font-size="9.5" font-weight="700">接管动作</text>
+  <text x="994" y="506" fill="var(--color-primary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">路线 A (11B)</text>
+  <text x="1144" y="506" fill="var(--color-tertiary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">路线 B (F-B)</text>
+  <text x="1328" y="506" fill="var(--color-secondary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">nano-live (本地)</text>
+  <line x1="832" y1="514" x2="1426" y2="514" stroke="var(--bg-grid)" stroke-width="1"/>
+
+  <!-- Row 1 -->
+  <text x="832" y="542" fill="var(--text)" font-size="9.8" font-weight="700">停播确认语/音频</text>
+  <text x="994" y="542" fill="var(--color-accent-stroke)" font-size="9.2" text-anchor="middle">RNN-T 可写 EOS</text>
+  <text x="1144" y="542" fill="var(--color-accent-stroke)" font-size="9.2" text-anchor="middle">常规显式停播</text>
+  <text x="1328" y="542" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✓ 立刻清队列停播</text>
+  <line x1="832" y1="556" x2="1426" y2="556" stroke="var(--bg-grid)" stroke-opacity="0.5" stroke-width="1"/>
+
+  <!-- Row 2 -->
+  <text x="832" y="584" fill="var(--text)" font-size="9.8" font-weight="700">取消在途外部工具</text>
+  <text x="994" y="584" fill="var(--color-alert-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✗ 不撤销事务</text>
+  <text x="1144" y="584" fill="var(--text-muted)" font-size="9.2" text-anchor="middle">[未公开]</text>
+  <text x="1328" y="584" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✓ cancel pending Task</text>
+  <line x1="832" y1="598" x2="1426" y2="598" stroke="var(--bg-grid)" stroke-opacity="0.5" stroke-width="1"/>
+
+  <!-- Row 3 -->
+  <text x="832" y="626" fill="var(--text)" font-size="9.8" font-weight="700">作废过期工具回包</text>
+  <text x="994" y="626" fill="var(--color-alert-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✗ FIFO 无 call_id</text>
+  <text x="1144" y="626" fill="var(--text-muted)" font-size="9.2" text-anchor="middle">[未公开]</text>
+  <text x="1328" y="626" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✓ 列表清零 (+待加 epoch)</text>
+  <line x1="832" y1="640" x2="1426" y2="640" stroke="var(--bg-grid)" stroke-opacity="0.5" stroke-width="1"/>
+
+  <!-- Row 4 -->
+  <text x="832" y="668" fill="var(--text)" font-size="9.8" font-weight="700">等待期立刻切新题</text>
+  <text x="994" y="668" fill="var(--color-alert-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✗ 论文明限不可</text>
+  <text x="1144" y="668" fill="var(--color-alert-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✗ 强制 PAD 静音</text>
+  <text x="1328" y="668" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✓ 唤醒 _wake 写新打断</text>
+
+  <!-- Highlight takeaway card in C -->
+  <rect x="832" y="688" width="594" height="72" rx="8" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.3"/>
+  <text x="848" y="710" fill="var(--color-secondary-stroke)" font-size="10.2" font-weight="700">💡 对 nano-live 的核心升级建议（先保住接管权，再加速工具通道）：</text>
+  <text x="848" y="729" fill="var(--text)" font-size="9.4">1. 给每个工具调用绑定 call_id + turn_epoch，彻底杜绝 A 的 FIFO 串包与 B 的状态漂移；</text>
+  <text x="848" y="747" fill="var(--text)" font-size="9.4">2. 借鉴 A 的 fast-decode 时钟解耦，把长 &lt;tool_result&gt; 改成可让出事件循环的分段 prefill。</text>
+</svg>
