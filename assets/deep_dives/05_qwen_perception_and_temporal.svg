@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 800">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-grid: #1e293b;
+      --mask: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --arrow: #64748b;
+      --color-primary-fill: rgba(8,51,68,0.48);
+      --color-primary-stroke: #22d3ee;
+      --color-secondary-fill: rgba(6,78,59,0.48);
+      --color-secondary-stroke: #34d399;
+      --color-tertiary-fill: rgba(76,29,149,0.45);
+      --color-tertiary-stroke: #a78bfa;
+      --color-accent-fill: rgba(120,53,15,0.40);
+      --color-accent-stroke: #fbbf24;
+      --color-alert-fill: rgba(136,19,55,0.42);
+      --color-alert-stroke: #fb7185;
+      --color-connector-fill: rgba(251,146,60,0.28);
+      --color-connector-stroke: #fb923c;
+      --color-neutral-fill: rgba(30,41,59,0.72);
+      --color-neutral-stroke: #64748b;
+      --color-highlight-fill: rgba(59,130,246,0.30);
+      --color-highlight-stroke: #60a5fa;
+    }
+    text {
+      font-family: 'JetBrains Mono', 'SF Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+    }
+  </style>
+
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arrow-primary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-primary-stroke)"/>
+    </marker>
+    <marker id="arrow-secondary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-secondary-stroke)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-accent-stroke)"/>
+    </marker>
+    <marker id="arrow-tertiary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-tertiary-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="var(--bg)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+
+  <!-- Header -->
+  <text x="36" y="34" fill="var(--text)" font-size="19" font-weight="700">架构精拆 ① · 感知编码器与多模态时间轴对齐演进（Qwen2.5 → 3 → 3.5 → 3.8）</text>
+  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">上：音频前端如何从 25 Hz 压到 6.25 Hz，并在 3.8 新增 Spatial AuT 听出声源方位 · 下：为什么 3.5/3.8 放弃纯位置编码、改插显式秒级文本时间戳</text>
+
+  <!-- ==================== TOP PANEL A: AUDIO & SPATIAL ENCODER EVOLUTION ==================== -->
+  <rect x="36" y="70" width="1408" height="332" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-primary-stroke)" stroke-opacity="0.65" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="54" y="92" fill="var(--color-primary-stroke)" font-size="12.5" font-weight="700">A. 音频与空间声学前端四代升级：从外借 Whisper → 自研 AuT（8× → 16× 下采样）→ 三塔并行（新增 Spatial AuT）</text>
+
+  <!-- Stage transition arrows -->
+  <line x1="352" y1="242" x2="374" y2="242" stroke="var(--color-primary-stroke)" stroke-width="2.2" marker-end="url(#arrow-primary)"/>
+  <line x1="686" y1="242" x2="708" y2="242" stroke="var(--color-accent-stroke)" stroke-width="2.2" marker-end="url(#arrow-accent)"/>
+  <line x1="1020" y1="242" x2="1042" y2="242" stroke="var(--color-secondary-stroke)" stroke-width="2.2" marker-end="url(#arrow-secondary)"/>
+
+  <!-- Card 1: Qwen2.5-Omni -->
+  <rect x="54" y="108" width="298" height="276" rx="10" fill="var(--mask)"/>
+  <rect x="54" y="108" width="298" height="276" rx="10" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.4"/>
+  <text x="203" y="130" fill="var(--text)" font-size="11.2" font-weight="700" text-anchor="middle">Qwen2.5-Omni · Whisper-v3</text>
+  <line x1="68" y1="140" x2="338" y2="140" stroke="var(--color-neutral-stroke)" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="70" y="160" fill="var(--text)" font-size="9.2">• 输入：16 kHz → 128-bin Mel</text>
+  <text x="80" y="176" fill="var(--text-muted)" font-size="8.6">（25 ms 窗 / 10 ms hop = 100 Hz）</text>
+  <text x="70" y="198" fill="var(--text)" font-size="9.2">• 下采样：4× → <tspan fill="var(--color-alert-stroke)" font-weight="700">25 Hz（40 ms/帧）</tspan></text>
+  <text x="70" y="218" fill="var(--text)" font-size="9.2">• 注意力：2 秒固定分块注意力</text>
+  <text x="70" y="238" fill="var(--text)" font-size="9.2">• 视觉塔：Qwen2.5-VL ViT (675M)</text>
+  <rect x="70" y="260" width="266" height="54" rx="7" fill="var(--color-alert-fill)" fill-opacity="0.45" stroke="var(--color-alert-stroke)" stroke-width="1"/>
+  <text x="203" y="280" fill="var(--color-alert-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">10 秒音频 = 250 个音频 token</text>
+  <text x="203" y="299" fill="var(--text-muted)" font-size="8.4" text-anchor="middle">序列偏长，且底层沿用离线 ASR 编码器</text>
+  <text x="203" y="346" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">仅单路单声道音频感知</text>
+  <text x="203" y="366" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">无空间方位/距离线索</text>
+
+  <!-- Card 2: Qwen3-Omni -->
+  <rect x="376" y="108" width="310" height="276" rx="10" fill="var(--mask)"/>
+  <rect x="376" y="108" width="310" height="276" rx="10" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.5"/>
+  <text x="531" y="130" fill="var(--color-primary-stroke)" font-size="11.2" font-weight="700" text-anchor="middle">Qwen3-Omni · 自研 AuT v1</text>
+  <line x1="390" y1="140" x2="672" y2="140" stroke="var(--color-primary-stroke)" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="392" y="160" fill="var(--text)" font-size="9.2">• 训练：从零训 <tspan font-weight="700">2,000 万小时</tspan>监督音频</text>
+  <text x="402" y="176" fill="var(--text-muted)" font-size="8.6">（80% 中英伪标 + 10% 多语 + 10% 理解）</text>
+  <text x="392" y="198" fill="var(--text)" font-size="9.2">• 下采样：Conv2D 8× → <tspan fill="var(--color-primary-stroke)" font-weight="700">12.5 Hz (80 ms)</tspan></text>
+  <text x="392" y="218" fill="var(--text)" font-size="9.2">• 注意力：<tspan font-weight="700">1–8 s 动态注意力窗</tspan></text>
+  <text x="402" y="234" fill="var(--text-muted)" font-size="8.5">兼顾流式分块预填缓存与离线长音频理解</text>
+  <text x="392" y="254" fill="var(--text)" font-size="9.2">• 视觉塔：SigLIP2-So400m (543M)</text>
+  <rect x="392" y="270" width="278" height="54" rx="7" fill="var(--bg)" fill-opacity="0.62" stroke="var(--color-primary-stroke)" stroke-width="1.1"/>
+  <text x="531" y="290" fill="var(--color-primary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">10 秒音频 = 125 个 token（减半！）</text>
+  <text x="531" y="309" fill="var(--text-muted)" font-size="8.4" text-anchor="middle">与 12.5 Hz RVQ 声码天然 1:1 帧率对齐</text>
+  <text x="531" y="352" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">单路单声道通用听觉编码</text>
+  <text x="531" y="370" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">（支撑 32k 上下文视听理解）</text>
+
+  <!-- Card 3: Qwen3.5-Omni -->
+  <rect x="710" y="108" width="310" height="276" rx="10" fill="var(--mask)"/>
+  <rect x="710" y="108" width="310" height="276" rx="10" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.5"/>
+  <text x="865" y="130" fill="var(--color-accent-stroke)" font-size="11.2" font-weight="700" text-anchor="middle">Qwen3.5-Omni · AuT v2 (6.25 Hz)</text>
+  <line x1="724" y1="140" x2="1006" y2="140" stroke="var(--color-accent-stroke)" stroke-opacity="0.4" stroke-width="1"/>
+  <text x="726" y="160" fill="var(--text)" font-size="9.2">• 训练：翻倍至 <tspan font-weight="700">4,000 万小时</tspan>（Qwen3-ASR）</text>
+  <text x="736" y="176" fill="var(--text-muted)" font-size="8.6">20+ 语种（中:英:多语 = 3.5:3.5:3，113 语音）</text>
+  <text x="726" y="198" fill="var(--text)" font-size="9.2">• 下采样：<tspan font-weight="700">4 层 Conv2D 16×</tspan> → <tspan fill="var(--color-accent-stroke)" font-weight="700">6.25 Hz</tspan></text>
+  <text x="736" y="214" fill="var(--text-muted)" font-size="8.6">每 token 覆盖 <tspan font-weight="700">160 ms</tspan> 语音，再砍一半！</text>
+  <text x="726" y="236" fill="var(--text)" font-size="9.2">• 词表升级：<tspan font-weight="700">250k BPE</tspan>（原 150k）</text>
+  <text x="736" y="252" fill="var(--text-muted)" font-size="8.5">跨语种编码/解码效率再提 10–60%</text>
+  <rect x="726" y="270" width="278" height="54" rx="7" fill="var(--bg)" fill-opacity="0.62" stroke="var(--color-accent-stroke)" stroke-width="1.1"/>
+  <text x="865" y="290" fill="var(--color-accent-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">10 秒音频仅 62.5 token（再减半！）</text>
+  <text x="865" y="309" fill="var(--text-muted)" font-size="8.4" text-anchor="middle">直接解锁单次 10 小时音频 / 400 s 720p 视频</text>
+  <text x="865" y="352" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">保留动态注意力窗（实时预填缓存 + 离线兼顾）</text>
+  <text x="865" y="370" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">支撑 256k 长上下文</text>
+
+  <!-- Card 4: Qwen3.8-Omni (Spatial AuT!) -->
+  <rect x="1044" y="108" width="382" height="276" rx="10" fill="var(--mask)"/>
+  <rect x="1044" y="108" width="382" height="276" rx="10" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.7"/>
+  <text x="1235" y="130" fill="var(--color-secondary-stroke)" font-size="11.2" font-weight="700" text-anchor="middle">Qwen3.8-Omni · 三编码器并行（★ Spatial AuT）</text>
+  <line x1="1058" y1="140" x2="1412" y2="140" stroke="var(--color-secondary-stroke)" stroke-opacity="0.4" stroke-width="1"/>
+
+  <rect x="1060" y="150" width="350" height="50" rx="7" fill="var(--bg)" fill-opacity="0.62" stroke="var(--color-primary-stroke)" stroke-width="1.1"/>
+  <text x="1074" y="169" fill="var(--color-primary-stroke)" font-size="9.4" font-weight="700">① 通用 AuT（6.25 Hz / 160 ms）</text>
+  <text x="1074" y="187" fill="var(--text)" font-size="8.6">提取语音内容、语意与一般声学事件（同 3.5 四层 Conv2D）</text>
+
+  <rect x="1060" y="210" width="350" height="92" rx="7" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.4"/>
+  <text x="1074" y="230" fill="var(--color-tertiary-stroke)" font-size="9.6" font-weight="700">② ★ 全新并行通路：Spatial AuT（空间声学编码器）</text>
+  <text x="1074" y="249" fill="var(--text)" font-size="8.7">• 多声道音频 → 转 <tspan font-weight="700">FOA 一阶全景声</tspan>（First-Order Ambisonics）</text>
+  <text x="1074" y="267" fill="var(--text)" font-size="8.7">• 计算<tspan fill="var(--color-accent-stroke)" font-weight="700">复数 STFT（同时保留实部 + 虚部）</tspan>留住通道间相位/幅值差</text>
+  <text x="1074" y="286" fill="var(--color-secondary-stroke)" font-size="8.7" font-weight="700">→ 听出声源方向、远近距离与运动轨迹（多说话人/空间定位）!</text>
+
+  <rect x="1060" y="312" width="350" height="58" rx="7" fill="var(--bg)" fill-opacity="0.62" stroke="var(--color-secondary-stroke)" stroke-width="1.1"/>
+  <text x="1074" y="332" fill="var(--color-secondary-stroke)" font-size="9.4" font-weight="700">③ Vision Encoder（Qwen3.8-Next 动态采样视频）</text>
+  <text x="1074" y="352" fill="var(--text-muted)" font-size="8.5">三路各自经模态 Adapter 投影至 Thinker 共享空间（Stage S1 联合对齐）</text>
+
+  <!-- ==================== BOTTOM PANEL B: MULTIMODAL TEMPORAL ALIGNMENT ==================== -->
+  <rect x="36" y="422" width="1408" height="358" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-accent-stroke)" stroke-opacity="0.65" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="54" y="445" fill="var(--color-accent-stroke)" font-size="12.5" font-weight="700">B. 多模态时间轴对齐三代演进：为什么 3.5/3.8 不再只靠 TM-RoPE，而要在输入序列里显式插「秒级文本时间戳」？</text>
+
+  <!-- Row 1: Qwen2.5 TMRoPE (y=462..542) -->
+  <rect x="54" y="462" width="236" height="80" rx="8" fill="var(--mask)"/>
+  <rect x="54" y="462" width="236" height="80" rx="8" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.3"/>
+  <text x="172" y="486" fill="var(--text)" font-size="10.2" font-weight="700" text-anchor="middle">2.5 · TMRoPE (40 ms/ID)</text>
+  <text x="172" y="505" fill="var(--text-muted)" font-size="8.6" text-anchor="middle">时间 / 高 / 宽三轴位置编码</text>
+  <text x="172" y="523" fill="var(--color-alert-stroke)" font-size="8.4" text-anchor="middle">硬按 2 秒切块（视排音前）</text>
+
+  <rect x="306" y="462" width="1120" height="80" rx="8" fill="var(--mask)"/>
+  <rect x="306" y="462" width="1120" height="80" rx="8" fill="var(--bg)" fill-opacity="0.58" stroke="var(--color-neutral-stroke)" stroke-width="1.1"/>
+  <!-- Block 0-2s -->
+  <rect x="322" y="474" width="386" height="36" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.2"/>
+  <text x="515" y="496" fill="var(--text)" font-size="9" text-anchor="middle">[ 0–2 s 块 ]：V_0 V_1 … V_k (视觉全在前) │ A_0 A_1 … A_49 (音频在后)</text>
+  <!-- Block 2-4s -->
+  <rect x="722" y="474" width="386" height="36" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.2"/>
+  <text x="915" y="496" fill="var(--text)" font-size="9" text-anchor="middle">[ 2–4 s 块 ]：V_0 V_1 … V_k (视觉全在前) │ A_0 A_1 … A_49 (音频在后)</text>
+  <!-- Note -->
+  <rect x="1122" y="474" width="290" height="36" rx="6" fill="var(--color-alert-fill)" fill-opacity="0.45" stroke="var(--color-alert-stroke)" stroke-width="1"/>
+  <text x="1267" y="496" fill="var(--color-alert-stroke)" font-size="8.6" font-weight="700" text-anchor="middle">缺点：2 秒内视听未细粒度对齐</text>
+  <text x="322" y="530" fill="var(--text-muted)" font-size="8.5">每个时间 ID = 40 ms；音频块注意力固定 2 秒，带声视频的 2 秒分块与后端声码块属于两套边界。</text>
+
+  <!-- Row 2: Qwen3 TM-RoPE (y=556..636) -->
+  <rect x="54" y="556" width="236" height="80" rx="8" fill="var(--mask)"/>
+  <rect x="54" y="556" width="236" height="80" rx="8" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3"/>
+  <text x="172" y="580" fill="var(--color-primary-stroke)" font-size="10.2" font-weight="700" text-anchor="middle">3.0 · TM-RoPE (80 ms/ID)</text>
+  <text x="172" y="599" fill="var(--text)" font-size="8.6" text-anchor="middle">旋转角交错分配 24 : 20 : 20</text>
+  <text x="172" y="617" fill="var(--text-muted)" font-size="8.4" text-anchor="middle">按绝对时间 ID 直接对齐合并</text>
+
+  <rect x="306" y="556" width="1120" height="80" rx="8" fill="var(--mask)"/>
+  <rect x="306" y="556" width="1120" height="80" rx="8" fill="var(--bg)" fill-opacity="0.58" stroke="var(--color-primary-stroke)" stroke-opacity="0.6" stroke-width="1.1"/>
+  <rect x="322" y="568" width="248" height="36" rx="6" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.2"/>
+  <text x="446" y="590" fill="var(--text)" font-size="8.9" text-anchor="middle">t_id=0: V(0s) + A(0–80ms)</text>
+  <rect x="580" y="568" width="248" height="36" rx="6" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.2"/>
+  <text x="704" y="590" fill="var(--text)" font-size="8.9" text-anchor="middle">t_id=1..12: A(80–960ms)…</text>
+  <rect x="838" y="568" width="268" height="36" rx="6" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.2"/>
+  <text x="972" y="590" fill="var(--text)" font-size="8.9" text-anchor="middle">t_id=13: V(1s) + A(1.0s)…</text>
+  <rect x="1122" y="568" width="290" height="36" rx="6" fill="var(--color-alert-fill)" fill-opacity="0.45" stroke="var(--color-alert-stroke)" stroke-width="1"/>
+  <text x="1267" y="590" fill="var(--color-alert-stroke)" font-size="8.6" font-weight="700" text-anchor="middle">长视频隐患：位置 ID 跳变过稀疏!</text>
+  <text x="322" y="624" fill="var(--text-muted)" font-size="8.5">问题实锤（3.5 论文 §2.3）：长视频里视觉 patch 的绝对时间 ID 跳跃极大且过度稀疏，削弱长程时间推理，且强依赖多帧率均匀采样数据。</text>
+
+  <!-- Row 3: Qwen3.5 / 3.8 Explicit Timestamps + Contiguous 160ms IDs (y=650..764) -->
+  <rect x="54" y="650" width="236" height="114" rx="8" fill="var(--mask)"/>
+  <rect x="54" y="650" width="236" height="114" rx="8" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="172" y="676" fill="var(--color-secondary-stroke)" font-size="10.4" font-weight="700" text-anchor="middle">3.5 / 3.8 · 双保险时间轴</text>
+  <text x="172" y="697" fill="var(--text)" font-size="8.8" font-weight="700" text-anchor="middle">★ 显式文本时间戳（秒）</text>
+  <text x="172" y="716" fill="var(--text)" font-size="8.6" text-anchor="middle">+ 160 ms/ID 连续递增编号</text>
+  <text x="172" y="736" fill="var(--color-accent-stroke)" font-size="8.4" text-anchor="middle">（纯音频亦随机插时间戳）</text>
+  <text x="172" y="754" fill="var(--text-muted)" font-size="8.2" text-anchor="middle">支持任意时长流式外推 1M!</text>
+
+  <rect x="306" y="650" width="1120" height="114" rx="8" fill="var(--mask)"/>
+  <rect x="306" y="650" width="1120" height="114" rx="8" fill="var(--color-secondary-fill)" fill-opacity="0.25" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+
+  <!-- Sequence tokens visual -->
+  <rect x="322" y="664" width="84" height="36" rx="5" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.4"/>
+  <text x="364" y="686" fill="var(--color-accent-stroke)" font-size="9" font-weight="700" text-anchor="middle">"&lt;0.0s&gt;"</text>
+  <rect x="412" y="664" width="176" height="36" rx="5" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.2"/>
+  <text x="500" y="686" fill="var(--text)" font-size="8.8" text-anchor="middle">Video Patch + AuT(6.25Hz)</text>
+  <rect x="594" y="664" width="128" height="36" rx="5" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.2"/>
+  <text x="658" y="686" fill="var(--color-tertiary-stroke)" font-size="8.6" font-weight="700" text-anchor="middle">+ Spatial AuT (3.8)</text>
+
+  <rect x="732" y="664" width="84" height="36" rx="5" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.4"/>
+  <text x="774" y="686" fill="var(--color-accent-stroke)" font-size="9" font-weight="700" text-anchor="middle">"&lt;1.0s&gt;"</text>
+  <rect x="822" y="664" width="176" height="36" rx="5" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.2"/>
+  <text x="910" y="686" fill="var(--text)" font-size="8.8" text-anchor="middle">Video Patch + AuT(6.25Hz)</text>
+  <rect x="1004" y="664" width="128" height="36" rx="5" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.2"/>
+  <text x="1068" y="686" fill="var(--color-tertiary-stroke)" font-size="8.6" font-weight="700" text-anchor="middle">+ Spatial AuT (3.8)</text>
+
+  <rect x="1142" y="664" width="270" height="36" rx="5" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+  <text x="1277" y="686" fill="var(--color-secondary-stroke)" font-size="8.8" font-weight="700" text-anchor="middle">✓ 长程外推稳 + 多模态位置零冲突!</text>
+
+  <text x="322" y="724" fill="var(--text)" font-size="9">• <tspan fill="var(--color-accent-stroke)" font-weight="700">显式秒级文本时间戳</tspan>：把时间码变成模型最擅长的自然语言文本前缀（虽略增长度，但彻底解决长视频时间感知漂移与帧率敏感）；</text>
+  <text x="322" y="746" fill="var(--text)" font-size="9">• <tspan fill="var(--color-secondary-stroke)" font-weight="700">跨模态连续位置编号</tspan>：时间轴统一 160 ms/ID，且下一模态的位置编号严格从「上一模态最大 ID + 1」连续接续，彻底杜绝位置冲突。</text>
+</svg>
