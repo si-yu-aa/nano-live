@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 860">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-grid: #e2e8f0;
+      --mask: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --arrow: #64748b;
+      --color-primary-fill: rgba(6,182,212,0.12);
+      --color-primary-stroke: #0891b2;
+      --color-secondary-fill: rgba(5,150,105,0.12);
+      --color-secondary-stroke: #059669;
+      --color-tertiary-fill: rgba(124,58,237,0.12);
+      --color-tertiary-stroke: #7c3aed;
+      --color-accent-fill: rgba(217,119,6,0.12);
+      --color-accent-stroke: #d97706;
+      --color-alert-fill: rgba(225,29,72,0.12);
+      --color-alert-stroke: #e11d48;
+      --color-connector-fill: rgba(234,88,12,0.12);
+      --color-connector-stroke: #ea580c;
+      --color-neutral-fill: rgba(100,116,139,0.12);
+      --color-neutral-stroke: #64748b;
+      --color-highlight-fill: rgba(59,130,246,0.12);
+      --color-highlight-stroke: #3b82f6;
+    }
+    text {
+      font-family: 'JetBrains Mono', 'SF Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+    }
+  </style>
+
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arrow-primary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-primary-stroke)"/>
+    </marker>
+    <marker id="arrow-secondary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-secondary-stroke)"/>
+    </marker>
+    <marker id="arrow-tertiary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-tertiary-stroke)"/>
+    </marker>
+    <marker id="arrow-connector" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-connector-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="var(--bg)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+
+  <!-- Header -->
+  <text x="36" y="34" fill="var(--text)" font-size="19" font-weight="700">开源全双工快慢脑样本：DuplexOmni（基于 Qwen3-Omni）480 ms 流水线、Ghost Text 与源码审计</text>
+  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">核验 arXiv:2606.09186 + 开源权重 (35.26B) + commit 33bfba1 服务源码 + 28.73 GB Parquet 分片</text>
+
+  <!-- ==================== TOP PANEL A: 480 MS DUAL-PARALLEL PIPELINE ==================== -->
+  <rect x="36" y="70" width="1408" height="398" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-primary-stroke)" stroke-opacity="0.65" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="54" y="92" fill="var(--color-primary-stroke)" font-size="12.5" font-weight="700">A. 480 ms（6 帧 × 80 ms）双重并行流水线：S1 内 Thinker/Talker 重叠 + S1/S2 异步流式协作</text>
+
+  <!-- Time column headers (x=196..1424) -->
+  <text x="118" y="116" fill="var(--text-muted)" font-size="9.2" font-weight="700" text-anchor="middle">层级 / 进程</text>
+  <text x="348" y="116" fill="var(--text)" font-size="9.4" font-weight="700" text-anchor="middle">片 0：0.00 → 0.48 s</text>
+  <text x="656" y="116" fill="var(--text)" font-size="9.4" font-weight="700" text-anchor="middle">片 1：0.48 → 0.96 s</text>
+  <text x="964" y="116" fill="var(--text)" font-size="9.4" font-weight="700" text-anchor="middle">片 2：0.96 → 1.44 s</text>
+  <text x="1272" y="116" fill="var(--text)" font-size="9.4" font-weight="700" text-anchor="middle">片 3：1.44 → 1.92 s</text>
+
+  <!-- Vertical gridlines behind tracks -->
+  <line x1="502" y1="122" x2="502" y2="352" stroke="var(--bg-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="810" y1="122" x2="810" y2="352" stroke="var(--bg-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="1118" y1="122" x2="1118" y2="352" stroke="var(--bg-grid)" stroke-width="1" stroke-dasharray="3,3"/>
+
+  <!-- Track 1: Audio Capture (y=128, h=36) -->
+  <text x="56" y="150" fill="var(--color-primary-stroke)" font-size="9.6" font-weight="700">① 24 kHz 采集窗</text>
+  <rect x="198" y="128" width="298" height="36" rx="6" fill="var(--mask)"/>
+  <rect x="198" y="128" width="298" height="36" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3"/>
+  <text x="347" y="150" fill="var(--text)" font-size="9" text-anchor="middle">A0：11,520 samples（用户提难题）</text>
+  <rect x="506" y="128" width="298" height="36" rx="6" fill="var(--mask)"/>
+  <rect x="506" y="128" width="298" height="36" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3"/>
+  <text x="655" y="150" fill="var(--text)" font-size="9" text-anchor="middle">A1：继续监听（用户静音或“嗯嗯”附和）</text>
+  <rect x="814" y="128" width="298" height="36" rx="6" fill="var(--mask)"/>
+  <rect x="814" y="128" width="298" height="36" rx="6" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3"/>
+  <text x="963" y="150" fill="var(--text)" font-size="9" text-anchor="middle">A2：持续采集（附 1 帧视频图像）</text>
+  <rect x="1122" y="128" width="300" height="36" rx="6" fill="var(--mask)"/>
+  <rect x="1122" y="128" width="300" height="36" rx="6" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="1.4"/>
+  <text x="1272" y="150" fill="var(--color-alert-stroke)" font-size="9" font-weight="700" text-anchor="middle">A3：用户突然插话改条件！</text>
+
+  <!-- Track 2: S1 Thinker (y=176, h=52) -->
+  <text x="56" y="206" fill="var(--color-highlight-stroke)" font-size="9.6" font-weight="700">② S1 Thinker</text>
+  <rect x="348" y="176" width="248" height="52" rx="7" fill="var(--mask)"/>
+  <rect x="348" y="176" width="248" height="52" rx="7" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.5"/>
+  <text x="472" y="197" fill="var(--text)" font-size="9.2" font-weight="700" text-anchor="middle">T0（读 A0）→ 吐垫话 + <tspan fill="var(--color-connector-stroke)">[THINK]</tspan></text>
+  <text x="472" y="216" fill="var(--text-muted)" font-size="8.2" text-anchor="middle">输出四字段：asr / tts / tts_ctrl / s2_ctrl</text>
+
+  <rect x="656" y="176" width="248" height="52" rx="7" fill="var(--mask)"/>
+  <rect x="656" y="176" width="248" height="52" rx="7" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.5"/>
+  <text x="780" y="197" fill="var(--text)" font-size="9.2" font-weight="700" text-anchor="middle">T1（读 A1）→ 忽略附和继续稳场</text>
+  <text x="780" y="216" fill="var(--color-secondary-stroke)" font-size="8.2" text-anchor="middle">并行重叠：此刻 Talker 正在合成 C0!</text>
+
+  <rect x="964" y="176" width="248" height="52" rx="7" fill="var(--mask)"/>
+  <rect x="964" y="176" width="248" height="52" rx="7" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.5"/>
+  <text x="1088" y="197" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">T2（读 A2 + from_s2:【F1】）</text>
+  <text x="1088" y="216" fill="var(--text)" font-size="8.2" text-anchor="middle">把 S2 推来的短句揉成自然口语回复</text>
+
+  <rect x="1224" y="176" width="198" height="52" rx="7" fill="var(--mask)"/>
+  <rect x="1224" y="176" width="198" height="52" rx="7" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="1.5"/>
+  <text x="1323" y="197" fill="var(--color-alert-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">T3 → <tspan>[STOP]</tspan> + <tspan>[WAIT]</tspan></text>
+  <text x="1323" y="216" fill="var(--text)" font-size="8.2" text-anchor="middle">分路：停播归停播、停 S2 归停 S2</text>
+
+  <!-- Track 3: S1 Talker + Code2Wav (y=240, h=46) -->
+  <text x="56" y="267" fill="var(--color-secondary-stroke)" font-size="9.6" font-weight="700">③ S1 Talker</text>
+  <rect x="526" y="240" width="224" height="46" rx="7" fill="var(--mask)"/>
+  <rect x="526" y="240" width="224" height="46" rx="7" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+  <text x="638" y="259" fill="var(--text)" font-size="8.9" font-weight="700" text-anchor="middle">C0 → MTP 产 6 帧 RVQ → WAV</text>
+  <text x="638" y="276" fill="var(--text-muted)" font-size="8" text-anchor="middle">满 6 帧且中 EOS 才写 Talker 历史</text>
+
+  <rect x="834" y="240" width="224" height="46" rx="7" fill="var(--mask)"/>
+  <rect x="834" y="240" width="224" height="46" rx="7" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+  <text x="946" y="259" fill="var(--text)" font-size="8.9" font-weight="700" text-anchor="middle">C1 → 重建前缀 + 6 帧 WAV</text>
+  <text x="946" y="276" fill="var(--text-muted)" font-size="8" text-anchor="middle">前缀 [(C_i,BOS,R_i,EOS)…,C_t,BOS]</text>
+
+  <rect x="1142" y="240" width="280" height="46" rx="7" fill="var(--mask)"/>
+  <rect x="1142" y="240" width="280" height="46" rx="7" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.4"/>
+  <text x="1282" y="259" fill="var(--text)" font-size="8.9" font-weight="700" text-anchor="middle">C2 (播 F1 答案) → T3 [STOP] 清播放缓冲</text>
+  <text x="1282" y="276" fill="var(--color-accent-stroke)" font-size="8" text-anchor="middle">⚠ 源码只清桥接缓冲，不清上游 Talker 队列与客户端 PCM</text>
+
+  <!-- Track 4: Async S2 Slow Brain (y=298, h=46) -->
+  <text x="56" y="325" fill="var(--color-tertiary-stroke)" font-size="9.6" font-weight="700">④ 异步 S2 慢脑</text>
+  <rect x="526" y="298" width="440" height="46" rx="7" fill="var(--mask)"/>
+  <rect x="526" y="298" width="440" height="46" rx="7" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.5"/>
+  <text x="746" y="317" fill="var(--color-tertiary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">可插拔纯文本强推理模型（论文用 Gemini-3.1-Flash-Lite / 桥接接 OpenAI 兼容）</text>
+  <text x="746" y="334" fill="var(--text)" font-size="8.4" text-anchor="middle">T0 [THINK] 启动 → 流式吐【短句 F1】入 FIFO（出队带 0.5–1.0 s 随机冷却 ≈ 隔 2–3 片）</text>
+
+  <rect x="974" y="298" width="250" height="46" rx="7" fill="var(--mask)"/>
+  <rect x="974" y="298" width="250" height="46" rx="7" fill="var(--color-connector-fill)" stroke="var(--color-connector-stroke)" stroke-width="1.4"/>
+  <text x="1099" y="317" fill="var(--color-connector-stroke)" font-size="9" font-weight="700" text-anchor="middle">↑ F1 注入 T2 的 from_s2 字段</text>
+  <text x="1099" y="334" fill="var(--text-muted)" font-size="8.2" text-anchor="middle">继续后台推演下一句【F2】…</text>
+
+  <rect x="1232" y="298" width="190" height="46" rx="7" fill="var(--mask)"/>
+  <rect x="1232" y="298" width="190" height="46" rx="7" fill="var(--color-alert-fill)" stroke="var(--color-alert-stroke)" stroke-width="1.4"/>
+  <text x="1327" y="317" fill="var(--color-alert-stroke)" font-size="9" font-weight="700" text-anchor="middle">T3 [WAIT] → 停旧流</text>
+  <text x="1327" y="334" fill="var(--text-muted)" font-size="8" text-anchor="middle">⚠ 残留队列【F2】未清!</text>
+
+  <!-- Ghost Text & Director Tag Callout Strip inside Panel A (y=360..452) -->
+  <rect x="54" y="360" width="1368" height="92" rx="9" fill="var(--mask)"/>
+  <rect x="54" y="360" width="1368" height="92" rx="9" fill="var(--color-accent-fill)" fill-opacity="0.42" stroke="var(--color-accent-stroke)" stroke-width="1.3"/>
+  <text x="72" y="381" fill="var(--color-accent-stroke)" font-size="10.4" font-weight="700">🎬 Director 导演标注与「Ghost Text（未播幽灵台词）」训练数据构造实锤（核验自 synthesize_align_tts_to_parquet.py）</text>
+  <text x="72" y="402" fill="var(--text)" font-size="9.2">• 示例剧本：<tspan fill="var(--color-secondary-stroke)" font-weight="700">“先核对</tspan><tspan fill="var(--color-connector-stroke)" font-weight="700">^</tspan><tspan fill="var(--color-secondary-stroke)" font-weight="700">时间</tspan><tspan fill="var(--color-alert-stroke)" font-weight="700">[CUT]</tspan><tspan fill="var(--text-muted)">，再确认地点”</tspan> → <tspan font-weight="700">^</tspan> 标用户开始插话点，<tspan font-weight="700">[CUT]</tspan> 标助理实际闭嘴点，后面的“，再确认地点”就是 <tspan font-weight="700">Ghost Text</tspan>！</text>
+  <text x="72" y="422" fill="var(--text)" font-size="9.2">• 公开管线做法：先拿<tspan font-weight="700">完整台词</tspan>（含未播后缀）用 Qwen3-TTS 合成自然语调并做字级对齐 → 再按 [CUT] 绝对时刻<tspan fill="var(--color-alert-stroke)" font-weight="700">物理裁剪 PCM 音频</tspan>并剔除截点后的 tts 标签 + 写 [STOP]；</text>
+  <text x="72" y="440" fill="var(--text-muted)" font-size="8.6">  ★ 好处：被截断前的语调依然自然（不像提前戛然而止的假录音），同时未播后缀不会污染可听语音监督！纯附和则保留 ^ 与完整连续音轨，教模型不闭嘴。</text>
+
+  <!-- ==================== BOTTOM PANEL B: SOURCE AUDIT & BENCHMARK CLIFF ==================== -->
+  <!-- Left B1: 3 Source-Code Concurrency Bugs (x=36..732, y=486..838) -->
+  <rect x="36" y="486" width="696" height="352" rx="14" fill="var(--color-alert-fill)" fill-opacity="0.22" stroke="var(--color-alert-stroke)" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="6,4"/>
+  <text x="54" y="510" fill="var(--color-alert-stroke)" font-size="12.2" font-weight="700">B. 开源源码审计（omni_realtime_server.py）：暴露的 3 个并发取消暗坑</text>
+
+  <rect x="54" y="524" width="660" height="88" rx="9" fill="var(--mask)"/>
+  <rect x="54" y="524" width="660" height="88" rx="9" fill="var(--color-alert-fill)" fill-opacity="0.45" stroke="var(--color-alert-stroke)" stroke-width="1.3"/>
+  <text x="70" y="545" fill="var(--color-alert-stroke)" font-size="10" font-weight="700">暗坑 ① · 同片 [STOP] + 非空 tts 复开闸门 + 无 Epoch 防迟到旧音频（#L418 / #L562）</text>
+  <text x="70" y="564" fill="var(--text)" font-size="8.9">• [STOP] 先关闸 drop_agent_audio=True 并清桥接缓冲；但若同一片同时带非空 tts，紧接着又把闸门置 False！</text>
+  <text x="70" y="582" fill="var(--text)" font-size="8.9">• 上游 WAV 帧只带裸字节、不带 playback_epoch 编号，导致正在路上的旧片 WAV 会在重新开闸后串进扬声器；</text>
+  <text x="70" y="599" fill="var(--text-muted)" font-size="8.5">• 客户端收二进制直接入队，协议缺少专用 flush/stop 停播指令，且未清理上游 Talker 队列与历史。</text>
+
+  <rect x="54" y="624" width="660" height="88" rx="9" fill="var(--mask)"/>
+  <rect x="54" y="624" width="660" height="88" rx="9" fill="var(--color-accent-fill)" fill-opacity="0.45" stroke="var(--color-accent-stroke)" stroke-width="1.3"/>
+  <text x="70" y="645" fill="var(--color-accent-stroke)" font-size="10" font-weight="700">暗坑 ② · [WAIT] 停了 S2 旧流，但没清空残留队列 output_commands（#L285 / #L305）</text>
+  <text x="70" y="664" fill="var(--text)" font-size="8.9">• trigger_wait() 虽设 should_stop=True 停掉 S2 后台流，但之前已入队的【旧短句】、冷却计时器和历史仍在内存！</text>
+  <text x="70" y="682" fill="var(--text)" font-size="8.9">• 后续切片依然可能把旧队列里的残留短句塞进 from_s2；且同片同时含 [WAIT] 与 [THINK] 时 if/elif 仅走 THINK；</text>
+  <text x="70" y="699" fill="var(--text-muted)" font-size="8.5">• 生产级修复必须给 S2 任务加单调 task_epoch，取消时立刻清空或按代次丢弃所有旧短句。</text>
+
+  <rect x="54" y="724" width="660" height="96" rx="9" fill="var(--mask)"/>
+  <rect x="54" y="724" width="660" height="96" rx="9" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.3"/>
+  <text x="70" y="745" fill="var(--text)" font-size="10" font-weight="700">暗坑 ③ · 同步等取消会卡主循环 + 部署极重（#L246 / start_thinker_talker_stack.sh）</text>
+  <text x="70" y="764" fill="var(--text)" font-size="8.9">• [THINK]/[WAIT] 在 _process_loop 内同步 await wait_for(old_task, 1.0s)，会直接拖慢下一片 S1 推理；</text>
+  <text x="70" y="782" fill="var(--text)" font-size="8.9">• 480 ms 采样窗本身引入 0–480 ms 相位等待，叠加发送循环 sleep(0.48)，506 ms 不等于耳边停播延迟；</text>
+  <text x="70" y="800" fill="var(--color-alert-stroke)" font-size="8.7" font-weight="700">• 算力门槛：35.26B BF16（~70.5 GB 权重），官方低延迟拓扑需 8×H20（Thinker 4 卡 + Talker 4 卡）+ 独立 S2！</text>
+
+  <!-- Right B2: Benchmarks & S2 Ablation Cliff (x=750..1444, y=486..838) -->
+  <rect x="750" y="486" width="694" height="352" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-secondary-stroke)" stroke-opacity="0.65" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="768" y="510" fill="var(--color-secondary-stroke)" font-size="12.2" font-weight="700">C. 实测成绩与 S1/S2 消融悬崖（论文 Table 1 &amp; 消融实验）</text>
+
+  <!-- Ablation Cliff Card -->
+  <rect x="768" y="524" width="658" height="148" rx="10" fill="var(--mask)"/>
+  <rect x="768" y="524" width="658" height="148" rx="10" fill="var(--bg)" fill-opacity="0.65" stroke="var(--color-tertiary-stroke)" stroke-width="1.4"/>
+  <text x="786" y="546" fill="var(--color-tertiary-stroke)" font-size="10.4" font-weight="700">① 快慢脑消融一针见血：话权靠 S1 扛，智商全靠 S2 拉（BigBench Audio % ↑）</text>
+
+  <text x="786" y="574" fill="var(--color-secondary-stroke)" font-size="9.4" font-weight="700">完整 S1 + 强 S2</text>
+  <rect x="920" y="562" width="386" height="17" rx="4" fill="var(--color-secondary-stroke)"/>
+  <text x="1314" y="575" fill="var(--color-secondary-stroke)" font-size="9.6" font-weight="700">77.2% (ToR 72.6%)</text>
+
+  <text x="786" y="601" fill="var(--text-muted)" font-size="9.4">单跑纯思考 S2</text>
+  <rect x="920" y="589" width="295" height="17" rx="4" fill="var(--color-highlight-stroke)"/>
+  <text x="1223" y="602" fill="var(--text-muted)" font-size="9.4">58.9% (低于协同 77.2%!)</text>
+
+  <text x="786" y="628" fill="var(--text)" font-size="9.4">S1 + 弱 S2</text>
+  <rect x="920" y="616" width="252" height="17" rx="4" fill="var(--color-accent-stroke)"/>
+  <text x="1180" y="629" fill="var(--color-accent-stroke)" font-size="9.4">50.3% (ToR 72.1% 几乎不变)</text>
+
+  <text x="786" y="655" fill="var(--color-alert-stroke)" font-size="9.4" font-weight="700">彻底移除 S2</text>
+  <rect x="920" y="643" width="111" height="17" rx="4" fill="var(--color-alert-stroke)"/>
+  <text x="1039" y="656" fill="var(--color-alert-stroke)" font-size="9.5" font-weight="700">22.2% 断崖暴跌! (ToR 仍 65.2%)</text>
+
+  <!-- Table 1 Comparison & Honest Shortcomings Card -->
+  <rect x="768" y="686" width="658" height="134" rx="10" fill="var(--mask)"/>
+  <rect x="768" y="686" width="658" height="134" rx="10" fill="var(--color-primary-fill)" fill-opacity="0.35" stroke="var(--color-primary-stroke)" stroke-width="1.3"/>
+  <text x="786" y="707" fill="var(--color-primary-stroke)" font-size="10.2" font-weight="700">② 横向强项与客观短板直报（vs Qwen3.5-Omni-RT-Flash / Gemini-3.1-Live）</text>
+  <text x="786" y="728" fill="var(--text)" font-size="9">• <tspan fill="var(--color-secondary-stroke)" font-weight="700">强项碾压</tspan>：DuplexBench ToR <tspan font-weight="700">72.6%</tspan>（远高于 Qwen3.5 RT 26.4% 与 Gemini 3.1 Live 24.1%），响应 <tspan font-weight="700">506 ms</tspan>；</text>
+  <text x="786" y="747" fill="var(--text)" font-size="9">• <tspan fill="var(--color-alert-stroke)" font-weight="700">短板直报</tspan>：通用视听 Daily-Omni 仅 <tspan font-weight="700">53.8%</tspan>（大幅落后 Qwen3.5 RT 的 <tspan font-weight="700">81.8%</tspan> 与 MiniCPM-o 4.5 的 80.2%）；</text>
+  <text x="786" y="766" fill="var(--text)" font-size="9">• <tspan fill="var(--color-alert-stroke)" font-weight="700">ASR 退化</tspan>：LibriSpeech WER <tspan font-weight="700">11.92%</tspan>（1–5 词短语高达 <tspan font-weight="700">25.1%</tspan>），远弱于 Qwen3.5 RT 的 1.1%；</text>
+  <text x="786" y="785" fill="var(--text-muted)" font-size="8.6">  （归因：训练语料 70% 中文且视频仅 1 万段；公开资产含 Apache-2.0 权重 + 28.73 GB Parquet 示例分片，完整 ~9 TB 渲染集未公开）</text>
+  <text x="786" y="805" fill="var(--color-secondary-stroke)" font-size="8.7" font-weight="700">💡 结论：DuplexOmni 是极佳的开源 480 ms S1/S2 教学/研究标杆，生产上线需先补双 Epoch 取消并补强多模态 ASR 数据。</text>
+</svg>

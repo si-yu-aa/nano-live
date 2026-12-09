@@ -14,7 +14,7 @@
 | **02** | **[OpenBMB MiniCPM-o（2.6 → 4.5）& LWS](02_minicpm_o_and_lws.md)** | 周期时间片 TDM 派 | **1,000 ms（1 Hz）** `<unit>` 显式切片、Omni-Flow、TAIL 音文配速、主动提醒、LWS 听-写-说三通道、端侧 INT4 11 GB |
 | **03** | **[Thinking Machines（`TML-Interaction-Small`）](03_thinking_machines.md)** | 高帧率微轮次 + 双模型派 | **200 ms（5 Hz）** Micro-Turns、Encoder-Free 早融合（dMel + `40×40` hMLP）、Flow Head、Interaction+Background 双脑、SGLang Streaming Sessions |
 | **04** | **[NVIDIA VoiceChat-11B & Frontend-Backend](04_nvidia_duplex_tools.md)** | 工业级全双工工具调用派 | **80 ms** 独立 `Function Head` + `fast-decode/inject`（`NeMo-Speech.cpp`）vs 前台 Duplex STT + LangGraph 后端对比 |
-| **05** | **[Qwen2.5/3-Omni & DuplexOmni](05_qwen_omni_and_duplexomni.md)** | Thinker–Talker & S1/S2 快慢脑派 | Qwen3-Omni 首帧因果 `Code2Wav`（234 ms 理论首包）；DuplexOmni **480 ms** S1 + 异步 S2、`[STOP]`/`[WAIT]` 分路取消与 *ghost text* |
+| **05** | **[Qwen 全模态实时家族（2.5→3.8 / Audio-3.1 / Agent）& DuplexOmni](05_qwen_omni_and_duplexomni.md)** | Thinker–Talker & S1/S2 快慢脑派 | Qwen3-Omni 首帧因果 `Code2Wav`（234 ms）→ 3.5/3.8 **ARIA** + GDN + 48 kHz；**Audio-3.1-Live** 双路话权 + 开源 **Audio-Agent** 混合路由；**DuplexOmni** 480 ms S1/S2 源码审计 |
 | **06** | **[异步思考、等待期口播与流式检索前沿（8 篇联拆）](06_async_thinking_and_rag.md)** | 延迟隐藏四大正交机制 | LUCY、KAME、MoshiRAG、Context Spanning、Shih（ICLR 26）、SHANKS（ACL 26）、UPenn DAPO、InterRS |
 
 > **补充流派注记**：2024–2025 年还有一条以 **Freeze-Omni**（[arXiv:2411.00774](https://arxiv.org/abs/2411.00774)，冻结文本 LLM + chunk 末帧 3 分类话权头 + model-as-a-server）、**VITA 1.0 / 1.5**（[2408.05211](https://arxiv.org/abs/2408.05211) / [2501.01957](https://arxiv.org/abs/2501.01957)，`<1>/<2>/<3>` 状态符 + 双实例抢占）、**FlexDuo**（[2502.13472](https://arxiv.org/abs/2502.13472)，120 ms 外置 7 动作三态控制器）与 **Step-Audio 1 / 2 / R1**（[2502.11946](https://arxiv.org/abs/2502.11946) / [2507.16632](https://arxiv.org/abs/2507.16632) / [2511.15848](https://arxiv.org/abs/2511.15848)）为代表的**外置话权检测 / 多实例部署抢占路线**，它们在半双工基座上用工程调度换取低改造门槛；本专栏聚焦 2025–2026 年向原生全双工与异步思考演进的六大核心架构。
@@ -30,6 +30,7 @@
 | **Thinking Machines (`TML-Interaction-Small`)** | **200 ms**（Micro-Turn） | Encoder-Free（dMel + `40×40` hMLP） | 连续 Flow Matching Head | 200 ms 原生内生感知（停播协议未公开） | **独立 Background Model 异步流式协同** | **闭源预览**；贡献 SGLang Streaming Sessions |
 | **NVIDIA VoiceChat-11B** | **80 ms**（帧同步） | 600M FastConformer + 侧路 RNN-T | 31 级 RVQ（VoiceChat-TTS 12.5 Hz） | 常规对话原生全双工；**工具执行期不可 barge-in** | 独立 `Function Head` + `fast-decode`/`fast-inject` + 预配置 ack | 权重 + `NeMo-Speech.cpp` 开源 |
 | **NVIDIA Frontend-Backend** | **80 ms**（前台） | 600M Parakeet + Duplex STT | VoiceChat-TTS（显式停播符） | 常规对话全双工；工具期强制前台静音 | `<tc_bos>` 过渡 → **LangGraph 后端** → `<pf_bos>` 预填复述 | 仅论文公开 |
+| **Qwen3.5/3.8-Omni & Audio-3.1-Live / Agent** | 流式分块 + 双路话权策略 | AuT 6.25 Hz + Hybrid Attn MoE（GDN 256k→1M） | **ARIA** 单轨交错 + MTP + 48 kHz 因果 `Code2Wav` | 话权模型区分停播与答复（背景误答 13%）；**语音打断 ≠ 杀后台** | 开源 `Qwen-Audio-Agent` / `Live-Harness` 混合路由（短直调 + `spawn_thinking`） | 模型云端闭源；**编排运行时与 Harness 全开源** |
 | **DuplexOmni (基于 Qwen3-Omni)** | **480 ms**（S1 切片） | AuT 12.5 Hz + SigLIP2 | 16 级 RVQ + MTP + 因果 `Code2Wav` | **分路控制**：`[STOP]` 停播、`[WAIT]` 停 S2（源码缺 epoch） | **独立可插拔 S2** 流式推送短句入 `from_s2` | S1 权重 + 服务代码 + 28.7 GB 数据分片开源 |
 
 ---

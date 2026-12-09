@@ -1,0 +1,285 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 840">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-grid: #e2e8f0;
+      --mask: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --arrow: #64748b;
+      --color-primary-fill: rgba(6,182,212,0.12);
+      --color-primary-stroke: #0891b2;
+      --color-secondary-fill: rgba(5,150,105,0.12);
+      --color-secondary-stroke: #059669;
+      --color-tertiary-fill: rgba(124,58,237,0.12);
+      --color-tertiary-stroke: #7c3aed;
+      --color-accent-fill: rgba(217,119,6,0.12);
+      --color-accent-stroke: #d97706;
+      --color-alert-fill: rgba(225,29,72,0.12);
+      --color-alert-stroke: #e11d48;
+      --color-connector-fill: rgba(234,88,12,0.12);
+      --color-connector-stroke: #ea580c;
+      --color-neutral-fill: rgba(100,116,139,0.12);
+      --color-neutral-stroke: #64748b;
+      --color-highlight-fill: rgba(59,130,246,0.12);
+      --color-highlight-stroke: #3b82f6;
+    }
+    text {
+      font-family: 'JetBrains Mono', 'SF Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+    }
+  </style>
+
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arrow-primary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-primary-stroke)"/>
+    </marker>
+    <marker id="arrow-secondary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-secondary-stroke)"/>
+    </marker>
+    <marker id="arrow-tertiary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-tertiary-stroke)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-accent-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="var(--bg)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+
+  <!-- Header -->
+  <text x="36" y="34" fill="var(--text)" font-size="19" font-weight="700">Qwen-Omni 全模态家族四代演进（2025.03 → 2026.09）：从「能听会说」到「1M 原生实时 Agent」</text>
+  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">核心主线：Thinker（理解/思考）+ Talker（发声）双脑架构不变，但音频前端、长上下文注意力、音文对齐（ARIA）与声码链路完成了四次大跃迁</text>
+
+  <!-- Progression arrows between the 4 generation columns -->
+  <line x1="364" y1="360" x2="386" y2="360" stroke="var(--color-primary-stroke)" stroke-width="2.4" marker-end="url(#arrow-primary)"/>
+  <line x1="726" y1="360" x2="748" y2="360" stroke="var(--color-accent-stroke)" stroke-width="2.4" marker-end="url(#arrow-accent)"/>
+  <line x1="1088" y1="360" x2="1110" y2="360" stroke="var(--color-secondary-stroke)" stroke-width="2.4" marker-end="url(#arrow-secondary)"/>
+
+  <!-- ==================== COL 1: Qwen2.5-Omni (2025-03) ==================== -->
+  <rect x="36" y="72" width="328" height="580" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.28" stroke="var(--color-neutral-stroke)" stroke-width="1.4"/>
+  <rect x="36" y="72" width="328" height="46" rx="14" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.2"/>
+  <text x="200" y="93" fill="var(--text)" font-size="12.5" font-weight="700" text-anchor="middle">第 1 代 · Qwen2.5-Omni</text>
+  <text x="200" y="110" fill="var(--text-muted)" font-size="9" text-anchor="middle">2025-03 · arXiv:2503.20215 · 7B/3B 开源</text>
+
+  <!-- Voice output 2.5 -->
+  <rect x="54" y="132" width="292" height="96" rx="9" fill="var(--mask)"/>
+  <rect x="54" y="132" width="292" height="96" rx="9" fill="var(--color-alert-fill)" fill-opacity="0.45" stroke="var(--color-alert-stroke)" stroke-width="1.3"/>
+  <text x="200" y="152" fill="var(--color-alert-stroke)" font-size="10.2" font-weight="700" text-anchor="middle">声码：分块 DiT + BigVGAN (24 kHz)</text>
+  <text x="200" y="171" fill="var(--text)" font-size="9" text-anchor="middle">• 单码本 50 Hz（20 ms/帧）</text>
+  <text x="200" y="189" fill="var(--text)" font-size="9" text-anchor="middle">• DiT 窗口看「左 2 块 + 当块 + 右 1 块」</text>
+  <text x="200" y="209" fill="var(--color-alert-stroke)" font-size="8.6" font-weight="700" text-anchor="middle">⚠ 瓶颈：需等右侧 1 块才能出声，首包受限</text>
+
+  <line x1="200" y1="250" x2="200" y2="230" stroke="var(--arrow)" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Talker 2.5 -->
+  <rect x="54" y="252" width="292" height="96" rx="9" fill="var(--mask)"/>
+  <rect x="54" y="252" width="292" height="96" rx="9" fill="var(--color-neutral-fill)" stroke="var(--color-neutral-stroke)" stroke-width="1.3"/>
+  <text x="200" y="272" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">Talker：Dense 双轨（文本 + 语音）</text>
+  <text x="200" y="292" fill="var(--text)" font-size="9" text-anchor="middle">• 接收 Thinker 高层状态 + 采样文本 Emb</text>
+  <text x="200" y="310" fill="var(--text)" font-size="9" text-anchor="middle">• 词表 8,448 · 输出单条 codec 流</text>
+  <text x="200" y="330" fill="var(--text-muted)" font-size="8.6" text-anchor="middle">后训练：WER / 停顿排序 DPO + 多音色微调</text>
+
+  <line x1="200" y1="370" x2="200" y2="350" stroke="var(--arrow)" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Thinker 2.5 -->
+  <rect x="54" y="372" width="292" height="104" rx="9" fill="var(--mask)"/>
+  <rect x="54" y="372" width="292" height="104" rx="9" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.4"/>
+  <text x="200" y="393" fill="var(--color-highlight-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">Thinker：Dense LLM（32k 上下文）</text>
+  <text x="200" y="413" fill="var(--text)" font-size="9" text-anchor="middle">• 首创 TMRoPE（时间/高/宽三轴，40 ms）</text>
+  <text x="200" y="431" fill="var(--text)" font-size="9" text-anchor="middle">• 带声视频按 2 s 交错（视觉排在音频前）</text>
+  <text x="200" y="451" fill="var(--text-muted)" font-size="8.6" text-anchor="middle">通用预训练：800B 视 + 300B 音 + 100B 视听</text>
+
+  <line x1="200" y1="498" x2="200" y2="478" stroke="var(--arrow)" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Encoders 2.5 -->
+  <rect x="54" y="500" width="292" height="72" rx="9" fill="var(--mask)"/>
+  <rect x="54" y="500" width="292" height="72" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3"/>
+  <text x="200" y="520" fill="var(--color-primary-stroke)" font-size="10" font-weight="700" text-anchor="middle">编码器：Whisper-v3 + Qwen2.5-VL</text>
+  <text x="200" y="539" fill="var(--text)" font-size="8.8" text-anchor="middle">• 音频 25 Hz (2 s block attn) · 视觉 675M</text>
+  <text x="200" y="557" fill="var(--text-muted)" font-size="8.4" text-anchor="middle">公开入口为按轮 generate()（非自主全双工）</text>
+
+  <!-- Summary pill 2.5 -->
+  <rect x="54" y="586" width="292" height="50" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--color-neutral-stroke)" stroke-width="1"/>
+  <text x="200" y="606" fill="var(--text)" font-size="9" font-weight="700" text-anchor="middle">历史定位：确立 Thinker–Talker 范式</text>
+  <text x="200" y="624" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">文本大脑管思考，语音小脑管发声，互不拖累</text>
+
+  <!-- ==================== COL 2: Qwen3-Omni (2025-09) ==================== -->
+  <rect x="388" y="72" width="338" height="580" rx="14" fill="var(--color-primary-fill)" fill-opacity="0.16" stroke="var(--color-primary-stroke)" stroke-width="1.5"/>
+  <rect x="388" y="72" width="338" height="46" rx="14" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.2"/>
+  <text x="557" y="93" fill="var(--color-primary-stroke)" font-size="12.5" font-weight="700" text-anchor="middle">第 2 代 · Qwen3-Omni</text>
+  <text x="557" y="110" fill="var(--text-muted)" font-size="9" text-anchor="middle">2025-09 · arXiv:2509.17765 · 30B-A3B 开源</text>
+
+  <!-- Voice output 3.0 -->
+  <rect x="406" y="132" width="302" height="96" rx="9" fill="var(--mask)"/>
+  <rect x="406" y="132" width="302" height="96" rx="9" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.5"/>
+  <text x="557" y="152" fill="var(--color-secondary-stroke)" font-size="10.2" font-weight="700" text-anchor="middle">🚀 因果 Code2Wav（200M · 24 kHz）</text>
+  <text x="557" y="171" fill="var(--text)" font-size="9" text-anchor="middle">• 彻底砍掉 DiT 右看等待 → 首帧即出波形！</text>
+  <text x="557" y="189" fill="var(--text)" font-size="9" text-anchor="middle">• 1 并发理论首包：音频 234 ms / 视频 547 ms</text>
+  <text x="557" y="209" fill="var(--color-secondary-stroke)" font-size="8.6" font-weight="700" text-anchor="middle">（MTP 14 ms + Code2Wav 3 ms · RTF 0.47）</text>
+
+  <line x1="557" y1="250" x2="557" y2="230" stroke="var(--color-secondary-stroke)" stroke-width="1.8" marker-end="url(#arrow-secondary)"/>
+
+  <!-- Talker 3.0 -->
+  <rect x="406" y="252" width="302" height="96" rx="9" fill="var(--mask)"/>
+  <rect x="406" y="252" width="302" height="96" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.4"/>
+  <text x="557" y="272" fill="var(--color-primary-stroke)" font-size="10.4" font-weight="700" text-anchor="middle">MoE Talker (3B-A0.3B) + MTP (80M)</text>
+  <text x="557" y="292" fill="var(--text)" font-size="9" text-anchor="middle">• 12.5 Hz (80 ms/帧) · 16 组 RVQ (每本 2,048)</text>
+  <text x="557" y="310" fill="var(--text)" font-size="9" text-anchor="middle">• Talker 吐第 0 语义码本 → MTP 补残差 15 码本</text>
+  <text x="557" y="330" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">⚠ 仍为双轨输入，音文码率不匹配易吞词错读</text>
+
+  <line x1="557" y1="370" x2="557" y2="350" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+
+  <!-- Thinker 3.0 -->
+  <rect x="406" y="372" width="302" height="104" rx="9" fill="var(--mask)"/>
+  <rect x="406" y="372" width="302" height="104" rx="9" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.5"/>
+  <text x="557" y="393" fill="var(--color-highlight-stroke)" font-size="10.4" font-weight="700" text-anchor="middle">Thinker：MoE 30B-A3B（32k 上下文）</text>
+  <text x="557" y="413" fill="var(--text)" font-size="9" text-anchor="middle">• TM-RoPE 80 ms 绝对时间轴（24/20/20 分配）</text>
+  <text x="557" y="431" fill="var(--text)" font-size="9" text-anchor="middle">• 异步分块预填：Thinker 读下块 + Talker 播上块</text>
+  <text x="557" y="451" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">预训练 ~2.26T · 开源 Instruct/Thinking/Captioner</text>
+
+  <line x1="557" y1="498" x2="557" y2="478" stroke="var(--color-primary-stroke)" stroke-width="1.8" marker-end="url(#arrow-primary)"/>
+
+  <!-- Encoders 3.0 -->
+  <rect x="406" y="500" width="302" height="72" rx="9" fill="var(--mask)"/>
+  <rect x="406" y="500" width="302" height="72" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3"/>
+  <text x="557" y="520" fill="var(--color-primary-stroke)" font-size="10" font-weight="700" text-anchor="middle">自研 AuT (12.5 Hz) + SigLIP2 (543M)</text>
+  <text x="557" y="539" fill="var(--text)" font-size="8.8" text-anchor="middle">• AuT 从零训 2,000 万 h 音频 · Conv2D 8× 下采样</text>
+  <text x="557" y="557" fill="var(--text-muted)" font-size="8.4" text-anchor="middle">• 1–8 s 动态注意力窗兼顾离线理解与流式预填</text>
+
+  <!-- Summary pill 3.0 -->
+  <rect x="406" y="586" width="302" height="50" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--color-primary-stroke)" stroke-opacity="0.6" stroke-width="1"/>
+  <text x="557" y="606" fill="var(--color-primary-stroke)" font-size="9" font-weight="700" text-anchor="middle">历史定位：开源全双工改机的黄金基座</text>
+  <text x="557" y="624" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">社区 DuplexOmni 即直接基于此开源权重训练</text>
+
+  <!-- ==================== COL 3: Qwen3.5-Omni (2026-04) ==================== -->
+  <rect x="750" y="72" width="338" height="580" rx="14" fill="var(--color-accent-fill)" fill-opacity="0.16" stroke="var(--color-accent-stroke)" stroke-width="1.5"/>
+  <rect x="750" y="72" width="338" height="46" rx="14" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.2"/>
+  <text x="919" y="93" fill="var(--color-accent-stroke)" font-size="12.5" font-weight="700" text-anchor="middle">第 3 代 · Qwen3.5-Omni</text>
+  <text x="919" y="110" fill="var(--text-muted)" font-size="9" text-anchor="middle">2026-04 · arXiv:2604.15804 · 闭源 Plus/Flash</text>
+
+  <!-- Voice output 3.5 -->
+  <rect x="768" y="132" width="302" height="96" rx="9" fill="var(--mask)"/>
+  <rect x="768" y="132" width="302" height="96" rx="9" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.5"/>
+  <text x="919" y="152" fill="var(--color-secondary-stroke)" font-size="10.2" font-weight="700" text-anchor="middle">因果 ConvNet Code2Wav（高并发优化）</text>
+  <text x="919" y="171" fill="var(--text)" font-size="9" text-anchor="middle">• Flash 首包：音频 235 ms / 视频 426 ms</text>
+  <text x="919" y="189" fill="var(--text)" font-size="9" text-anchor="middle">• Plus 首包：音频 435 ms / 视频 651 ms</text>
+  <text x="919" y="209" fill="var(--color-accent-stroke)" font-size="8.6" font-weight="700" text-anchor="middle">★ 新增 Talker 专用音色系统提示词（零样本克隆）</text>
+
+  <line x1="919" y1="250" x2="919" y2="230" stroke="var(--color-accent-stroke)" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+
+  <!-- Talker 3.5 (ARIA!) -->
+  <rect x="768" y="252" width="302" height="96" rx="9" fill="var(--mask)"/>
+  <rect x="768" y="252" width="302" height="96" rx="9" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.6"/>
+  <text x="919" y="272" fill="var(--color-accent-stroke)" font-size="10.4" font-weight="700" text-anchor="middle">★ ARIA 自适应单轨交错 + Hybrid MoE</text>
+  <text x="919" y="292" fill="var(--text)" font-size="9" text-anchor="middle">• 抛弃双轨，合并为单轨音文交错流（免 MFA）</text>
+  <text x="919" y="310" fill="var(--text)" font-size="9" text-anchor="middle">• 任意前缀「累计语/文比 ≤ 全局比」防失步</text>
+  <text x="919" y="330" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">根治多语种吞词、错读、数字乱念与韵律抖动</text>
+
+  <line x1="919" y1="370" x2="919" y2="350" stroke="var(--color-accent-stroke)" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+
+  <!-- Thinker 3.5 -->
+  <rect x="768" y="372" width="302" height="104" rx="9" fill="var(--mask)"/>
+  <rect x="768" y="372" width="302" height="104" rx="9" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.5"/>
+  <text x="919" y="393" fill="var(--color-highlight-stroke)" font-size="10.4" font-weight="700" text-anchor="middle">Thinker：Hybrid Attn MoE（256k）</text>
+  <text x="919" y="413" fill="var(--text)" font-size="9" text-anchor="middle">• 引入 Gated Delta Net (GDN) 线性注意力层</text>
+  <text x="919" y="431" fill="var(--text)" font-size="9" text-anchor="middle">• 大幅压低长视听 KV Cache I/O，撑高并发</text>
+  <text x="919" y="451" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">单次吃 10 h 音频或 400 s 720p 视频 · 250k 词表</text>
+
+  <line x1="919" y1="498" x2="919" y2="478" stroke="var(--color-accent-stroke)" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+
+  <!-- Encoders 3.5 -->
+  <rect x="768" y="500" width="302" height="72" rx="9" fill="var(--mask)"/>
+  <rect x="768" y="500" width="302" height="72" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3"/>
+  <text x="919" y="520" fill="var(--color-primary-stroke)" font-size="10" font-weight="700" text-anchor="middle">AuT 升级：6.25 Hz（160 ms/帧）</text>
+  <text x="919" y="539" fill="var(--text)" font-size="8.8" text-anchor="middle">• 4,000 万 h 多语数据 (中:英:多语 = 3.5:3.5:3)</text>
+  <text x="919" y="557" fill="var(--text-muted)" font-size="8.4" text-anchor="middle">• 4 层 Conv2D 16× 下采样，音频 token 减半！</text>
+
+  <!-- Summary pill 3.5 -->
+  <rect x="768" y="586" width="302" height="50" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--color-accent-stroke)" stroke-opacity="0.6" stroke-width="1"/>
+  <text x="919" y="606" fill="var(--color-accent-stroke)" font-size="9" font-weight="700" text-anchor="middle">历史定位：长上下文并发与流式语音质变</text>
+  <text x="919" y="624" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">GDN 救 KV 显存，ARIA 救音文同步，6.25 Hz 提效</text>
+
+  <!-- ==================== COL 4: Qwen3.8-Omni (2026-09) ==================== -->
+  <rect x="1112" y="72" width="332" height="580" rx="14" fill="var(--color-secondary-fill)" fill-opacity="0.18" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <rect x="1112" y="72" width="332" height="46" rx="14" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.3"/>
+  <text x="1278" y="93" fill="var(--color-secondary-stroke)" font-size="12.5" font-weight="700" text-anchor="middle">第 4 代 · Qwen3.8-Omni</text>
+  <text x="1278" y="110" fill="var(--text-muted)" font-size="9" text-anchor="middle">2026-09 · arXiv:2609.25611 · Live-Harness 开源</text>
+
+  <!-- Voice output 3.8 -->
+  <rect x="1130" y="132" width="296" height="96" rx="9" fill="var(--mask)"/>
+  <rect x="1130" y="132" width="296" height="96" rx="9" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="1278" y="152" fill="var(--color-secondary-stroke)" font-size="10.2" font-weight="700" text-anchor="middle">🚀 48 kHz 高清因果 Code2Wav</text>
+  <text x="1278" y="171" fill="var(--text)" font-size="9" text-anchor="middle">• 新增上采样通路：24 kHz → 48 kHz 保高频</text>
+  <text x="1278" y="189" fill="var(--text)" font-size="9" text-anchor="middle">• Flash-RT 实测 RTF 0.153（~6.5× 实时！）</text>
+  <text x="1278" y="209" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">API 实测 TTFC：音频 0.98–1.03 s / 视听 1.21–1.35 s</text>
+
+  <line x1="1278" y1="250" x2="1278" y2="230" stroke="var(--color-secondary-stroke)" stroke-width="1.8" marker-end="url(#arrow-secondary)"/>
+
+  <!-- Talker 3.8 -->
+  <rect x="1130" y="252" width="296" height="96" rx="9" fill="var(--mask)"/>
+  <rect x="1130" y="252" width="296" height="96" rx="9" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.5"/>
+  <text x="1278" y="272" fill="var(--color-tertiary-stroke)" font-size="10.4" font-weight="700" text-anchor="middle">5 阶段 Talker 精炼（MOPD + GSPO）</text>
+  <text x="1278" y="292" fill="var(--text)" font-size="9" text-anchor="middle">• 沿用 ARIA + RVQ + MTP + 音色系统提示词</text>
+  <text x="1278" y="310" fill="var(--text)" font-size="9" text-anchor="middle">• 多语专家 MOPD 在策略蒸馏消除外语口音</text>
+  <text x="1278" y="330" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">• 末阶段用对齐 Thinker 奖励做 GSPO 强化学习</text>
+
+  <line x1="1278" y1="370" x2="1278" y2="350" stroke="var(--color-secondary-stroke)" stroke-width="1.8" marker-end="url(#arrow-secondary)"/>
+
+  <!-- Thinker 3.8 -->
+  <rect x="1130" y="372" width="296" height="104" rx="9" fill="var(--mask)"/>
+  <rect x="1130" y="372" width="296" height="104" rx="9" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.5"/>
+  <text x="1278" y="393" fill="var(--color-highlight-stroke)" font-size="10.4" font-weight="700" text-anchor="middle">1M 上下文原生全模态 Agent 主干</text>
+  <text x="1278" y="413" fill="var(--text)" font-size="9" text-anchor="middle">• 上下文 256k → 1M token（长视频/深度研究）</text>
+  <text x="1278" y="431" fill="var(--text)" font-size="9" text-anchor="middle">• 原生跨模态联合训练，文本 Agent 迁移音视频</text>
+  <text x="1278" y="451" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">• 支持多说话人会议纪要 / Omni-Deep Research</text>
+
+  <line x1="1278" y1="498" x2="1278" y2="478" stroke="var(--color-secondary-stroke)" stroke-width="1.8" marker-end="url(#arrow-secondary)"/>
+
+  <!-- Harness 3.8 -->
+  <rect x="1130" y="500" width="296" height="72" rx="9" fill="var(--mask)"/>
+  <rect x="1130" y="500" width="296" height="72" rx="9" fill="var(--color-connector-fill)" stroke="var(--color-connector-stroke)" stroke-width="1.5"/>
+  <text x="1278" y="520" fill="var(--color-connector-stroke)" font-size="10" font-weight="700" text-anchor="middle">开源 Qwen-Live-Harness 桌面框架</text>
+  <text x="1278" y="539" fill="var(--text)" font-size="8.8" text-anchor="middle">• 接管屏幕/摄像头实时流 + 长期记忆 + 主动提醒</text>
+  <text x="1278" y="557" fill="var(--text-muted)" font-size="8.4" text-anchor="middle">• 异步委派后台 CLI 代理（Qwen Code / Codex 等）</text>
+
+  <!-- Summary pill 3.8 -->
+  <rect x="1130" y="586" width="296" height="50" rx="8" fill="var(--bg)" fill-opacity="0.72" stroke="var(--color-secondary-stroke)" stroke-opacity="0.6" stroke-width="1"/>
+  <text x="1278" y="606" fill="var(--color-secondary-stroke)" font-size="9" font-weight="700" text-anchor="middle">历史定位：从「全模态对话」迈向「视听 Agent」</text>
+  <text x="1278" y="624" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">模型管实时感知与 48 kHz 语音，Harness 管异步做事</text>
+
+  <!-- ==================== BOTTOM SUMMARY BAR: 3 KEY EVOLUTION AXES ==================== -->
+  <rect x="36" y="670" width="1408" height="148" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.35" stroke="var(--color-primary-stroke)" stroke-opacity="0.55" stroke-width="1.3"/>
+  <text x="56" y="694" fill="var(--text)" font-size="12" font-weight="700">📌 一眼看透四代 Qwen-Omni 到底解决了哪三个硬骨头（为什么 3.5/3.8 不再是简单的“参数变大”）</text>
+
+  <!-- Axis 1 -->
+  <rect x="56" y="708" width="438" height="94" rx="9" fill="var(--mask)"/>
+  <rect x="56" y="708" width="438" height="94" rx="9" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.3"/>
+  <text x="72" y="729" fill="var(--color-primary-stroke)" font-size="10.2" font-weight="700">① 首包与声码链：右看阻塞 → 首帧因果 → 48 kHz</text>
+  <text x="72" y="749" fill="var(--text)" font-size="9">• 2.5 的 DiT 必须右看 1 块，长序列首包下不去；</text>
+  <text x="72" y="767" fill="var(--text)" font-size="9">• 3.0 用 16 级 RVQ + MTP + 因果 Code2Wav 实现首帧出声；</text>
+  <text x="72" y="785" fill="var(--text-muted)" font-size="8.8">• 3.8 进一步升至 48 kHz + RTF 0.153（~6.5× 实时速度）。</text>
+
+  <!-- Axis 2 -->
+  <rect x="512" y="708" width="456" height="94" rx="9" fill="var(--mask)"/>
+  <rect x="512" y="708" width="456" height="94" rx="9" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.3"/>
+  <text x="528" y="729" fill="var(--color-accent-stroke)" font-size="10.2" font-weight="700">② 音文同步与长并发：双轨失步 → ARIA + GDN 线性层</text>
+  <text x="528" y="749" fill="var(--text)" font-size="9">• 3.0 双轨 Talker 遇中英混读/数字容易吞词；3.5 用 ARIA</text>
+  <text x="528" y="767" fill="var(--text)" font-size="9">  单轨「累计语/文比约束」彻底摆脱 MFA 强对齐与固定帧率；</text>
+  <text x="528" y="785" fill="var(--text-muted)" font-size="8.8">• 音频 25→12.5→6.25 Hz + GDN 线性注意力，撑起 256k→1M 并发。</text>
+
+  <!-- Axis 3 -->
+  <rect x="986" y="708" width="438" height="94" rx="9" fill="var(--mask)"/>
+  <rect x="986" y="708" width="438" height="94" rx="9" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.3"/>
+  <text x="1002" y="729" fill="var(--color-secondary-stroke)" font-size="10.2" font-weight="700">③ 开源边界务实提醒（别把闭源 API 当开源权重）</text>
+  <text x="1002" y="749" fill="var(--text)" font-size="9">• 权重完全开源：Qwen2.5-Omni (7B/3B)、Qwen3-Omni (30B-A3B)；</text>
+  <text x="1002" y="767" fill="var(--text)" font-size="9">• 3.5/3.8 权重为云端闭源（Plus/Flash-Realtime API），但</text>
+  <text x="1002" y="785" fill="var(--text-muted)" font-size="8.8">  配套代理框架 Qwen-Live-Harness 与 Qwen-Audio-Agent 已开源！</text>
+</svg>

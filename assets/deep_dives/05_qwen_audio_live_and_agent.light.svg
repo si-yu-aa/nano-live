@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 840">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-grid: #e2e8f0;
+      --mask: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --arrow: #64748b;
+      --color-primary-fill: rgba(6,182,212,0.12);
+      --color-primary-stroke: #0891b2;
+      --color-secondary-fill: rgba(5,150,105,0.12);
+      --color-secondary-stroke: #059669;
+      --color-tertiary-fill: rgba(124,58,237,0.12);
+      --color-tertiary-stroke: #7c3aed;
+      --color-accent-fill: rgba(217,119,6,0.12);
+      --color-accent-stroke: #d97706;
+      --color-alert-fill: rgba(225,29,72,0.12);
+      --color-alert-stroke: #e11d48;
+      --color-connector-fill: rgba(234,88,12,0.12);
+      --color-connector-stroke: #ea580c;
+      --color-neutral-fill: rgba(100,116,139,0.12);
+      --color-neutral-stroke: #64748b;
+      --color-highlight-fill: rgba(59,130,246,0.12);
+      --color-highlight-stroke: #3b82f6;
+    }
+    text {
+      font-family: 'JetBrains Mono', 'SF Mono', 'PingFang SC', 'Noto Sans SC', monospace;
+    }
+  </style>
+
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--bg-grid)" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--arrow)"/>
+    </marker>
+    <marker id="arrow-primary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-primary-stroke)"/>
+    </marker>
+    <marker id="arrow-secondary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-secondary-stroke)"/>
+    </marker>
+    <marker id="arrow-tertiary" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-tertiary-stroke)"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-accent-stroke)"/>
+    </marker>
+    <marker id="arrow-connector" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="var(--color-connector-stroke)"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" fill="var(--bg)"/>
+  <rect width="100%" height="100%" fill="url(#grid)"/>
+
+  <!-- Header -->
+  <text x="36" y="34" fill="var(--text)" font-size="19" font-weight="700">2026 官方全双工双璧：Qwen-Audio-3.1-Realtime（模型大脑）+ Qwen-Audio-Agent（开源编排）</text>
+  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">2026 年 9 月同步双报告（arXiv:2609.25176 &amp; 2609.25195）：上管「何时开口/闭嘴 + 工具 RL」，下管「打断不杀后台 + 混合动态路由」</text>
+
+  <!-- ==================== TOP PANEL A: QWEN-AUDIO-3.1-REALTIME ==================== -->
+  <rect x="36" y="70" width="1408" height="354" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-primary-stroke)" stroke-opacity="0.65" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="54" y="92" fill="var(--color-primary-stroke)" font-size="12.5" font-weight="700">A. Qwen-Audio-3.1-Realtime（支撑阿里云 Qwen-Audio-3.1-Live 服务）：双路协同全双工架构 + 3 级 GRPO 训练</text>
+
+  <!-- Left Subpanel A1: Dual Audio-Encoder+LLM Framework (x=54..818, y=106..406) -->
+  <!-- Arrows in A1 -->
+  <!-- Streaming Audio -> Split to Duplex Decision (top) and S2T Content (bottom) -->
+  <path d="M 186 254 L 214 254 L 214 172 L 234 172" fill="none" stroke="var(--color-accent-stroke)" stroke-width="2" marker-end="url(#arrow-accent)"/>
+  <path d="M 186 254 L 214 254 L 214 334 L 234 334" fill="none" stroke="var(--color-primary-stroke)" stroke-width="2" marker-end="url(#arrow-primary)"/>
+  <!-- Duplex Decision -> Voice Renderer -->
+  <path d="M 556 172 L 584 172 L 584 226 L 604 226" fill="none" stroke="var(--color-accent-stroke)" stroke-width="2" marker-end="url(#arrow-accent)"/>
+  <!-- S2T Content -> Voice Renderer -->
+  <path d="M 556 334 L 584 334 L 584 282 L 604 282" fill="none" stroke="var(--color-secondary-stroke)" stroke-width="2" marker-end="url(#arrow-secondary)"/>
+
+  <!-- Streaming Audio Input -->
+  <rect x="54" y="196" width="132" height="116" rx="10" fill="var(--mask)"/>
+  <rect x="54" y="196" width="132" height="116" rx="10" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.5"/>
+  <text x="120" y="226" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">🎙 连续语音流</text>
+  <text x="120" y="248" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">WebSocket /</text>
+  <text x="120" y="264" fill="var(--text-muted)" font-size="8.8" text-anchor="middle">WebRTC 接入</text>
+  <text x="120" y="286" fill="var(--color-primary-stroke)" font-size="8.4" text-anchor="middle">双路同步消费</text>
+
+  <!-- Path 1: Full-Duplex Decision Model -->
+  <rect x="236" y="112" width="320" height="122" rx="10" fill="var(--mask)"/>
+  <rect x="236" y="112" width="320" height="122" rx="10" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.6"/>
+  <text x="396" y="133" fill="var(--color-accent-stroke)" font-size="10.8" font-weight="700" text-anchor="middle">① 全双工话权决策模型（Audio Enc + LLM）</text>
+  <text x="396" y="153" fill="var(--text)" font-size="9.2" text-anchor="middle">策略：a_t = π(连续音频 o_≤t, 历史 h_≤t, 系统态 s_t)</text>
+  <text x="396" y="172" fill="var(--text)" font-size="9" text-anchor="middle">动作：继续听 · 开说 · 停播 · 恢复（区分停播 ≠ 必须答）</text>
+  <text x="396" y="192" fill="var(--color-secondary-stroke)" font-size="8.8" font-weight="700" text-anchor="middle">★ FDB 1.5：背景人声误答 73%→13% · 旁人谈话误答 3%</text>
+  <text x="396" y="212" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">多人对话整局过关率：3.0 的 8% 暴涨至 3.1 的 96%！</text>
+
+  <!-- Path 2: Speech-to-Text Content Model -->
+  <rect x="236" y="272" width="320" height="124" rx="10" fill="var(--mask)"/>
+  <rect x="236" y="272" width="320" height="124" rx="10" fill="var(--color-highlight-fill)" stroke="var(--color-highlight-stroke)" stroke-width="1.6"/>
+  <text x="396" y="293" fill="var(--color-highlight-stroke)" font-size="10.8" font-weight="700" text-anchor="middle">② Speech-to-Text 内容与工具模型（同构）</text>
+  <text x="396" y="313" fill="var(--text)" font-size="9.2" text-anchor="middle">职责：生成口语回复、做检索/工具决策、调前报进度</text>
+  <text x="396" y="332" fill="var(--text)" font-size="9" text-anchor="middle">• 语音条件化工具：专门练口述数字、同音词与否定纠正</text>
+  <text x="396" y="351" fill="var(--color-secondary-stroke)" font-size="8.8" font-weight="700" text-anchor="middle">★ FDB 3.0：工具选择 93.7% · 抢话误错 11.1%</text>
+  <text x="396" y="371" fill="var(--text-muted)" font-size="8.5" text-anchor="middle">多轮中文安全攻击成功率：3.0 的 80.5% 降至 26.0%</text>
+
+  <!-- Context-Aware Voice Renderer -->
+  <rect x="606" y="176" width="212" height="156" rx="10" fill="var(--mask)"/>
+  <rect x="606" y="176" width="212" height="156" rx="10" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.6"/>
+  <text x="712" y="199" fill="var(--color-secondary-stroke)" font-size="10.6" font-weight="700" text-anchor="middle">上下文感知语音渲染器</text>
+  <line x1="622" y1="208" x2="802" y2="208" stroke="var(--color-secondary-stroke)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="712" y="229" fill="var(--text)" font-size="9" text-anchor="middle">输入：回复文本 + 对话历史</text>
+  <text x="712" y="247" fill="var(--text)" font-size="9" text-anchor="middle">+ 音色/情绪线索 + 声学上下文</text>
+  <text x="712" y="271" fill="var(--color-accent-stroke)" font-size="8.8" font-weight="700" text-anchor="middle">↑ 受 ① 话权策略精确门控</text>
+  <text x="712" y="290" fill="var(--text)" font-size="9" text-anchor="middle">随时起播 / 立刻停播 / 无缝恢复</text>
+  <text x="712" y="314" fill="var(--color-secondary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">🔊 流式人声输出</text>
+
+  <!-- Right Subpanel A2: 4-Pillar Training Flywheel (x=838..1426, y=112..396) -->
+  <rect x="838" y="112" width="588" height="284" rx="11" fill="var(--mask)"/>
+  <rect x="838" y="112" width="588" height="284" rx="11" fill="var(--color-tertiary-fill)" fill-opacity="0.35" stroke="var(--color-tertiary-stroke)" stroke-width="1.4"/>
+  <text x="856" y="135" fill="var(--color-tertiary-stroke)" font-size="11.2" font-weight="700">为什么 3.1 比 3.0 可靠得多？——四步「听·想·做·说」训练飞轮</text>
+
+  <rect x="854" y="148" width="556" height="52" rx="7" fill="var(--bg)" fill-opacity="0.62" stroke="var(--color-primary-stroke)" stroke-opacity="0.55" stroke-width="1"/>
+  <text x="868" y="168" fill="var(--color-primary-stroke)" font-size="9.6" font-weight="700">1. Core-Cocktail SFT + 音频参考多教师在策略蒸馏（M²-OPD）</text>
+  <text x="868" y="187" fill="var(--text)" font-size="8.8">把音频推理对齐强纯文本教师 logits，且在蒸馏时显式保留真实音频线索，防止丢听觉信息</text>
+
+  <rect x="854" y="209" width="556" height="62" rx="7" fill="var(--bg)" fill-opacity="0.62" stroke="var(--color-connector-stroke)" stroke-opacity="0.65" stroke-width="1"/>
+  <text x="868" y="229" fill="var(--color-connector-stroke)" font-size="9.6" font-weight="700">2. 自演化可执行环境 + 三级 GRPO 工具强化学习</text>
+  <text x="868" y="247" fill="var(--text)" font-size="8.8">在真沙箱跑完整多轮 rollout，按「对话级终态 + 里程碑级进度 + 轮次级参数/查询质量」给分；</text>
+  <text x="868" y="263" fill="var(--text-muted)" font-size="8.5">根据失败轨迹自动演化更难环境，并专门训练「调工具前先口头报进度」与精准拒搜</text>
+
+  <rect x="854" y="280" width="556" height="52" rx="7" fill="var(--bg)" fill-opacity="0.62" stroke="var(--color-accent-stroke)" stroke-opacity="0.6" stroke-width="1"/>
+  <text x="868" y="300" fill="var(--color-accent-stroke)" font-size="9.6" font-weight="700">3. 三维对话策略对齐（Whether 边界 · When 话权 · How 拟人共情）</text>
+  <text x="868" y="319" fill="var(--text)" font-size="8.8">优先遵守当前会话临时约定（如“等我说完再答”）；从犹豫/哭泣声学线索做克制共情</text>
+
+  <rect x="854" y="341" width="556" height="42" rx="7" fill="var(--color-alert-fill)" fill-opacity="0.45" stroke="var(--color-alert-stroke)" stroke-opacity="0.65" stroke-width="1"/>
+  <text x="868" y="366" fill="var(--text)" font-size="8.8"><tspan fill="var(--color-alert-stroke)" font-weight="700">⚠ 开源边界</tspan>：3.1 模型本体与权重闭源（阿里云 API 提供），但论文公开完整策略设计；编排层见下方开源框架！</text>
+
+  <!-- ==================== BOTTOM PANEL B: QWEN-AUDIO-AGENT (OPEN SOURCE) ==================== -->
+  <rect x="36" y="442" width="1408" height="378" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-secondary-stroke)" stroke-opacity="0.65" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="54" y="464" fill="var(--color-secondary-stroke)" font-size="12.5" font-weight="700">B. Qwen-Audio-Agent（arXiv:2609.25195 · GitHub 全开源）：解耦「对话打断」与「后台任务」的通用运行时</text>
+
+  <!-- Left B1: Foreground - Runtime - Backend Architecture (x=54..858, y=482..804) -->
+  <!-- Connectors in B1 -->
+  <line x1="274" y1="564" x2="314" y2="564" stroke="var(--color-primary-stroke)" stroke-width="2" marker-end="url(#arrow-primary)"/>
+  <line x1="316" y1="600" x2="276" y2="600" stroke="var(--color-secondary-stroke)" stroke-width="2" marker-end="url(#arrow-secondary)"/>
+  <line x1="594" y1="564" x2="634" y2="564" stroke="var(--color-connector-stroke)" stroke-width="2" marker-end="url(#arrow-connector)"/>
+  <line x1="636" y1="600" x2="596" y2="600" stroke="var(--color-tertiary-stroke)" stroke-width="2" marker-end="url(#arrow-tertiary)"/>
+  <!-- Bottom bar arrows -->
+  <line x1="454" y1="712" x2="454" y2="690" stroke="var(--color-accent-stroke)" stroke-width="1.8" marker-end="url(#arrow-accent)"/>
+
+  <!-- Frontend Agent -->
+  <rect x="54" y="486" width="220" height="202" rx="10" fill="var(--mask)"/>
+  <rect x="54" y="486" width="220" height="202" rx="10" fill="var(--color-primary-fill)" stroke="var(--color-primary-stroke)" stroke-width="1.6"/>
+  <text x="164" y="509" fill="var(--color-primary-stroke)" font-size="10.8" font-weight="700" text-anchor="middle">Frontend Agent（前台）</text>
+  <text x="164" y="527" fill="var(--text-muted)" font-size="8.4" text-anchor="middle">跨厂商适配器（Qwen/GPT/Gemini）</text>
+  <line x1="68" y1="536" x2="260" y2="536" stroke="var(--color-primary-stroke)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="68" y="556" fill="var(--text)" font-size="9">• 维持实时全双工语音对话</text>
+  <text x="68" y="576" fill="var(--color-secondary-stroke)" font-size="9" font-weight="700">• 简单短操作 → 前台直调!</text>
+  <text x="78" y="593" fill="var(--text-muted)" font-size="8.4">（如调空调/导航，~1.59 s）</text>
+  <text x="68" y="614" fill="var(--color-connector-stroke)" font-size="9" font-weight="700">• 复杂多步 → spawn_thinking</text>
+  <text x="78" y="631" fill="var(--text-muted)" font-size="8.4">提交自包含目标 + 约束给后台</text>
+  <text x="68" y="652" fill="var(--text)" font-size="9">• 后台在跑时照常闲聊或查进度</text>
+  <text x="68" y="672" fill="var(--text)" font-size="9">• 帮后台向用户要授权/缺省参数</text>
+
+  <!-- Orchestration Runtime -->
+  <rect x="316" y="486" width="278" height="202" rx="10" fill="var(--mask)"/>
+  <rect x="316" y="486" width="278" height="202" rx="10" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.8"/>
+  <text x="455" y="509" fill="var(--color-secondary-stroke)" font-size="11" font-weight="700" text-anchor="middle">Orchestration Runtime（编排核）</text>
+  <text x="455" y="527" fill="var(--text-muted)" font-size="8.4" text-anchor="middle">开源核心：github.com/QwenAudio/qwen-audio-agent</text>
+  <line x1="330" y1="536" x2="580" y2="536" stroke="var(--color-secondary-stroke)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="330" y="556" fill="var(--text)" font-size="9">• <tspan fill="var(--color-accent-stroke)" font-weight="700">任务状态机</tspan>：queued → running →</text>
+  <text x="342" y="572" fill="var(--text-muted)" font-size="8.5">completed / failed / cancelled（带 task_id）</text>
+  <text x="330" y="594" fill="var(--color-secondary-stroke)" font-size="9" font-weight="700">• 解耦 ①：语音打断 ≠ 取消后台任务!</text>
+  <text x="342" y="610" fill="var(--text-muted)" font-size="8.4">插话只停播，显式指令才转发取消后台</text>
+  <text x="330" y="632" fill="var(--color-secondary-stroke)" font-size="9" font-weight="700">• 解耦 ②：执行完成 ≠ 立刻插嘴播报!</text>
+  <text x="342" y="648" fill="var(--text-muted)" font-size="8.4">用户正说话时先暂存结果、同窗合并，挑空档播</text>
+  <text x="330" y="670" fill="var(--text)" font-size="8.8">• 投递失败可重试，无需重跑已完成的后台任务</text>
+
+  <!-- Backend Agent -->
+  <rect x="636" y="486" width="222" height="202" rx="10" fill="var(--mask)"/>
+  <rect x="636" y="486" width="222" height="202" rx="10" fill="var(--color-tertiary-fill)" stroke="var(--color-tertiary-stroke)" stroke-width="1.6"/>
+  <text x="747" y="509" fill="var(--color-tertiary-stroke)" font-size="10.8" font-weight="700" text-anchor="middle">Backend Agent（后台）</text>
+  <text x="747" y="527" fill="var(--text-muted)" font-size="8.4" text-anchor="middle">ACP / A2A / 自定义协议热插拔</text>
+  <line x1="650" y1="536" x2="844" y2="536" stroke="var(--color-tertiary-stroke)" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="650" y="556" fill="var(--text)" font-size="9">• 独立上下文 + 独立工作区</text>
+  <text x="650" y="576" fill="var(--text)" font-size="9">• 多步工具链 / 改代码 / 购物</text>
+  <text x="650" y="596" fill="var(--text)" font-size="9">• 需确认时发「挂起授权请求」</text>
+  <text x="660" y="613" fill="var(--text-muted)" font-size="8.4">（Preview-and-Commit 交易）</text>
+  <text x="650" y="634" fill="var(--text)" font-size="9">• 返回摘要 + 可验证产物链接</text>
+  <text x="650" y="654" fill="var(--text)" font-size="9">• 实测默认搭配 qwen3.8-max</text>
+  <text x="650" y="674" fill="var(--text-muted)" font-size="8.4">声明支持的取消/追问控制能力</text>
+
+  <!-- Unified Environment Events + Revision Memory Bottom Bar in B1 -->
+  <rect x="54" y="714" width="804" height="88" rx="9" fill="var(--mask)"/>
+  <rect x="54" y="714" width="804" height="88" rx="9" fill="var(--color-accent-fill)" fill-opacity="0.45" stroke="var(--color-accent-stroke)" stroke-width="1.3"/>
+  <text x="72" y="735" fill="var(--color-accent-stroke)" font-size="10.2" font-weight="700">🌐 统一环境事件协议 + 带 Revision 校验的跨会话记忆（彻底根治 NVIDIA 路线 B 的「状态漂移」！）</text>
+  <text x="72" y="756" fill="var(--text)" font-size="9">• <tspan font-weight="700">统一事件</tspan>：用户在车机屏幕点改目的地/改文件 → 自动按策略「静默入上下文 / 预约回复 / 打断播报」，前后台共用同一业务状态；</text>
+  <text x="72" y="775" fill="var(--text)" font-size="9">• <tspan font-weight="700">记忆优先级</tspan>：当前口头指令 &gt; 显式偏好 &gt; 跨会话推断偏好；<tspan fill="var(--color-secondary-stroke)" font-weight="700">带 revision 检查防迟到后台更新覆写用户最新纠正</tspan>。</text>
+  <text x="72" y="793" fill="var(--text-muted)" font-size="8.4">已落地三大场景：桌面办公编程（workspace 产物）、智能座舱（车控直调 + 购物调研委派）、语音客服（先预览再确认提交）。</text>
+
+  <!-- Right B2: Cockpit 134-Case Benchmark Bar Chart (x=878..1426, y=486..802) -->
+  <rect x="878" y="486" width="548" height="316" rx="11" fill="var(--mask)"/>
+  <rect x="878" y="486" width="548" height="316" rx="11" fill="var(--bg)" fill-opacity="0.65" stroke="var(--color-primary-stroke)" stroke-opacity="0.55" stroke-width="1.4"/>
+  <text x="896" y="510" fill="var(--text)" font-size="11.2" font-weight="700">实测铁证：智能座舱 134 用例（41 工具 · 86 短 + 48 多步）</text>
+  <text x="896" y="528" fill="var(--text-muted)" font-size="8.8">前台 Qwen-Audio-3.0-RT-Plus + 后台 qwen3.8-max：混合动态路由完胜「全直调」与「全委派」！</text>
+
+  <!-- Sub-chart 1: Task Success Rate (%) -->
+  <text x="896" y="556" fill="var(--color-secondary-stroke)" font-size="9.6" font-weight="700">① 任务总成功率（% ↑）</text>
+
+  <text x="896" y="579" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700">混合动态路由</text>
+  <rect x="996" y="567" width="276" height="16" rx="4" fill="var(--color-secondary-stroke)"/>
+  <text x="1280" y="579" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700">91.04% (84短+38多步)</text>
+
+  <text x="896" y="603" fill="var(--text-muted)" font-size="9.2">纯文本后端基线</text>
+  <rect x="996" y="591" width="273" height="16" rx="4" fill="var(--color-neutral-stroke)"/>
+  <text x="1277" y="603" fill="var(--text-muted)" font-size="9.2">90.30%</text>
+
+  <text x="896" y="627" fill="var(--text)" font-size="9.2">语音全委派后台</text>
+  <rect x="996" y="615" width="244" height="16" rx="4" fill="var(--color-tertiary-stroke)"/>
+  <text x="1248" y="627" fill="var(--text)" font-size="9.2">80.60% (短任务掉至71)</text>
+
+  <text x="896" y="651" fill="var(--text)" font-size="9.2">语音全前台直调</text>
+  <rect x="996" y="639" width="219" height="16" rx="4" fill="var(--color-alert-stroke)"/>
+  <text x="1223" y="651" fill="var(--color-alert-stroke)" font-size="9.2">72.39% (多步仅14/48!)</text>
+
+  <line x1="896" y1="668" x2="1408" y2="668" stroke="var(--bg-grid)" stroke-width="1"/>
+
+  <!-- Sub-chart 2: Mean Execution Latency (s) -->
+  <text x="896" y="689" fill="var(--color-primary-stroke)" font-size="9.6" font-weight="700">② 匹配成功轮次平均执行耗时（s ↓ · 80 轮）</text>
+
+  <text x="896" y="713" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700">混合动态路由</text>
+  <rect x="996" y="701" width="180" height="15" rx="4" fill="var(--color-secondary-stroke)"/>
+  <text x="1184" y="713" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700">4.73 s（短 1.59 s / 多步 43.4 s）</text>
+
+  <text x="896" y="736" fill="var(--text-muted)" font-size="9.2">纯文本后端基线</text>
+  <rect x="996" y="724" width="212" height="15" rx="4" fill="var(--color-neutral-stroke)"/>
+  <text x="1216" y="736" fill="var(--text-muted)" font-size="9">5.57 s（短 3.15 s / 多步 35.4 s）</text>
+
+  <text x="896" y="759" fill="var(--text)" font-size="9.2">语音全前台直调</text>
+  <rect x="996" y="747" width="246" height="15" rx="4" fill="var(--color-alert-stroke)"/>
+  <text x="1250" y="759" fill="var(--text)" font-size="9">6.46 s（短 1.49 s / 多步 67.7 s）</text>
+
+  <text x="896" y="782" fill="var(--text)" font-size="9.2">语音全委派后台</text>
+  <rect x="996" y="770" width="260" height="15" rx="4" fill="var(--color-tertiary-stroke)"/>
+  <text x="1264" y="782" fill="var(--text)" font-size="9">6.85 s（短 4.27 s / 多步 38.7 s）</text>
+</svg>
