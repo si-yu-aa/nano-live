@@ -210,12 +210,12 @@
   <text x="902" y="467" fill="var(--text)" font-size="9.4">预训练语料/双轨重叠构造/Loss 权重/RL 算法、前后台上下文序列化、</text>
   <text x="902" y="484" fill="var(--text)" font-size="9.4">口头打断时后台是否自动取消、迟到结果如何按 revision 丢弃</text>
 
-  <!-- Card 3: Actionable Takeaway for nano-live v2 (Amber) -->
+  <!-- Card 3: Engineering Takeaways for 200ms Full-Duplex Systems (Amber) -->
   <rect x="874" y="522" width="512" height="116" rx="10" fill="var(--mask)"/>
   <rect x="874" y="522" width="512" height="116" rx="10" fill="var(--color-accent-fill)" stroke="var(--color-accent-stroke)" stroke-width="1.5"/>
-  <text x="890" y="544" fill="var(--color-accent-stroke)" font-size="11" font-weight="700">💡 对 nano-live v2 的最直接落地启示</text>
-  <text x="890" y="566" fill="var(--text)" font-size="9.6">• 直接复用现有轻量前端（STFT/Mel + 2 层 Conv1d），天然契合早融合！</text>
-  <text x="890" y="585" fill="var(--text)" font-size="9.6">• 拆掉 run() 整轮屏障 → 5 Hz step()（每 200 ms = 10 输入嵌入 + 10 帧槽）</text>
-  <text x="890" y="604" fill="var(--text)" font-size="9.6">• 用 playback_epoch + task revision 把「停播 / 历史提交 / 杀后台」彻底解耦</text>
-  <text x="890" y="623" fill="var(--text-muted)" font-size="9">• 用预分配游标 KV 替代每次 torch.cat，并保留绝对时间位置防滑窗倒退</text>
+  <text x="890" y="544" fill="var(--color-accent-stroke)" font-size="11" font-weight="700">💡 构建 200 ms 全双工交互系统的 4 条工程启示</text>
+  <text x="890" y="566" fill="var(--text)" font-size="9.6">• 前端去重：用轻量早融合（dMel / Patch）直入主干，省掉重型串行编码器</text>
+  <text x="890" y="585" fill="var(--text)" font-size="9.6">• 时钟重塑：拆掉整轮屏障，改为 5 Hz（200 ms）单写者增量微轮次调度</text>
+  <text x="890" y="604" fill="var(--text)" font-size="9.6">• 解耦取消：用 playback_epoch + task revision 彻底分离停播、对账与杀后台</text>
+  <text x="890" y="623" fill="var(--text-muted)" font-size="9">• 常驻推理：以预分配会话 KV 池替代重算/拷贝，并保留单调绝对位置防倒退</text>
 </svg>

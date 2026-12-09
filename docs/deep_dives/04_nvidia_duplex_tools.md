@@ -1,6 +1,6 @@
 # 04. NVIDIA 全双工工具调用双路线：VoiceChat-11B & Frontend-Backend
 
-[← 上一篇：03 Thinking Machines](03_thinking_machines.md) · [← 深度拆解总览](README.md) · [中文首页](../../README_CN.md) · [下一篇：05 Qwen-Omni & DuplexOmni →](05_qwen_omni_and_duplexomni.md)
+[← 上一篇：03 Thinking Machines](03_thinking_machines.md) · [← 深度拆解总览](README.md) · [下一篇：05 Qwen-Omni & DuplexOmni →](05_qwen_omni_and_duplexomni.md)
 
 > **30 秒用一句话听懂这一篇在讲什么**  
 > 平时语音聊天时，AI 每 80 ms 吐一个词、立刻念出声，反应飞快。但只要你突然说一句——**“帮我查一下明天北京飞上海最便宜的直飞航班”**——语音模型立刻会撞上两堵墙：  
@@ -216,20 +216,3 @@ NVIDIA 在论文 §7 里很坦诚地写着：**工具执行期间不支持打断
 ### 一句话工程选型指南
 - **选路线 A（单模型双头）**：如果你的场景只有 **≤5 个简单接口**（比如控智能家居、查天气、设闹钟），追求**单卡本地部署、极简运维和最丝滑的日常打断手感**，选 A；
 - **选路线 B（前后台解耦）**：如果你的场景需要**复杂多参数、多步串联 API、且希望随时把后端升级成最强大模型**，必须选 B——但要做好心理准备接受 **~3 秒首答延迟**，并自己写一套前后台状态同步机制！
-
----
-
-## 6. 对 `nano-live` 的直接借鉴与代码对照
-
-读完 NVIDIA 这两篇工业级论文，反而能看清我们自己的 **`nano-live`** 已经做对了一件极难的事——**工具等待期真正保留了“显式打断接管权”**（[`nanolive/stream_infer.py#L96-L286`](../../nanolive/stream_infer.py#L96-L286)）：
-
-- 在 `nano-live` 里，工具协程、`<think>` 静默思考和 `_play()` 播放器彼此独立；只要调用方触发 `interrupt(source)`，调度器就能立刻唤醒等待、取消 `pending` 工具任务、清掉未播音频，直接把新问题写进同一个 KV Cache——避开了路线 A 的等待锁死和路线 B 的强制静音！
-- *诚实边界*：当前 `nano-live` 的 `run()` 仍先收完初始输入段、demo 默认用引导词跑通协议，且外部副作用撤销仍依赖工具协程配合响应 `CancelledError`。
-
-### 吸收 NVIDIA 双路线的三步务实升级清单
-
-| 优先级 | 对应 `nano-live` 代码 | 从 NVIDIA 踩过的坑里直接吸收的改动 |
-| :---: | :--- | :--- |
-| **P0（防串包）** | [`stream_infer.py#L204-L238`](../../nanolive/stream_infer.py#L204-L238) | **给每笔工具调用绑定 `call_id` + 轮次代号 `turn_epoch`**：彻底根治路线 A FIFO 不核对 `call_id` 的串包隐患，也防止路线 B 的前后台状态漂移；打断时先递增代号作废旧结果并切播，再异步收尾取消旧任务 |
-| **P1（提速不断耳）** | [`stream_infer.py#L67-L230`](../../nanolive/stream_infer.py#L67-L230) | **吸收路线 A 的“脱离节拍全速跑”，但不丢麦克风**：`nano-live` 的 `<async_call>` 已经全速吐调用、`<tool_result>` 已整段 `_prefill()`；下一步增加 JSON 语法约束，并把很长的返回结果改成**每段提交前检查 `turn_epoch`、可让出事件循环的分段 prefill** |
-| **P2（未来演进）** | [`model.py#L140-L235`](../../nanolive/model.py#L140-L235) | **何时再加独立 `Function Head`？** 等 `nano-live` 升级到 80 ms / 200 ms 真全双工、需要**同一拍边说安抚语边吐参数**时，再在共享主干上挂出独立 `function_head`，直接照抄路线 A 的 **高稀疏权重比（213:1）+ 结果正文屏蔽 Loss** 配方 |

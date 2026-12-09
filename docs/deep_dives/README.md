@@ -1,10 +1,8 @@
 # Live Models 标志性工作深度拆解（2024–2026）
 
-[← 返回中文首页](../../README_CN.md) · [English Home](../../README.md) · [第 3 课：异步思考与训练](../03_async_live_and_training.md)
-
 > **为什么要单开这个专栏？**  
 > 实时多模态交互模型（Live Models）在 2024–2026 年迅速分化出了截然不同的技术路线。泛泛的综述很难看清“每 80 ms、200 ms、480 ms、1000 ms 到底怎么切时钟”、“源码里停播和取消后台有没有真解耦”、“为什么同样是全双工，有的能边写代码边说，有的却连工具等待期都不能打断”。  
-> 本专栏将 **6 个最具代表性的技术派系**逐篇做**源码与论文级解剖**——所有结论均直接核对 arXiv 原文、官方技术报告与固定提交的公开推理代码（核验截至 **2026-12-03**），明确区分 `[已从论文/源码证实]` 与 `[未公开]` 边界，并给出对 `nano-live` 的直接架构启发。
+> 本专栏将 **6 个最具代表性的技术派系**逐篇做**源码与论文级解剖**——所有结论均直接核对 arXiv 原文、官方技术报告与固定提交的公开推理代码（核验截至 **2026-12-03**），明确区分 `[已从论文/源码证实]` 与 `[未公开]` 边界。
 
 ---
 
@@ -33,13 +31,12 @@
 | **NVIDIA VoiceChat-11B** | **80 ms**（帧同步） | 600M FastConformer + 侧路 RNN-T | 31 级 RVQ（VoiceChat-TTS 12.5 Hz） | 常规对话原生全双工；**工具执行期不可 barge-in** | 独立 `Function Head` + `fast-decode`/`fast-inject` + 预配置 ack | 权重 + `NeMo-Speech.cpp` 开源 |
 | **NVIDIA Frontend-Backend** | **80 ms**（前台） | 600M Parakeet + Duplex STT | VoiceChat-TTS（显式停播符） | 常规对话全双工；工具期强制前台静音 | `<tc_bos>` 过渡 → **LangGraph 后端** → `<pf_bos>` 预填复述 | 仅论文公开 |
 | **DuplexOmni (基于 Qwen3-Omni)** | **480 ms**（S1 切片） | AuT 12.5 Hz + SigLIP2 | 16 级 RVQ + MTP + 因果 `Code2Wav` | **分路控制**：`[STOP]` 停播、`[WAIT]` 停 S2（源码缺 epoch） | **独立可插拔 S2** 流式推送短句入 `from_s2` | S1 权重 + 服务代码 + 28.7 GB 数据分片开源 |
-| **`nano-live`（本仓库 Stage 1）** | **轮次输入 + 单步事件检查点** | 因果 log-Mel + 2 层 `Conv1d`（轻量早融合） | 4 码本 RVQ + Depth + `0/1/2/3` Delay | 外部 `interrupt()` 协作取消工具 + 清内部队列 + 保留 KV | 单模型 `<ack>` + 非阻塞 `asyncio.Task` + 静默 `<think>` + `<tool_result>` 预填 | 100% 开源（~1,157 行单卡 4090 可复现） |
 
 ---
 
-## 写给架构师的 5 条跨论文硬结论
+## 写给架构师的 4 条跨论文硬结论
 
-把这 6 篇拆解的源码和消融表放在一起横向比对，有 5 条经得起检验的工程结论：
+把这 6 篇拆解的源码和消融表放在一起横向比对，有 4 条经得起检验的工程结论：
 
 1. **时钟周期决定能力上限，没有免费午餐**：
    - `80 ms` 平行流（Moshi / VoiceChat）拥有最低的声学延迟与最自然的重叠附和，但很难塞进高带宽视频与长篇思考/代码；
@@ -51,7 +48,3 @@
    - 对比 MoshiRAG（ARC 压缩向量加法）与 Context Spanning（原始文本 `<sos>…<eos>` 在线 Chunked Prefill），在 GSM8K 多步算术上口播正确率差距高达 **24.2 个百分点**（67.4% vs 43.2%）；代价是必须严控单次 prefill 长度（> 400–600 token 就会撑爆 80 ms 帧预算）。
 4. **“停播音频”与“取消后台任务”必须独立控制，且双方都必须带单调代次（Epoch）**：
    - 逐行审计开源代码暴露出惊人一致的工程暗坑：MiniCPM-o 4.5 前端 Force Listen 缺代次会播迟到旧包；DuplexOmni 同片 `[STOP]` + `tts` 复开闸门且 `[WAIT]` 不清残留短句队列；NVIDIA `NeMo-Speech.cpp` 工具 FIFO 不核对 `call_id` 且无 `response.cancel`。**在实时系统里，任何跨协程/跨网络的音频帧与工具结果，没有 `playback_epoch` / `task_epoch` 校验就一定会出现串音与过期污染。**
-5. **从 `nano-live` Stage 1 演进到下一代真全双工（v2）的最短路径**：
-   - 先在现有单骨干上补齐 **双代次解耦取消**（停播 ≠ 杀后台）与 **MoshiRAG 式 `lead` 垫话**；
-   - 再把 `LiveSession.run()` 的整轮输入屏障改造成 **200 ms / 500 ms 固定周期 `step()` 循环**，让插话从外部 `interrupt()` 演进为模型原生感知；
-   - 最后将 `mock_tool` 协程升级为独立流式 **Background Model**，完成向 Thinking Machines / DuplexOmni 同源范式的跃迁。

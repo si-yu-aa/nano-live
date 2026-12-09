@@ -1,6 +1,6 @@
 # 02. OpenBMB MiniCPM-o 家族（2.6 → 4.5）& LWS：1 秒周期时间片 TDM 派
 
-[← 上一篇：01 Moshi & PersonaPlex](01_moshi_and_personaplex.md) · [← 深度拆解总览](README.md) · [中文首页](../../README_CN.md) · [下一篇：03 Thinking Machines →](03_thinking_machines.md)
+[← 上一篇：01 Moshi & PersonaPlex](01_moshi_and_personaplex.md) · [← 深度拆解总览](README.md) · [下一篇：03 Thinking Machines →](03_thinking_machines.md)
 
 > **30 秒看懂这一派在干什么**  
 > 上一篇的 Moshi 把一切压成 **80 ms 等拍平行流**，语音快到 200 ms，但只要**加上摄像头看视频**或**想写大段代码/长思考**，80 ms 节拍就会立刻崩溃。  
@@ -379,17 +379,3 @@ Speaking Unit（模型开口答，边说边写）：
 
 > **顺带预告：下一篇 Thinking Machines（第 03 篇）怎么破局？**  
 > 本篇 Table 1 刚证明：把通用单骨干硬切到 200 ms 会让 MMLU 和指令遵循断崖崩塌。那为什么 **Thinking Machines** 却敢把周期压到 **200 ms Micro-Turns**，同时既能看视频、又能保住强推理与工具调用？秘诀在于它把 **Encoder-Free 极轻交互前台（只管 200 ms 反应）** 和 **异步委派的强推理 Background Model** 彻底拆成了双模型！详见 [第 03 篇深度拆解](03_thinking_machines.md)。
-
----
-
-## 7. 对 `nano-live` 的直接借鉴与代码对照
-
-MiniCPM-o 4.5 + LWS 这条路线对 `nano-live` 的工程改造最具直接参考价值——**不用换 7B 大模型，就可以在当前 21M 底座上先跑通“1 s / 0.5 s 周期切片 + 防播音超前 + 边说边写 + 显式代际取消”**：
-
-| `nano-live` 模块 | 当前实现现状 | 吸收 1 s TDM + LWS 三通道的关键改动 |
-| :--- | :--- | :--- |
-| **协议词表**（[`protocol.py#L7-L78`](../../nanolive/protocol.py#L7-L78)） | UTF-8 字节 `0–255` + 19 个轮内控制符（`256–274`），无周期片边界 | 末尾追加 `<unit>`/`</unit>`、`<\|listen\|>`/`<\|speak\|>`、`<\|chunk_eos\|>` 与独立的 `listen_write / reply_write`；**UTF-8 解码器必须跨 unit 保留未完结的多字节汉字状态**，否则汉字切在 1 s 边界会出乱码（`U+FFFD`） |
-| **音频前端与 KV**（[`model.py#L33-L137`](../../nanolive/model.py#L33-L137)） | 现有 Mel + 4× 降采样 Adapter 产出 **50 embedding/s**，KV 按 `torch.cat` 累加 | 直接复用 50 embedding/s 接口：1 s = `[B, 50, 384]`、0.5 s = `[B, 25, 384]`；若做长会话整 unit 淘汰，需维护**单调递增的绝对 RoPE 位置**（绝不能在裁短 cache 后让 RoPE 位置倒退） |
-| **持续采集与配速**（[`stream_infer.py#L78-L156`](../../nanolive/stream_infer.py#L78-L156)） | `run()` 阻塞等完整个 `_feed_audio()` 才进 `_generate()` | 改为常驻采集协程 + 有界 PCM 环（按样本重分桶并保留 80 ms→1000 ms 余数）；单写者协程每周期执行 `<unit> → 音频 → mailbox 里已完成的工具结果 → 决策/输出 → </unit>`；用 `available_frames = floor(max(0, Δ_ms - queued_ms)/20)` 轻量模拟 TAIL 防止口述超前播放队列 |
-| **工具取消与防旧包**（[`stream_infer.py#L196-L286`](../../nanolive/stream_infer.py#L196-L286)） | 工具挂起时会卡在 `_wake.wait()`；打断时虽取消任务，但缺少全局代际过滤 | **补齐 4.5 源码暴露的短板**：工具挂起期间照常消费后续 `<unit>`；为每次打断递增单调 `cancel_epoch`，同时丢弃过期的晚到工具结果与在途旧 PCM（并向真实播放器发送显式停止句柄） |
-| **500 ms 缩短验收门槛**（[`dataset.py#L170-L215`](../../nanolive/dataset.py#L170-L215)） | 现有数据按整轮构造，demo 默认 fixture 引导文字 | 必须同步把训练数据切成等周期 unit 并做 `--free` 自由解码评测；仅当本地 **P95 单片耗时稳定低于 500 ms、播音积压不增长、且接话与写说质量不退化** 时，才从 1.0 s 缩到 0.5 s |

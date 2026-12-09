@@ -1,6 +1,6 @@
 # 01. Kyutai Moshi & NVIDIA PersonaPlex：80 ms 平行多流全双工派
 
-[← 深度拆解总览](README.md) · [中文首页](../../README_CN.md) · [下一篇：02 MiniCPM-o & LWS →](02_minicpm_o_and_lws.md)
+[← 深度拆解总览](README.md) · [下一篇：02 MiniCPM-o & LWS →](02_minicpm_o_and_lws.md)
 
 > **30 秒看懂这一派在干什么**  
 > 传统语音助手像**对讲机**：你说话 → 裁判（VAD）听见静音猜你说完了 → 转文字 → 大模型想完 → 念出来。只要你停顿半秒想词、顺口“嗯”一声、或者中途插话，对讲机立刻卡壳。  
@@ -309,16 +309,3 @@ $$
 
 > **顺带预告：Moshi 和后续 Thinking Machines（第 03 篇）的根本分叉在哪？**  
 > 表面看都在做极低延迟语音对话，实际在三个底层决定上完全分道扬镳：① **序列组织**：Moshi 每 80 ms 把 17 路强压成 1 个向量等拍推进，Thinking Machines 用 **200 ms Micro-Turns** 把用户音频、控制符与输出拼成一条变长扁平序列；② **声音建模**：Moshi 依赖冻结编解码器 Mimi（离散码本）+ 独立 Depth 头，Thinking Machines 走 **Encoder-Free** 连续音频直入主干 + 连续 Flow Head；③ **思考与工具分工**：Moshi 靠 12.5 tok/s 同步文字轨硬扛一切，Thinking Machines 直接拆出前台交互模型 + 异步委派 **Background Model** 做长思考和工具调用。详见 [第 03 篇深度拆解](03_thinking_machines.md)。
-
----
-
-## 7. 对 `nano-live` 的直接借鉴与代码对照
-
-把 Moshi 和我们自己的 `nano-live` 摆在一起看，能非常清楚地看到**已经学到了什么**和**还差哪一步**：
-
-| 模块 | `nano-live` 当前实现 | 若向 Moshi 80 ms 真全双工演进要改什么 |
-| :--- | :--- | :--- |
-| **双轴骨架**（[`model.py#L14-L190`](../../nanolive/model.py#L14-L190)） | **已经对齐！** 12 层 Temporal 主干 + 2 层 `DepthAudioHead` | 保留两级骨架，只需把 Temporal 每步输入改成同时相加「用户音频 + 助手反馈 + 助手文本」 |
-| **错位延迟**（[`protocol.py#L55-L78`](../../nanolive/protocol.py#L55-L78)） | `K=4` 阶梯延迟 `[0,1,2,3]`，按输出字符槽推进并用 3 个 `<audio_tail>` 收尾 | 改成按物理 80 ms 帧推进；对接 Mimi 时换成分组延迟（语义 `d=0` + 声学 `d=1`），静音帧也照常走帧 |
-| **收发时钟**（[`stream_infer.py#L168-L184`](../../nanolive/stream_infer.py#L168-L184)） | `run()` 先等本轮 `_feed_audio()` 收完才进 `_generate()` | **最核心改造**：把收音拆成常驻环形缓冲，由单一 80 ms tick 协程边读用户帧、边吐助手帧 |
-| **硬取消与工具**（[`stream_infer.py#L96-L146`](../../nanolive/stream_infer.py#L96-L146)） | 已有显式 `interrupt()` 协作取消工具 + 清待播队列 | **这是 `nano-live` 比原版 Moshi 更实用的优势**：即使升级成 80 ms 原生全双工，也应保留显式清队列与工具取消，不要退回纯软停播 |

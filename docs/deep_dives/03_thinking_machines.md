@@ -1,6 +1,6 @@
 # 03. Thinking Machines Lab（`TML-Interaction-Small`）：200 ms 微轮次 + 双模型派
 
-[← 上一篇：02 MiniCPM-o & LWS](02_minicpm_o_and_lws.md) · [← 深度拆解总览](README.md) · [中文首页](../../README_CN.md) · [下一篇：04 NVIDIA 双路线 →](04_nvidia_duplex_tools.md)
+[← 上一篇：02 MiniCPM-o & LWS](02_minicpm_o_and_lws.md) · [← 深度拆解总览](README.md) · [下一篇：04 NVIDIA 双路线 →](04_nvidia_duplex_tools.md)
 
 > **30 秒看懂这一派在干什么**  
 > 前两篇暴露了一个经典的“全双工不可能三角”：**Moshi（80 ms 平行流）** 嘴极快（~200 ms），但塞不进摄像头视频也做不了长思考；**MiniCPM-o 4.5（1 秒 TDM）** 能看视频也能端侧跑，但把单模型硬缩到 200 ms 智商就崩了。  
@@ -206,22 +206,3 @@ TML 把内部解法直接开源贡献给了 SGLang（[`sgl-project/sglang#19171`
   1. **模型内控制协议**：200 ms 块内精确控制符表、静默是否占显式 token、训练 Loss 掩码及音文生成先后顺序；
   2. **客户端停播与 KV 对账**：jitter buffer 深度、已生成/已发送/已实播三条游标如何对账，以及被打断后是否回退未播出 KV；
   3. **后台 RPC 与取消传播**：前后台上下文序列化、并发上限、口头打断时后台是否自动取消、以及多步外部动作的撤销与幂等保证。
-
----
-
-## 6. 对 `nano-live` 的直接借鉴与 v2 演进路线
-
-虽然 TML 权重闭源，但它的三大核心抽象——**轻量早融合前端 + 200 ms（5 Hz）微轮次 + 独立异步后台模型与解耦取消**——恰好与 `nano-live` 的极简骨架高度契合！
-
-| `nano-live` 文件 | 当前实现核验 | 向 TML 式「200 ms 微轮次 + 双模型」v2 演进的关键改动 |
-| :--- | :--- | :--- |
-| **声学前端**（[`codec.py#L12-L95`](../../nanolive/codec.py#L12-L95)） | `AudioFrontend`（16 kHz STFT/log-Mel，`n_fft=512, hop=80`，留 432 样本续状态）+ `ToyRVQCodec`（20 ms/帧） | **天生契合 Encoder-Free 早融合！** 保留现有轻量前端，200 ms 块正好取 **`3,200 samples → 40 Mel 帧 → 10 个输入 embedding`**；输出侧 `ToyRVQCodec` 20 ms/帧正好对应 **每 tick 10 个输出帧槽**（跨 tick 维持 delay ring） |
-| **模型与 KV**（[`model.py#L33-L190`](../../nanolive/model.py#L33-L190)） | `AudioAdapter`（2 层 `Conv1d(k=2,s=2)` + MLP）直入共享 Transformer；`KVCache.append()` 每次 `torch.cat` | 借鉴 SGLang `SessionSlot` 思路，用**预分配固定缓冲 + 长度游标**取代每次 `torch.cat` 拷贝，同时维护单调绝对时间位置防长会话滑窗倒退 |
-| **主循环时钟**（[`stream_infer.py#L66-L194`](../../nanolive/stream_infer.py#L66-L194)） | `run()` 先等 `_feed_audio()` 耗尽才进 `_generate()`，存在整轮屏障 | 新建会话级 **5 Hz `step()`** 调度器：采集/推理/播放分离有界队列，单写者独占前台 KV；每 200 ms 消费 $I_n$、有界生成 $O_n$ 并同步采集 $I_{n+1}$（静默填真实静默，掉包标缺失） |
-| **双模型与三层解耦取消**（[`stream_infer.py#L103-L286`](../../nanolive/stream_infer.py#L103-L286)） | 单模型 `<think>` + 工具在段边界可能 `await _wake`；`interrupt()` 把停播与杀后台绑在一起；`history` 仅记 `PAD` | 1. 将 mock tool 升级为独立异步后台（`task_id`、`revision`、结构化对话快照 → 流式 `delta/result`），用户改口递增 `revision` 过滤旧结果；<br>2. 为音频块加 **`playback_epoch`**，把**停播 / 历史提交（已生成·已发送·已实播三游标）/ 后台取消**彻底解耦！ |
-
-### v2 推荐落地顺序（先跑通机制，再做模态消融）
-1. **5 Hz 双向时间轴**：拆掉 `run()` 整轮屏障，验证输入未 EOF 时已有输出、发声期间新输入持续写进 KV；
-2. **话权/文本/声学解耦**：统一训练与推理的 `I_n → O_n → I_{n+1}` 序列，用双轨数据验证停顿、真插话、用户附和与第三方背景声；
-3. **独立异步后台 + 三游标取消**：验证短附和**不误杀**后台任务、真打断立刻清未播 PCM 并递增 `playback_epoch`、改口后旧 `revision` 永不泄漏发声；
-4. **低频视觉与连续声学 A/B**：核心时序验收通过后再加低频图像 `patch + MLP` 验证静音画面主动发声，并独立做 `log-Mel+Conv1d` vs `dMel` 与 `DepthAudioHead` vs `Flow Matching Head` 对照实验。

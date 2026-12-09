@@ -1,6 +1,6 @@
 # 05. Qwen2.5/3-Omni & DuplexOmni：Thinker–Talker 与 S1/S2 快慢脑派
 
-[← 上一篇：04 NVIDIA 双路线](04_nvidia_duplex_tools.md) · [← 深度拆解总览](README.md) · [中文首页](../../README_CN.md) · [下一篇：06 异步思考与检索前沿 →](06_async_thinking_and_rag.md)
+[← 上一篇：04 NVIDIA 双路线](04_nvidia_duplex_tools.md) · [← 深度拆解总览](README.md) · [下一篇：06 异步思考与检索前沿 →](06_async_thinking_and_rag.md)
 
 > **一句话定位**：阿里 **Qwen2.5-Omni → Qwen3-Omni** 把多模态 Thinker–Talker 流水线压缩到单个 80 ms codec 帧即可起播（理论首包 **234 ms**）；**DuplexOmni** 则直接基于 Qwen3-Omni 开源权重，训练出开源界首个完整落地 **「480 ms 全双工 System 1 + 异步可插拔 System 2 慢思考层 + 分路停播/停后台服务端」** 的开放系统。
 
@@ -122,13 +122,3 @@ S2 后台任务          └─ 启动异步流式推理 ──▶ F1 入队 ─
   1. **通用视听与短语 ASR 退化明显**：Daily-Omni 仅 53.8%（远低于 Qwen3.5 的 81.8%），1–5 词短语 WER 高达 25.1%（作者归因于视频数据少、训练语料偏中文），模型卡也坦承存在意外静音问题；
   2. **480 ms 决策粒度**：采集落片相位本身就可能引入 0–480 ms 等待，再加上 S1/Talker/播放节拍，不能拿 506 ms 直接等同于耳边停播延迟；
   3. **部署极重**：35.26B BF16（约 70.5 GB 权重），官方低延迟部署脚本按 **8×H20** 划分 Thinker（4 卡）与 Talker（4 卡 TP=4 + GPU 7 跑 MTP），还要另算 S2 算力。
-
----
-
-## 7. 对 `nano-live` 的直接借鉴与代码对照
-
-| 对照点 | `nano-live` 当前实现 | 可直接吸收的高性价比升级 |
-| :--- | :--- | :--- |
-| **停播 vs 停后台解耦** | [`stream_infer.py#L204-L218`](../../nanolive/stream_infer.py#L204-L218) 触发 `interrupt()` 时 `_stop([*pending, self._player])` **一刀切同时停播并杀掉所有后台工具** | **第一优先级改进**：给播放器和后台工具分别加独立的 `playback_epoch` 与 `task_epoch`，支持 4 种细粒度动作——① 纯附和（两路都保留）、② 只要先闭嘴（只递增 `playback_epoch`）、③ 改了查询条件（只废止旧 `task_epoch`）、④ 彻底换话题（两路同时停），并且彻底规避 DuplexOmni 源码里的无 epoch 晚到串音问题 |
-| **`aborted_think` vs *ghost text*** | [`dataset.py#L89-L135`](../../nanolive/dataset.py#L89-L135) 只构造了“思考途中被字节截断”的样本 | 补充**“正在 `<speak>` 播报途中被打断”**的训练样本：用完整底稿生成对齐音频后按实际停播点裁剪，只有已播部分进入声学监督，未播后缀仅保留作数据构造校验 |
-| **单模型 vs S1/S2 拆分** | [`model.py#L140`](../../nanolive/model.py#L140) 与 [`stream_infer.py#L226`](../../nanolive/stream_infer.py#L226) 用单骨干兼顾发声与 `<think>` | 教学小模型阶段先不必急着拆 35B 双进程，可先在现有单骨干上把**双代次取消 + `on_audio` 外部设备 flush 回调**跑透；需要复杂多步 Agent 推理时再接入独立文本 LLM 作为 S2 |

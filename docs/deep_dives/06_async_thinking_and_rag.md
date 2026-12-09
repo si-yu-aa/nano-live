@@ -1,6 +1,6 @@
 # 06. 异步思考、等待期口播与流式检索前沿（8 篇核心机制联拆）
 
-[← 上一篇：05 Qwen-Omni & DuplexOmni](05_qwen_omni_and_duplexomni.md) · [← 深度拆解总览](README.md) · [中文首页](../../README_CN.md)
+[← 上一篇：05 Qwen-Omni & DuplexOmni](05_qwen_omni_and_duplexomni.md) · [← 深度拆解总览](README.md)
 
 > **一句话定位**：当“慢计算（检索、多步工具、长 CoT）”撞上“不能冷场的实时语音”，2025–2026 年的开放研究摸索出了 **4 条正交的延迟隐藏轴**——① **先开口稳住用户 + 后台异步查**（LUCY / MoshiRAG / Context Spanning）、② **边听边持续刷新候选**（KAME）、③ **趁用户还在说话时偷偷想**（Shih 等 / SHANKS / UPenn）、④ **趁嘴里正在播上一段时偷偷想下一段**（InterRS）。
 
@@ -146,15 +146,3 @@ Thinker 单序列                  │ T₁ │ 生成 A₁ │ T₂ │ 生成 
 - **Shih 等（边听边想）**：五项推理任务平均涨 **+29.1 个百分点**；length-DPO 后句末到开口间隔在 ARC-E 从 **49.2 → 12.0 帧**（六行简单平均从 52.42 → 19.30 帧，约 **63%–70%** 降幅）。
 - **SHANKS**：端到端提前调用可把 **56.9%** 的全部 gold API 在用户讲完前完成；结合句末补调总准确率达 **90.0%** 且句末生成 token 减少 **62%**（117 vs 313）；纠错任务错误组打断率 84.8%，但正确组误打断率仍达 **30.6%**。
 - **InterRS**：四项推理均值 **49.33**（逼近完整离线思考 51.10，远高于 Fast CoT 36.92，约 **+12.41 个百分点**），但论文未公开真实流式播放的欠载率与插话恢复实测。
-
----
-
-## 7. 对 `nano-live` 的五步演进路线图
-
-`nano-live` 目前已经自然踩中了这条脉络里的三个基石——**LUCY 式 `<ack>` 确认语**、**Context Spanning 式 `<tool_result>` 文本预填**、以及**静默 `<think>` 与工具协程重叠**（[`stream_infer.py#L226-L286`](../../nanolive/stream_infer.py#L226-L286)）。按投入产出比排序，下一步可以分 5 个完全解耦的实验台阶推进：
-
-1. **台阶 1 · 量化 `<ack>` 覆盖率（零架构改动）**：在现有 trace 上显式记录 `ack_audio_start → call_start → call_done → body_audio_start`，验证确认语音覆盖了多少工具等待时间；
-2. **台阶 2 · MoshiRAG 式非终止 `lead` 垫话**：工具挂起时允许模型在 `<ack>` / `<async_call>` 之后继续说一段无风险背景 `lead`，训练加入快/中/慢与超时样本，结果先到则直接跳 `body`；
-3. **台阶 3 · Context Spanning 式带代次 Chunked Prefill**：给 `<tool_result>` 加上 `request_id`、`turn_epoch` 与超长分块策略，确保旧代次晚到结果绝不污染新 KV；
-4. **台阶 4 · InterRS 式多段交织播报（`T₁ → A₁ → T₂ → A₂`）**：取消当前“一个 `<speak>` 结束就置 `final=True`”的限制，按播放队列剩余秒数动态分配下一段 `think` 的 token 上限；
-5. **台阶 5 · SHANKS + UPenn 式边听边想**：拆分 `_feed_audio()` 的整轮屏障，每音频块送入 partial chunk + `[EOPA]`，允许模型按新证据决定 `<wait/>`、提前 `<think>` 或提前发只读工具，用“相同前缀、末尾反转”的对照样本严格验收无未来泄露与旧假设覆盖能力。

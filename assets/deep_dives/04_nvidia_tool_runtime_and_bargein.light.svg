@@ -59,7 +59,7 @@
 
   <!-- Header -->
   <text x="36" y="34" fill="var(--text)" font-size="19" font-weight="700">工具执行期运行时拆解：为什么两条路线都卡死「执行期 Barge-in」？（C++ 源码实锤）</text>
-  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">上：路线 A（NeMo-Speech.cpp）工具事务 5 态生命周期与 3 大源码级打断死穴 · 下：路线 B 标注时间轴 与 对比 nano-live 显式接管</text>
+  <text x="36" y="54" fill="var(--text-muted)" font-size="11.5">上：路线 A（NeMo-Speech.cpp）工具事务 5 态生命周期与 3 大源码级打断死穴 · 下：路线 B 标注时间轴 与 生产级显式接管协议对照</text>
 
   <!-- ==================== TOP PANEL: ROUTE A C++ STATE MACHINE ==================== -->
   <rect x="36" y="70" width="1408" height="364" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-neutral-stroke)" stroke-width="1.2" stroke-dasharray="6,4"/>
@@ -209,7 +209,7 @@
   <text x="70" y="721" fill="var(--text)" font-size="9.6">• <tspan fill="var(--color-alert-stroke)" font-weight="700">停播与接管缺口</tspan>：常规对话靠上游显式注入 interruption token 令 TTS 静音，但<tspan font-weight="700">工具执行期间强制 PAD</tspan>，</text>
   <text x="82" y="738" fill="var(--text-muted)" font-size="9.2">如何在 LangGraph 在途时取消图执行、屏蔽过期 prefill、清客户端队列，论文均 [未公开]。</text>
 
-  <!-- Bottom Right (B2): 3-Way Interrupt Takeover Matrix (A vs B vs nano-live) -->
+  <!-- Bottom Right (B2): 3-Way Interrupt Takeover Matrix (A vs B vs Ideal Protocol) -->
   <rect x="814" y="452" width="630" height="326" rx="14" fill="var(--color-neutral-fill)" fill-opacity="0.22" stroke="var(--color-secondary-stroke)" stroke-opacity="0.65" stroke-width="1.3" stroke-dasharray="6,4"/>
   <text x="832" y="474" fill="var(--color-secondary-stroke)" font-size="12.5" font-weight="700">C. 核心铁律对照：工具在途时，谁真正拥有「显式接管权」？</text>
 
@@ -217,39 +217,39 @@
   <text x="832" y="506" fill="var(--text-muted)" font-size="9.5" font-weight="700">接管动作</text>
   <text x="994" y="506" fill="var(--color-primary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">路线 A (11B)</text>
   <text x="1144" y="506" fill="var(--color-tertiary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">路线 B (F-B)</text>
-  <text x="1328" y="506" fill="var(--color-secondary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">nano-live (本地)</text>
+  <text x="1328" y="506" fill="var(--color-secondary-stroke)" font-size="9.5" font-weight="700" text-anchor="middle">理想显式接管协议</text>
   <line x1="832" y1="514" x2="1426" y2="514" stroke="var(--bg-grid)" stroke-width="1"/>
 
   <!-- Row 1 -->
   <text x="832" y="542" fill="var(--text)" font-size="9.8" font-weight="700">停播确认语/音频</text>
   <text x="994" y="542" fill="var(--color-accent-stroke)" font-size="9.2" text-anchor="middle">RNN-T 可写 EOS</text>
   <text x="1144" y="542" fill="var(--color-accent-stroke)" font-size="9.2" text-anchor="middle">常规显式停播</text>
-  <text x="1328" y="542" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✓ 立刻清队列停播</text>
+  <text x="1328" y="542" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✓ 立刻清队列 + 停播</text>
   <line x1="832" y1="556" x2="1426" y2="556" stroke="var(--bg-grid)" stroke-opacity="0.5" stroke-width="1"/>
 
   <!-- Row 2 -->
   <text x="832" y="584" fill="var(--text)" font-size="9.8" font-weight="700">取消在途外部工具</text>
   <text x="994" y="584" fill="var(--color-alert-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✗ 不撤销事务</text>
   <text x="1144" y="584" fill="var(--text-muted)" font-size="9.2" text-anchor="middle">[未公开]</text>
-  <text x="1328" y="584" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✓ cancel pending Task</text>
+  <text x="1328" y="584" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✓ 主动 cancel 外部任务</text>
   <line x1="832" y1="598" x2="1426" y2="598" stroke="var(--bg-grid)" stroke-opacity="0.5" stroke-width="1"/>
 
   <!-- Row 3 -->
   <text x="832" y="626" fill="var(--text)" font-size="9.8" font-weight="700">作废过期工具回包</text>
   <text x="994" y="626" fill="var(--color-alert-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✗ FIFO 无 call_id</text>
   <text x="1144" y="626" fill="var(--text-muted)" font-size="9.2" text-anchor="middle">[未公开]</text>
-  <text x="1328" y="626" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✓ 列表清零 (+待加 epoch)</text>
+  <text x="1328" y="626" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✓ call_id + epoch 丢旧包</text>
   <line x1="832" y1="640" x2="1426" y2="640" stroke="var(--bg-grid)" stroke-opacity="0.5" stroke-width="1"/>
 
   <!-- Row 4 -->
   <text x="832" y="668" fill="var(--text)" font-size="9.8" font-weight="700">等待期立刻切新题</text>
   <text x="994" y="668" fill="var(--color-alert-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✗ 论文明限不可</text>
   <text x="1144" y="668" fill="var(--color-alert-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✗ 强制 PAD 静音</text>
-  <text x="1328" y="668" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✓ 唤醒 _wake 写新打断</text>
+  <text x="1328" y="668" fill="var(--color-secondary-stroke)" font-size="9.2" font-weight="700" text-anchor="middle">✓ 唤醒调度器切入新题</text>
 
   <!-- Highlight takeaway card in C -->
   <rect x="832" y="688" width="594" height="72" rx="8" fill="var(--color-secondary-fill)" stroke="var(--color-secondary-stroke)" stroke-width="1.3"/>
-  <text x="848" y="710" fill="var(--color-secondary-stroke)" font-size="10.2" font-weight="700">💡 对 nano-live 的核心升级建议（先保住接管权，再加速工具通道）：</text>
-  <text x="848" y="729" fill="var(--text)" font-size="9.4">1. 给每个工具调用绑定 call_id + turn_epoch，彻底杜绝 A 的 FIFO 串包与 B 的状态漂移；</text>
-  <text x="848" y="747" fill="var(--text)" font-size="9.4">2. 借鉴 A 的 fast-decode 时钟解耦，把长 &lt;tool_result&gt; 改成可让出事件循环的分段 prefill。</text>
+  <text x="848" y="710" fill="var(--color-secondary-stroke)" font-size="10.2" font-weight="700">💡 生产级全双工工具调度的两条工程底线（先保住接管权，再提速工具通道）：</text>
+  <text x="848" y="729" fill="var(--text)" font-size="9.4">1. 每笔调用绑定 call_id + turn_epoch，彻底杜绝路线 A 的 FIFO 串包与路线 B 的状态漂移；</text>
+  <text x="848" y="747" fill="var(--text)" font-size="9.4">2. 保留路线 A 的脱离时钟全速解码思路，但把长工具返回改成可让出事件循环的分段 prefill。</text>
 </svg>
