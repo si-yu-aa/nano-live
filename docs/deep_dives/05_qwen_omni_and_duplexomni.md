@@ -77,77 +77,55 @@ Qwen 生态产品线非常密集，看架构前**务必先分清哪些是「开�
 
 ---
 
-### 2.2 架构精拆 ② · 主干注意力革命（`Dense → MoE → GDN → GDN+QSA`）与 `ARIA` 单轨音文对齐
+### 2.2 架构精拆 ② · Thinker → Talker 耦合升级：为什么 3.5/3.8 弃用「双轨同步」改用 `ARIA` 单轨交错？
 
-看懂输入之后，进入核心大脑（Thinker）和“大脑喂给小脑（Thinker → Talker）”这两层最关键的结构变革：
+看懂输入之后，进入最关键的“大脑怎么把话喂给发声小脑（Thinker → Talker）”——下面这张 Token 级结构图用 `"今" "2026" "年"` 一眼对比出旧双轨的错位痛点与 `ARIA` 单轨交错的优雅解法：
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../../assets/deep_dives/05_qwen_backbone_and_aria.dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../../assets/deep_dives/05_qwen_backbone_and_aria.light.png">
-    <img alt="Qwen-Omni Backbone Attention Evolution (GDN & QSA) and ARIA Single-Stream Interleave Alignment" src="../../assets/deep_dives/05_qwen_backbone_and_aria.light.png" width="100%">
+    <img alt="Qwen3 Dual-Track Talker vs Qwen3.5/3.8 ARIA Single-Stream Interleave Token Flow" src="../../assets/deep_dives/05_qwen_backbone_and_aria.light.png" width="100%">
   </picture>
 </p>
 
-#### （1）主干四代换血：为什么 MoE 还不够，必须引入 `GDN`（定长递归）与 `QSA`（稀疏块检索）？
-
-- **Qwen2.5（Dense Transformer，32k）**：每层全注意 + 100% 参数 FFN，长序列下计算 $O(L^2)$ 且全层 KV Cache 线性暴涨。
-- **Qwen3（Sparse MoE `30B-A3B`，32k）**：Thinker（30B 仅激活 3B）和 Talker（3B 仅激活 0.3B）全部 MoE 化，**解决了“参数大容量 vs 低单步算力”的矛盾**——但**每一层依然是全 Softmax Attention**，高并发和长视频下的 KV Cache 显存搬运（I/O）依然是死穴（实测 120 s 视频 BF16 理论显存飙到 `144.8 GB`，6 并发音频首包从 `234 ms` 涨到 `1,172 ms`！）。
-- **Qwen3.5（Hybrid Attention MoE：引入 `Gated DeltaNet / GDN`，256k）**：Thinker 与 Talker 双双换装混合注意力——**大部分层换成 `GDN` 线性递归层**，只间隔保留少量全注意力层！
-  - 用大白话理解 `GDN`：传统 Attention 每多听 1 秒语音就要把所有历史向量一直留在 KV 显存里反复扫描；而 `GDN` 像一块**固定大小的实时草稿板（定长递归状态矩阵 $S_t$）**，新信息按门控权重实时写入/擦除，**显存占用恒定 $O(1)$**，把长音视频下的 KV I/O 砍掉一大截，直接把 Flash 8 并发音频首包稳稳按在 **`352 ms`**！
-- **Qwen3.8（`GDN` + 全新 `QSA` 稀疏注意 + Sparse MoE，1M 上下文）**：当上下文从 256k 继续拉长到 **1M（100 万 token）**，连仅剩的那几层间隔全注意力也吃不消了！于是 Qwen3.8 把间隔注意力层通过 warmup 与稀疏训练升级为 **`QSA`（Qwen Sparse Attention）**（[论文 §2.1](https://arxiv.org/html/2609.25611#S2.SS1)）：
-  - **两步精准检索**：先用一个极轻量的 **Indexer** 给压缩后的微块（micro-block）表示快速打分，只挑出和当前推理最相关的 **Top-K 上下文块**，再对选中块里的**原始精确 token** 做核心 Attention！
-  - 至此形成三合一终态：**`Sparse MoE` 管知识容量 + `GDN` 管 $O(1)$ 低开销流式记忆 + `QSA` 管百万 token 里的精准逐字回查**。
-
-#### （2）Thinker → Talker 耦合革命：为什么 3.5/3.8 弃用「双轨同步」，改用 `ARIA` 单轨自适应交错？
-
-看上图下半部分 B，用一个极直观的例子就能秒懂：
 - **Qwen2.5 / Qwen3 的旧痛点（双轨并行 / 固定比例失步）**：  
   在 Qwen3 里，Talker 的输入是**双轨并行**（源码 `_get_talker_user_parts` 用 Thinker 多模态隐藏态投影，`_get_talker_assistant_parts` 用离散文本 token embedding），语音轨以 12.5 Hz 与文本轨同步推进。  
-  但问题来了——**人类语言的文字压缩率极不均匀！** 比如 Thinker 只吐了 **1 个文本 token `"2026"`**，嘴里却要念出**四个字“二零二六”（约 10 帧 80 ms 语音码）**；而某些小语种被 BPE 拆成 3 个碎片 subword，念出来却只要 2 帧！两条轨一旦码率对不上，就极易引发**吞词、错读、数字念糊、中英混读韵律抽搐**；若靠 MFA（音素级强制对齐器）给 20+ 语种做标注，成本又极高且误差大。
+  但**人类语言的文字压缩率极不均匀**：Thinker 只吐 **1 个文本 token `"2026"`**，嘴里却要念出**四个字“二零二六”（约 10 帧 80 ms 语音码）**；而某些小语种拆成 3 个碎片 subword，念出来却只要 2 帧！两条轨一旦码率失配，就极易引发**吞词、错读、数字念糊、中英混读韵律抽搐**；若靠 MFA（音素级强制对齐器）给 20+ 语种做标注，成本又极高且误差大。
 - **Qwen3.5 / 3.8 的破局：`ARIA`（Adaptive Rate Interleave Alignment，自适应速率交错对齐）**：
-  - 彻底取消双轨，把文字 token $T$ 和语音码 $S$ 压成**同一条单通道交错序列**（例如 `[音色系统提示词] T₁ T₂ S₁ S₂ S₃ T₃ S₄ S₅ S₆ S₇ ...`）；
-  - 不靠 MFA、也不写死 `1:3` 这种固定比例，只强制一条极其优雅的单调约束——**对序列的任意前缀，已生成的累计语音/文本 token 比例不得超过当前整条样本的全局语/文总比**：
+  - 彻底取消双轨，把文字 token $T$ 和语音码 $S$ 压成**同一条单通道交错序列**（例如 `[音色 Prompt] "今" "2026" S₁…S₁₀ "年" S₁₁ S₁₂ ...`）；
+  - 不靠 MFA、也不写死 `1:3` 这种固定比例，只强制一条极简的单调约束——**对序列的任意前缀，已生成的累计语音/文本 token 比例不得超过当前整条样本的全局语/文总比**：
     $$\frac{\#S_{\text{prefix}}}{\#T_{\text{prefix}}} \;\le\; \frac{\#S_{\text{global}}}{\#T_{\text{global}}}$$
   - **一举三得**：① 语音永远不会跑在文本前面，且每条样本自动适配自身语种/数字的全局码率；② 推理调度省掉双轨互锁开销，天然支持“Thinker 刚吐出任意长度文本前缀，Talker 立刻顺着单轨续说语音”；③ 配合全新的 **Talker 专用音色系统提示词**（把「文本风格/情感描述 + 参考语音 codec 序列」直接写进系统提示，取代传统单一 speaker embedding），实现了高可控零样本克隆与情感跟随。
 
 ---
 
-### 2.3 架构精拆 ③ · 声码器三代跃迁（`DiT → 因果 Code2Wav → 48 kHz`）与首包/并发延迟拆解
+### 2.3 架构精拆 ③ · 主干注意力革命（`GDN + QSA`）与声码器感受野三代跃迁（`DiT → 因果 Code2Wav → 48 kHz`）
 
-最后看最末端的“嗓子”——怎么把语音码变成人耳听见的真实声波，以及每一毫秒花在了哪里：
+最后看“主干内部怎么把上下文从 32k 撑到 1M”以及“末端声码器怎么砍掉右看等待并冲上 48 kHz 高清”：
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="../../assets/deep_dives/05_qwen_vocoder_and_latency.dark.png">
     <source media="(prefers-color-scheme: light)" srcset="../../assets/deep_dives/05_qwen_vocoder_and_latency.light.png">
-    <img alt="Qwen-Omni 3-Generation Vocoder Evolution and Latency/Concurrency Scaling" src="../../assets/deep_dives/05_qwen_vocoder_and_latency.light.png" width="100%">
+    <img alt="Qwen-Omni Backbone Attention Layer Stack (GDN & QSA) and 3-Generation Vocoder Receptive Field Evolution" src="../../assets/deep_dives/05_qwen_vocoder_and_latency.light.png" width="100%">
   </picture>
 </p>
 
-#### （1）声码链路三代演化与 Talker 精炼配方
+#### （1）主干层四代换血（上图 A）：为什么 MoE 还不够，必须引入 `GDN`（定长递归）与 `QSA`（稀疏块检索）？
 
-1. **第 1 代（Qwen2.5-Omni：分块 Flow-Matching DiT + 改造 BigVGAN）**：
-   - Talker 产出 50 Hz 单条 codec 流（每码重复为 2 个 Mel 步）→ 交给 **DiT 扩散模型**还原 Mel 频谱 → 再经 BigVGAN 每步上采样 240 点输出 24 kHz 波形。
-   - **致命瓶颈**：DiT 的带状感受野窗口是 **`[左侧 2 块 | 当前块 | 右侧 1 块]`**——意味着为了合成当前块，**必须干等“右侧未来 1 块”全部生成完毕才能开口**，首包延迟天生被右看窗口锁死。
-2. **第 2 代（Qwen3 / 3.5-Omni：16 级 RVQ + `80M MTP` + 纯因果 `200M Code2Wav`）**：
-   - 彻底扔掉多步扩散去噪和右看窗口，换用 **12.5 Hz（80 ms/帧）× 16 级残差量化（RVQ，每本 2,048 词）**：
-     - ① `MoE Talker` 每步只专注预测最核心的**第 0 级语义码本**；
-     - ② 极轻量的 **`MTP`（Multi-Token Prediction，80M Dense）** 在同一帧内一口气补齐**残差 15 级声学码本**（经 CUDA Graph 加速仅 **`14 ms`**）；
-     - ③ **纯因果 ConvNet `Code2Wav`（200M）** 零右看直接把这一帧 16 级码本解码成 24 kHz 波形（仅 **`3–5 ms`**）——**只要第 1 帧齐备，立刻出声！**
-   - Qwen3.5 在此基础上叠加了**四阶段 Talker 训练**（2,000 万 h 通用预训 → 借助 `Qwen3-Omni-Captioner` 清洗去幻觉的 64k 长上下文 CPT → 多语 DPO + 规则奖励 GSPO → 轻量音色微调）。
-3. **第 3 代（Qwen3.8-Omni：内置 48 kHz 上采样通路 + 5 阶段 MOPD/GSPO 精炼）**：
-   - 在因果 `Code2Wav` 内部集成 **24 kHz → 48 kHz 高频上采样通路**，保住高频泛音与齿音清脆度，彻底消除 24 kHz 声码常见的沉闷感；
-   - Talker 升级为**五阶段训练**（[论文 §7.1](https://arxiv.org/html/2609.25611#S7.SS1)）：`S1 均衡预训练 → S2 复杂对话 CPT → S3 分语种专家 + 多教师在策略蒸馏（MOPD，专门根治跨语种外语口音污染！）→ S4 轻量音色微调 → S5 用对齐后的 Thinker 当裁判给 Talker 做 GSPO 强化学习`。
-   - 配套开源桌面代理框架 **[`Qwen-Live-Harness`](https://github.com/QwenLM/Qwen-Live-Harness)**，把 `Qwen3.8-Omni-Flash-Realtime` 接入桌面屏幕/摄像头流、长期记忆、音视觉主动提醒与后台 CLI 编程代理（Qwen Code / Codex / Claude Code 等）。
+- **Qwen2.5（Dense Transformer，32k）**：每层全注意 + 100% 参数 FFN，长序列下计算 $O(L^2)$ 且全层 KV Cache 线性暴涨。
+- **Qwen3（Sparse MoE `30B-A3B`，32k）**：Thinker（30B 仅激活 3B）和 Talker（3B 仅激活 0.3B）全部 MoE 化，**解决了“参数大容量 vs 低单步算力”的矛盾**——但**每一层依然是全 Softmax Attention**，高并发和长视频下的 KV Cache 显存搬运（I/O）依然是死穴（实测 120 s 视频 BF16 理论显存飙到 `144.8 GB`，6 并发音频首包从 `234 ms` 涨到 `1,172 ms`！）。
+- **Qwen3.5（Hybrid Attention MoE：引入 `Gated DeltaNet / GDN`，256k）**：Thinker 与 Talker 双双换装混合注意力——**大部分层换成 `GDN` 线性递归层**，只间隔保留少量全注意力层！`GDN` 把历史压缩进一块**固定大小的实时状态矩阵 $S_t$**，按门控增量更新，**显存占用恒定 $O(1)$**，把长音视频下的 KV I/O 砍掉一大截，直接把 Flash 8 并发音频首包稳稳按在 **`352 ms`**！
+- **Qwen3.8（`GDN` + 全新 `QSA` 稀疏注意 + Sparse MoE，1M 上下文）**：当上下文从 256k 继续拉长到 **1M（100 万 token）**，连仅剩的间隔全注意力也吃不消了；于是 Qwen3.8 把间隔注意力层升级为 **`QSA`（Qwen Sparse Attention）**（[论文 §2.1](https://arxiv.org/html/2609.25611#S2.SS1)）：先用轻量 **Indexer** 给压缩微块打分挑出最相关的 **Top-K 块**，再仅对选中块内的**原始精确 token** 做核心 Attention！至此形成三合一终态：**`Sparse MoE`（容量）+ `GDN`（$O(1)$ 流式吞吐）+ `QSA`（百万级逐词精准回查）**。
 
-#### （2）看懂两张延迟图：声码只占 7%，高并发真正靠 `GDN + ARIA` 撑起来！
+#### （2）声码器三代感受野演化（上图 B）与高并发实测账单
 
-- **单路关键路径（上图左下 ①）**：Qwen3-Omni 1 并发理论首包 **`234 ms`**（音频）/ `547 ms`（视频）的逐段账单非常透明——尾包预处理 `72 ms` + Thinker 首词 `88 ms` + Talker 首码 `57 ms` + MTP `14 ms` + Code2Wav `3 ms`。可见 **MTP + Code2Wav 合计仅 `17 ms`（占 7%），真正的大头是 Thinker/Talker 的首步预填与解码！**
-- **高并发抗压实测（上图右下 ②）**：
-  - 全注意力的 `Qwen3-Omni` 从 1 并发拉到 6 并发，音频首包从 **`234 ms` 暴涨 5 倍至 `1,172 ms`**（RTF `0.47 → 0.66`）；
-  - 换装 `GDN + ARIA` 的 `Qwen3.5-Omni-Flash` 在 **1 / 4 / 8 并发** 下，音频首包仅为 **`235 → 298 → 352 ms`**（8 并发增幅仅 50%！RTF 仅 `0.178 → 0.257`）；
-  - 公网实测含网络往返（关 VAD）的 `Qwen3.8-Omni-Flash-Realtime`（48 kHz），音频 TTFT `591–618 ms`、TTFC `978–1,026 ms`，稳态生成 **RTF 更是压到了 `0.153`（~6.5 倍实时速度）**！
+1. **第 1 代（Qwen2.5-Omni：分块 Flow-Matching DiT + 改造 BigVGAN）**：Talker 产出 50 Hz 单条 codec 流 → **DiT 扩散模型**还原 Mel 频谱 → BigVGAN（×240）输出 24 kHz 波形。**致命瓶颈**：DiT 的带状感受野是 **`[左 2 块 | 当前块 | 右 1 块]`**，必须干等“右侧未来 1 块”生成完毕才能发声。
+2. **第 2 代（Qwen3 / 3.5-Omni：16 级 RVQ + `80M MTP` + 纯因果 `200M Code2Wav`）**：彻底扔掉多步扩散和右看窗口，换用 **12.5 Hz（80 ms/帧）× 16 级 RVQ**——Talker 猜第 0 语义码本 → **`80M MTP`** 一次补齐残差 15 级声学码本（`14 ms`）→ **纯因果 ConvNet `Code2Wav`** 零右看 3 ms 直出 24 kHz 波形，**第 1 帧齐备立刻出声**！
+   - Qwen3-Omni 1 并发理论首包 **`234 ms`**（音频）/ `547 ms`（视频）精确拆解：尾包预处理 `72 ms` + Thinker 首词 `88 ms` + Talker 首码 `57 ms` + MTP `14 ms` + Code2Wav `3 ms`（声码链合计仅占 **7%**！）；
+   - 高并发实测立显 `GDN + ARIA` 威力：全注意力的 `Qwen3-Omni` 从 1→6 并发音频首包翻 5 倍至 **`1,172 ms`**，而 `Qwen3.5-Flash` 从 1→4→8 并发仅 **`235 → 298 → 352 ms`**（RTF 仅 `0.178 → 0.257`）。
+3. **第 3 代（Qwen3.8-Omni：因果 2× 上采样 48 kHz + 5 阶段 MOPD/GSPO 精炼）**：在因果 `Code2Wav` 内部集成 **24 kHz → 48 kHz 高频上采样通路**（公网含网络实测音频 TTFC `978–1,026 ms`，稳态生成 **RTF `0.153` ≈ 6.5× 实时**），并通过五阶段训练（`均衡 PT → 复杂对话 CPT → 多语专家 MOPD 去外语口音 → 轻量音色 SFT → 对齐 Thinker 奖励 GSPO RL`）拉满语音自然度；配套开源桌面代理框架 **[`Qwen-Live-Harness`](https://github.com/QwenLM/Qwen-Live-Harness)** 接管桌面视听、主动提醒与后台 CLI 代理委派。
 
 <details>
 <summary><b>展开查看：Qwen2.5 / 3 / 3.5 / 3.8-Omni 全量硬件/规格与预训练参数对照表</b></summary>
