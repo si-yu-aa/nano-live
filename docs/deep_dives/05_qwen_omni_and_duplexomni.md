@@ -102,7 +102,9 @@ Qwen 生态产品线非常密集，看架构前**务必先分清哪些是「开�
 
 #### （1）先看懂 Qwen3 的「双轨逐位相加 Talker」怎么转、为什么必然错位（上图 A）
 
-在 Qwen2.5 / Qwen3 里，Talker 先吃进来自 Thinker 的多模态上下文（开源实现里 `_get_talker_user_parts` 对用户视听历史做特征投影，`_get_talker_assistant_parts` 对助手已生成的文字取离散 token embedding），进入发声阶段后，**每一步 $t$（每 80 ms 一帧）都会把两条并行轨的向量直接逐位相加（$\oplus$）** 送进 Talker：
+在 Qwen2.5 / Qwen3 里，Talker 分两步跑：
+- **发声前（Prefill 预填阶段）**：先把 Thinker 的用户多模态隐藏态 **$H_{\text{mm}}$**（包含用户语气、背景音与画面信息）预填进 Talker 的 KV Cache（此时还没张嘴，轨 2 语音位填占位符 `codec_pad`）；
+- **发声阶段（`t = 1, 2, 3, …`）**：每一步 $t$（每 80 ms 一帧），Talker 都会把**助手侧离散文本 token 的 embedding（轨 1）**与**上一帧刚生成的语音码和 $R_{t-1}$（轨 2）**直接逐位相加（$\oplus$）送进模型：
 
 $$\text{input}_t = \text{Emb}(\text{轨 1 文本}_t) + \text{Emb}(\text{轨 2 上一帧语音 } R_{t-1})$$
 
