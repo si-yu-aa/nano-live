@@ -127,6 +127,30 @@ Qwen 生态产品线非常密集，看架构前**务必先分清哪些是「开�
    - 高并发实测立显 `GDN + ARIA` 威力：全注意力的 `Qwen3-Omni` 从 1→6 并发音频首包翻 5 倍至 **`1,172 ms`**，而 `Qwen3.5-Flash` 从 1→4→8 并发仅 **`235 → 298 → 352 ms`**（RTF 仅 `0.178 → 0.257`）。
 3. **第 3 代（Qwen3.8-Omni：因果 2× 上采样 48 kHz + 5 阶段 MOPD/GSPO 精炼）**：在因果 `Code2Wav` 内部集成 **24 kHz → 48 kHz 高频上采样通路**（公网含网络实测音频 TTFC `978–1,026 ms`，稳态生成 **RTF `0.153` ≈ 6.5× 实时**），并通过五阶段训练（`均衡 PT → 复杂对话 CPT → 多语专家 MOPD 去外语口音 → 轻量音色 SFT → 对齐 Thinker 奖励 GSPO RL`）拉满语音自然度；配套开源桌面代理框架 **[`Qwen-Live-Harness`](https://github.com/QwenLM/Qwen-Live-Harness)** 接管桌面视听、主动提醒与后台 CLI 代理委派。
 
+---
+
+### 2.4 一图看全 `Qwen3.8-Omni`：所有模块的输入、输出、Token 组织与「三大自回归闭环」
+
+把前面拆完的每一块拼回一台完整的机器，下面这张**端到端全景结构图**把 `Qwen3.8-Omni` 的全部模块、每个模块的输入/输出 Token 排列方式，以及**到底哪些模块会把“上一次的输出”重新喂回下一次输入（自回归闭环）**一次性标清：
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/deep_dives/05_qwen38_full_architecture.dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="../../assets/deep_dives/05_qwen38_full_architecture.light.png">
+    <img alt="Qwen3.8-Omni Full-Module End-to-End Architecture: Inputs, Outputs, Token Organization, and Three Autoregressive Feedback Loops" src="../../assets/deep_dives/05_qwen38_full_architecture.light.png" width="100%">
+  </picture>
+</p>
+
+对照图中的 **3 条红色虚线（`↻ 闭环 ① ② ③`）**，五个核心部件的输入输出与自回归边界可以一句话记牢：
+
+| 模块 | 输入组织形式 | 输出内容 | 会把上次输出喂回下次吗？（自回归边界） |
+| :--- | :--- | :--- | :--- |
+| **三路感知编码器**<br>（`Vision` / `AuT v2` / `Spatial AuT`） | 视频动态帧 / 16 kHz Mel / 多声道 FOA 复数 STFT（实+虚部） | 投影后的 `[V]`、`[A]`（6.25 Hz）、`[Sp]` 特征序列 | **不会**（纯前向滑窗编码，无反馈回流） |
+| **Thinker 主干**<br>（`GDN + QSA + Sparse MoE`） | 显式秒级文本时间戳 + `[V][A][Sp]` + 用户文字 + 自己已生成文本尾 `[T₁][T₂]…`（位置编号 `+1` 严格连续） | 流式 250k BPE 文本 token $T_k$ + 前缀多模态高层隐藏态 $H_{\text{mm}}$ | **会（`↻ 闭环 ①` · 仅回流文本）**：每吐一个字 $T_k$ 拼回输入尾部预测 $T_{k+1}$；**绝不吃回 Talker 的语音码** |
+| **Talker 主干**<br>（`ARIA` 单轨 Hybrid MoE） | 单通道连续序列：`[H_mm][音色 Prompt]` + 自适应交错 `[T₁][T₂][R₁]…[R₁₀][T₃][R₁₁…]` | 仅在语音槽位吐出第 0 语义主码 $c_0$ 与高层隐态 $h_t$（文本槽位不发声） | **会（`↻ 闭环 ②` · 吃回整帧 16 码和 $R_{t-1}$）**：不是只吃回自己的 $c_0$，而是等 MTP 补齐整帧 16 级码本后，**把全部 16 级 embedding 求和得到 $R_{t-1}$ 喂回下一时间步** |
+| **MTP 模块**<br>（`80M` Dense） | Talker 当前帧输出 `[h_t + c₀]` | 当前帧完整 16 级 RVQ 声学码 `[c₀, c₁, …, c₁₅]`（~14 ms/帧） | **会（`↻ 闭环 ③` · 帧内 15 步深度自回归）**：在单个 80 ms 帧内部按 $c_1 \to c_2 \to \dots \to c_{15}$ 串行展开，不跨时间步 |
+| **因果 `Code2Wav` + `2×` 上采样** | 当前帧 16 级 RVQ 离散码本 | 24 kHz → **48 kHz** 连续高清 PCM 波形（`RTF 0.153`） | **不会**（纯前向因果卷积；仅保留左侧卷积状态缓存保证帧间平滑，不把生成波形回流输入） |
+
 <details>
 <summary><b>展开查看：Qwen2.5 / 3 / 3.5 / 3.8-Omni 全量硬件/规格与预训练参数对照表</b></summary>
 

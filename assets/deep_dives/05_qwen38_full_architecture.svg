@@ -1,0 +1,396 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 810">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --slab: #1e293b;
+      --slab-soft: rgba(30,41,59,0.55);
+      --slab-stroke: #475569;
+      --divider: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --ink: #cbd5e1;
+      --blue-fill: rgba(59,130,246,0.30);
+      --blue-stroke: #60a5fa;
+      --orange-fill: rgba(251,146,60,0.32);
+      --orange-stroke: #fb923c;
+      --cyan-fill: rgba(34,211,238,0.28);
+      --cyan-stroke: #22d3ee;
+      --purple-fill: rgba(167,139,250,0.32);
+      --purple-stroke: #a78bfa;
+      --amber-fill: rgba(251,191,36,0.30);
+      --amber-stroke: #fbbf24;
+      --green-fill: rgba(52,211,153,0.28);
+      --green-stroke: #34d399;
+      --red-fill: rgba(251,113,133,0.26);
+      --red-stroke: #fb7185;
+    }
+    text {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'PingFang SC', 'Noto Sans SC', sans-serif;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', 'SF Mono', monospace;
+    }
+  </style>
+
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--ink)"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--blue-stroke)"/>
+    </marker>
+    <marker id="arr-orange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--orange-stroke)"/>
+    </marker>
+    <marker id="arr-cyan" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--cyan-stroke)"/>
+    </marker>
+    <marker id="arr-purple" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--purple-stroke)"/>
+    </marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--green-stroke)"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--amber-stroke)"/>
+    </marker>
+    <marker id="arr-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--red-stroke)"/>
+    </marker>
+  </defs>
+
+  <rect width="100%" height="100%" fill="var(--bg)"/>
+
+  <!-- ==================== HEADER & LEGEND ==================== -->
+  <text x="44" y="40" fill="var(--text)" font-size="21" font-weight="700">Qwen3.8-Omni 全模块端到端架构总图（输入 · 输出 · Token 组织 · 三大自回归闭环）</text>
+
+  <!-- Outer Optional Harness Pill (Top-Right of Header) -->
+  <rect x="1152" y="16" width="404" height="32" rx="16" fill="var(--slab-soft)" stroke="var(--amber-stroke)" stroke-width="1.4" stroke-dasharray="5,3"/>
+  <text x="1354" y="36" fill="var(--amber-stroke)" font-size="11.5" font-weight="700" text-anchor="middle">外层开源框架：Qwen-Live-Harness（桌面流 · 主动触发 · 异步代理）</text>
+
+  <g transform="translate(44, 56)">
+    <rect x="0" y="0" width="15" height="15" rx="3" fill="var(--orange-fill)" stroke="var(--orange-stroke)" stroke-width="1.4"/>
+    <text x="20" y="12" fill="var(--text-muted)" font-size="11">Vision [V]</text>
+    <rect x="94" y="0" width="15" height="15" rx="3" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.4"/>
+    <text x="114" y="12" fill="var(--text-muted)" font-size="11">AuT 6.25Hz [A] / H_mm</text>
+    <rect x="258" y="0" width="15" height="15" rx="3" fill="var(--purple-fill)" stroke="var(--purple-stroke)" stroke-width="1.4"/>
+    <text x="278" y="12" fill="var(--text-muted)" font-size="11">Spatial FOA [Sp] / 音色</text>
+    <rect x="424" y="0" width="15" height="15" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.4"/>
+    <text x="444" y="12" fill="var(--text-muted)" font-size="11">时间戳 / 残差 RVQ</text>
+    <rect x="564" y="0" width="15" height="15" rx="3" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.4"/>
+    <text x="584" y="12" fill="var(--text-muted)" font-size="11">Text Token [T]</text>
+    <rect x="684" y="0" width="15" height="15" rx="3" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.4"/>
+    <text x="704" y="12" fill="var(--text-muted)" font-size="11">Speech [c₀ / R_t]</text>
+    <line x1="822" y1="7.5" x2="862" y2="7.5" stroke="var(--red-stroke)" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+    <text x="870" y="12" fill="var(--red-stroke)" font-size="11" font-weight="700">自回归反馈闭环 ① ② ③（感知编码器与声码器无回流）</text>
+  </g>
+  <line x1="44" y1="84" x2="1556" y2="84" stroke="var(--divider)" stroke-width="1"/>
+
+  <!-- ==================== LEFT HALF: PERCEPTION + THINKER (x=44..756) ==================== -->
+  <text x="44" y="110" fill="var(--blue-stroke)" font-size="15.5" font-weight="700">Ⅰ. 三路感知编码器 + Thinker 理解大脑（仅回流文本 · 不吃语音码）</text>
+
+  <!-- Thinker Output Row (y=164..192) -->
+  <!-- Left: Multimodal Hidden States H_mm (aligned above multimodal prefix!) -->
+  <rect x="48" y="164" width="158" height="28" rx="6" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.7"/>
+  <text x="127" y="183" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">隐藏态 H_mm（前缀）</text>
+
+  <text x="220" y="157" fill="var(--blue-stroke)" font-size="10.8" font-weight="600">250k BPE 文本输出：</text>
+  <!-- Right: Autoregressive Text Output Tokens -->
+  <rect x="220" y="164" width="48" height="28" rx="5" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.7"/>
+  <text x="244" y="183" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">T₁ 今</text>
+  <rect x="274" y="164" width="66" height="28" rx="5" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.7"/>
+  <text x="307" y="183" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">T₂ 2026</text>
+  <rect x="346" y="164" width="48" height="28" rx="5" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.7"/>
+  <text x="370" y="183" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">T₃ 年</text>
+  <rect x="400" y="164" width="38" height="28" rx="5" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.5"/>
+  <text x="419" y="183" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">…</text>
+
+  <!-- Up arrows from Thinker into Output Row -->
+  <line x1="127" y1="224" x2="127" y2="196" stroke="var(--cyan-stroke)" stroke-width="1.8" stroke-dasharray="4,2" marker-end="url(#arr-cyan)"/>
+  <line x1="244" y1="224" x2="244" y2="196" stroke="var(--blue-stroke)" stroke-width="1.7" marker-end="url(#arr-blue)"/>
+  <line x1="307" y1="224" x2="307" y2="196" stroke="var(--blue-stroke)" stroke-width="1.7" marker-end="url(#arr-blue)"/>
+  <line x1="370" y1="224" x2="370" y2="196" stroke="var(--blue-stroke)" stroke-width="1.7" marker-end="url(#arr-blue)"/>
+
+  <!-- THINKER BIG SLAB (x=48..684, y=224..416) -->
+  <rect x="48" y="224" width="636" height="192" rx="14" fill="var(--slab)" stroke="var(--blue-stroke)" stroke-width="2.2"/>
+  <text x="366" y="252" fill="var(--text)" font-size="16" font-weight="700" text-anchor="middle">Thinker Backbone（Hybrid Sparse MoE · 256k → 1M 上下文）</text>
+
+  <!-- Strip 1: QSA Sparse Block Attention -->
+  <rect x="66" y="268" width="600" height="58" rx="9" fill="var(--purple-fill)" stroke="var(--purple-stroke)" stroke-width="1.6"/>
+  <text x="82" y="292" fill="var(--purple-stroke)" font-size="12.5" font-weight="700">QSA 稀疏块注意</text>
+  <text x="82" y="311" fill="var(--text-muted)" font-size="10.2">间隔层 · 百万级回查</text>
+  <rect x="218" y="281" width="25" height="17" rx="3" fill="var(--slab)" stroke="var(--slab-stroke)" stroke-width="1"/>
+  <rect x="249" y="281" width="25" height="17" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.6"/>
+  <rect x="280" y="281" width="25" height="17" rx="3" fill="var(--slab)" stroke="var(--slab-stroke)" stroke-width="1"/>
+  <rect x="311" y="281" width="25" height="17" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.6"/>
+  <rect x="342" y="281" width="25" height="17" rx="3" fill="var(--slab)" stroke="var(--slab-stroke)" stroke-width="1"/>
+  <text x="422" y="293" fill="var(--amber-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">Indexer 选 Top-K</text>
+  <line x1="472" y1="289" x2="500" y2="289" stroke="var(--amber-stroke)" stroke-width="1.6" marker-end="url(#arr-amber)"/>
+  <rect x="504" y="277" width="148" height="24" rx="5" fill="var(--bg)" stroke="var(--green-stroke)" stroke-width="1.3"/>
+  <text x="578" y="293" fill="var(--green-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">选中块精确 Attention</text>
+  <text x="434" y="316" fill="var(--text-muted)" font-size="9.8" text-anchor="middle">仅对高分压缩微块内原始 Token 计算核心注意力</text>
+
+  <!-- Strip 2: GDN Linear Recurrent + Sparse MoE FFN -->
+  <rect x="66" y="338" width="366" height="54" rx="8" fill="var(--orange-fill)" stroke="var(--orange-stroke)" stroke-width="1.6"/>
+  <rect x="80" y="350" width="44" height="30" rx="5" fill="var(--bg)" stroke="var(--orange-stroke)" stroke-width="1.5"/>
+  <text x="102" y="370" fill="var(--orange-stroke)" font-size="12.5" font-weight="700" text-anchor="middle" class="mono">S_t</text>
+  <text x="280" y="361" fill="var(--text)" font-size="12.5" font-weight="700" text-anchor="middle">GDN 线性递归层 ×K（主干主力）</text>
+  <text x="280" y="380" fill="var(--green-stroke)" font-size="10.5" font-weight="700" text-anchor="middle" class="mono">定长状态矩阵 · O(1) 显存</text>
+
+  <rect x="444" y="338" width="222" height="54" rx="8" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.5"/>
+  <text x="555" y="361" fill="var(--cyan-stroke)" font-size="12.5" font-weight="700" text-anchor="middle">Sparse MoE FFN</text>
+  <text x="555" y="380" fill="var(--text-muted)" font-size="10.5" text-anchor="middle">稀疏激活专家（高容低算）</text>
+
+  <!-- Thinker Input Token Sequence Row (y=462..492) -->
+  <rect x="48" y="462" width="46" height="28" rx="5" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.6"/>
+  <text x="71" y="481" fill="var(--amber-stroke)" font-size="10.5" font-weight="700" text-anchor="middle" class="mono">"0.0s"</text>
+  <rect x="100" y="462" width="26" height="28" rx="4" fill="var(--orange-fill)" stroke="var(--orange-stroke)" stroke-width="1.5"/>
+  <text x="113" y="481" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">V</text>
+  <rect x="132" y="462" width="26" height="28" rx="4" fill="var(--orange-fill)" stroke="var(--orange-stroke)" stroke-width="1.5"/>
+  <text x="145" y="481" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">V</text>
+  <rect x="164" y="462" width="26" height="28" rx="4" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.5"/>
+  <text x="177" y="481" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">A</text>
+  <rect x="196" y="462" width="26" height="28" rx="4" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.5"/>
+  <text x="209" y="481" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">A</text>
+  <rect x="228" y="462" width="26" height="28" rx="4" fill="var(--purple-fill)" stroke="var(--purple-stroke)" stroke-width="1.5"/>
+  <text x="241" y="481" fill="var(--text)" font-size="10" font-weight="700" text-anchor="middle">Sp</text>
+
+  <rect x="266" y="462" width="46" height="28" rx="5" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.6"/>
+  <text x="289" y="481" fill="var(--amber-stroke)" font-size="10.5" font-weight="700" text-anchor="middle" class="mono">"1.0s"</text>
+  <rect x="318" y="462" width="26" height="28" rx="4" fill="var(--orange-fill)" stroke="var(--orange-stroke)" stroke-width="1.5"/>
+  <text x="331" y="481" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">V</text>
+  <rect x="350" y="462" width="26" height="28" rx="4" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.5"/>
+  <text x="363" y="481" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">A</text>
+  <rect x="382" y="462" width="26" height="28" rx="4" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.5"/>
+  <text x="395" y="481" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">A</text>
+  <rect x="414" y="462" width="26" height="28" rx="4" fill="var(--purple-fill)" stroke="var(--purple-stroke)" stroke-width="1.5"/>
+  <text x="427" y="481" fill="var(--text)" font-size="10" font-weight="700" text-anchor="middle">Sp</text>
+
+  <!-- User Text + Autoregressive Text Feedback Tail -->
+  <rect x="454" y="462" width="44" height="28" rx="4" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.5"/>
+  <text x="476" y="481" fill="var(--text)" font-size="10.5" font-weight="700" text-anchor="middle">User</text>
+  <line x1="508" y1="458" x2="508" y2="494" stroke="var(--divider)" stroke-width="1.5" stroke-dasharray="3,2"/>
+  <rect x="518" y="462" width="40" height="28" rx="4" fill="var(--blue-fill)" stroke="var(--red-stroke)" stroke-width="1.6"/>
+  <text x="538" y="481" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">T₁</text>
+  <rect x="564" y="462" width="40" height="28" rx="4" fill="var(--blue-fill)" stroke="var(--red-stroke)" stroke-width="1.6"/>
+  <text x="584" y="481" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle">T₂</text>
+  <rect x="610" y="462" width="46" height="28" rx="4" fill="none" stroke="var(--red-stroke)" stroke-width="1.6" stroke-dasharray="3,2"/>
+  <text x="633" y="481" fill="var(--red-stroke)" font-size="11" font-weight="700" text-anchor="middle">T₃…</text>
+
+  <!-- Arrows from Thinker Input Row UP into Thinker Slab -->
+  <line x1="242" y1="460" x2="242" y2="420" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="584" y1="460" x2="584" y2="420" stroke="var(--red-stroke)" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+  <!-- Bracket under multimodal prefix -->
+  <path d="M 48 498 L 48 504 L 440 504 L 440 498" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+  <text x="244" y="520" fill="var(--text-muted)" font-size="10.8" text-anchor="middle">显式秒级时间戳 + 跨模态连续位置编号 (+1 · 160 ms/ID)</text>
+
+  <!-- 3 Parallel Perception Encoders (y=578..636) -->
+  <rect x="48" y="578" width="204" height="58" rx="9" fill="var(--slab)" stroke="var(--orange-stroke)" stroke-width="1.7"/>
+  <text x="150" y="602" fill="var(--orange-stroke)" font-size="13.5" font-weight="700" text-anchor="middle">Vision Encoder</text>
+  <text x="150" y="623" fill="var(--text-muted)" font-size="10.5" text-anchor="middle">动态分辨率 + Adapter</text>
+
+  <rect x="272" y="578" width="212" height="58" rx="9" fill="var(--slab)" stroke="var(--cyan-stroke)" stroke-width="1.7"/>
+  <text x="378" y="602" fill="var(--cyan-stroke)" font-size="13.5" font-weight="700" text-anchor="middle">AuT v2 (6.25 Hz)</text>
+  <text x="378" y="623" fill="var(--text-muted)" font-size="10.5" text-anchor="middle">4×Conv2D 16× + Adapter</text>
+
+  <rect x="504" y="578" width="202" height="58" rx="9" fill="var(--purple-fill)" stroke="var(--purple-stroke)" stroke-width="1.8"/>
+  <text x="605" y="602" fill="var(--purple-stroke)" font-size="13.5" font-weight="700" text-anchor="middle">Spatial AuT (3.8)</text>
+  <text x="605" y="623" fill="var(--text)" font-size="10.5" text-anchor="middle">FOA 复数 STFT 实+虚部</text>
+
+  <!-- Arrows from 3 Encoders UP into Token Row -->
+  <line x1="128" y1="578" x2="128" y2="532" stroke="var(--orange-stroke)" stroke-width="1.8" marker-end="url(#arr-orange)"/>
+  <line x1="363" y1="578" x2="363" y2="532" stroke="var(--cyan-stroke)" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+  <path d="M 605 578 L 605 552 L 427 552 L 427 532" fill="none" stroke="var(--purple-stroke)" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+
+  <!-- Visual Raw Media Inputs at Bottom Left (y=684..782) -->
+  <!-- Video Stack -->
+  <g transform="translate(92, 692)">
+    <rect x="0" y="10" width="54" height="36" rx="5" fill="var(--orange-fill)" stroke="var(--orange-stroke)" stroke-width="1.3"/>
+    <rect x="8" y="5" width="54" height="36" rx="5" fill="var(--orange-fill)" stroke="var(--orange-stroke)" stroke-width="1.3"/>
+    <rect x="16" y="0" width="54" height="36" rx="5" fill="var(--bg)" stroke="var(--orange-stroke)" stroke-width="1.7"/>
+    <polygon points="37,9 37,27 51,18" fill="var(--orange-stroke)"/>
+    <text x="58" y="68" fill="var(--text)" font-size="12" font-weight="600" text-anchor="middle">图像 / 视频流</text>
+    <text x="58" y="85" fill="var(--text-muted)" font-size="10.2" text-anchor="middle">动态帧率 · 720p</text>
+  </g>
+  <line x1="150" y1="686" x2="150" y2="640" stroke="var(--orange-stroke)" stroke-width="1.8" marker-end="url(#arr-orange)"/>
+
+  <!-- Mono PCM Waveform -->
+  <g transform="translate(308, 692)">
+    <path d="M 0 24 L 12 24 L 18 6 L 25 42 L 32 4 L 39 44 L 46 12 L 53 36 L 60 6 L 67 42 L 74 14 L 81 36 L 88 8 L 95 40 L 102 18 L 112 30 L 122 24 L 140 24" fill="none" stroke="var(--cyan-stroke)" stroke-width="2.3" stroke-linecap="round"/>
+    <text x="70" y="68" fill="var(--text)" font-size="12" font-weight="600" text-anchor="middle">通用音频 PCM</text>
+    <text x="70" y="85" fill="var(--text-muted)" font-size="10.2" text-anchor="middle">16 kHz → 128-Mel</text>
+  </g>
+  <line x1="378" y1="686" x2="378" y2="640" stroke="var(--cyan-stroke)" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
+
+  <!-- 3D Spatial FOA Waves -->
+  <g transform="translate(550, 692)">
+    <circle cx="55" cy="24" r="6.5" fill="var(--purple-stroke)"/>
+    <path d="M 68 11 A 19 19 0 0 1 68 37" fill="none" stroke="var(--purple-stroke)" stroke-width="2.2"/>
+    <path d="M 79 4 A 29 29 0 0 1 79 44" fill="none" stroke="var(--purple-stroke)" stroke-width="1.9"/>
+    <path d="M 42 11 A 19 19 0 0 0 42 37" fill="none" stroke="var(--purple-stroke)" stroke-width="2.2"/>
+    <path d="M 31 4 A 29 29 0 0 0 31 44" fill="none" stroke="var(--purple-stroke)" stroke-width="1.9"/>
+    <text x="55" y="68" fill="var(--purple-stroke)" font-size="12" font-weight="700" text-anchor="middle">多声道空间音频</text>
+    <text x="55" y="85" fill="var(--text-muted)" font-size="10.2" text-anchor="middle">FOA 方位 · 距离 · 运动</text>
+  </g>
+  <line x1="605" y1="686" x2="605" y2="640" stroke="var(--purple-stroke)" stroke-width="1.8" marker-end="url(#arr-purple)"/>
+
+  <!-- ==================== ZERO-CROSSING CENTER BRIDGE & LOOP #1 ==================== -->
+  <!-- Vertical subtle section divider -->
+  <line x1="824" y1="98" x2="824" y2="786" stroke="var(--divider)" stroke-width="1.2" stroke-dasharray="8,6"/>
+
+  <!-- 1. CYAN BRIDGE (H_mm -> Talker [H_mm]): Top-routed at y=136, down x=804, right into x=852 at y=566! -->
+  <path d="M 127 164 L 127 136 L 804 136 L 804 566 L 848 566" fill="none" stroke="var(--cyan-stroke)" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arr-cyan)"/>
+  <rect x="524" y="124" width="142" height="24" rx="5" fill="var(--bg)" stroke="var(--cyan-stroke)" stroke-width="1.2"/>
+  <text x="595" y="140" fill="var(--cyan-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">多模态隐藏态 H_mm</text>
+
+  <!-- 2. BLUE BRIDGE (Text Stream T_k -> Talker [T₁]): Right at y=178, down x=780, under prefix at y=632, up into [T₁] at x=1092! -->
+  <path d="M 438 178 L 780 178 L 780 632 L 1092 632 L 1092 586" fill="none" stroke="var(--blue-stroke)" stroke-width="2.3" marker-end="url(#arr-blue)"/>
+  <rect x="524" y="166" width="112" height="24" rx="5" fill="var(--bg)" stroke="var(--blue-stroke)" stroke-width="1.2"/>
+  <text x="580" y="182" fill="var(--blue-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">流式文本 T_k</text>
+
+  <!-- 3. SELF-REGRESSIVE LOOP #1 (Thinker Text Output -> Thinker Input Tail): Clean vertical gutter x=730! -->
+  <circle cx="730" cy="178" r="3.8" fill="var(--red-stroke)"/>
+  <path d="M 730 178 L 730 476 L 660 476" fill="none" stroke="var(--red-stroke)" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+  <rect x="694" y="294" width="72" height="40" rx="6" fill="var(--bg)" stroke="var(--red-stroke)" stroke-width="1.3"/>
+  <text x="730" y="311" fill="var(--red-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">↻ 闭环 ①</text>
+  <text x="730" y="326" fill="var(--text-muted)" font-size="9.5" text-anchor="middle">文本回流</text>
+
+  <!-- ==================== RIGHT HALF: ARIA TALKER + MTP + 48kHz CODE2WAV (x=848..1556) ==================== -->
+  <text x="848" y="110" fill="var(--green-stroke)" font-size="15.5" font-weight="700">Ⅱ. 发声流水线：ARIA 单轨 Talker → MTP 深度自回归 → 48 kHz 因果声码器</text>
+
+  <!-- MTP Box (x=1146..1326, y=138..292) -->
+  <rect x="1146" y="138" width="180" height="154" rx="12" fill="var(--slab)" stroke="var(--amber-stroke)" stroke-width="2"/>
+  <text x="1236" y="164" fill="var(--amber-stroke)" font-size="14.5" font-weight="700" text-anchor="middle">MTP (80M Dense)</text>
+  <text x="1236" y="182" fill="var(--text-muted)" font-size="10.2" text-anchor="middle">输入 [h_t + c₀] → 16 级 RVQ</text>
+
+  <!-- Vertical 16-RVQ stack inside MTP -->
+  <rect x="1166" y="196" width="44" height="17" rx="3" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.4"/>
+  <text x="1188" y="209" fill="var(--text)" font-size="9.5" font-weight="700" text-anchor="middle" class="mono">c₀</text>
+  <rect x="1166" y="218" width="44" height="17" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.3"/>
+  <text x="1188" y="231" fill="var(--text)" font-size="9.5" text-anchor="middle" class="mono">c₁</text>
+  <rect x="1166" y="240" width="44" height="17" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.3"/>
+  <text x="1188" y="253" fill="var(--text)" font-size="9.2" text-anchor="middle" class="mono">c₂…c₁₅</text>
+
+  <!-- SELF-REGRESSIVE LOOP #3 (Intra-frame depth autoregression) -->
+  <path d="M 1216 205 C 1246 205, 1246 248, 1216 248" fill="none" stroke="var(--red-stroke)" stroke-width="2" stroke-dasharray="4,2" marker-end="url(#arr-red)"/>
+  <text x="1282" y="224" fill="var(--red-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">↻ 闭环 ③</text>
+  <text x="1282" y="239" fill="var(--text-muted)" font-size="9.2" text-anchor="middle">帧内 15 步</text>
+  <text x="1282" y="253" fill="var(--text-muted)" font-size="9.2" text-anchor="middle">深度自回归</text>
+  <text x="1236" y="280" fill="var(--amber-stroke)" font-size="10" font-weight="700" text-anchor="middle" class="mono">每帧 ~14 ms</text>
+
+  <!-- Causal Code2Wav + 2x Upsampler (x=1364..1556, y=138..354) -->
+  <line x1="1326" y1="214" x2="1360" y2="214" stroke="var(--green-stroke)" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <rect x="1364" y="138" width="192" height="216" rx="12" fill="var(--slab)" stroke="var(--green-stroke)" stroke-width="2"/>
+  <text x="1460" y="164" fill="var(--green-stroke)" font-size="14" font-weight="700" text-anchor="middle">因果 Code2Wav</text>
+  <text x="1460" y="182" fill="var(--text-muted)" font-size="10" text-anchor="middle">纯前向卷积（无波形回流）</text>
+
+  <rect x="1380" y="194" width="160" height="32" rx="6" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.3"/>
+  <text x="1460" y="214" fill="var(--text)" font-size="10.5" font-weight="600" text-anchor="middle">Causal Conv (24 kHz)</text>
+  <line x1="1460" y1="226" x2="1460" y2="244" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <rect x="1380" y="246" width="160" height="32" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.5"/>
+  <text x="1460" y="266" fill="var(--green-stroke)" font-size="10.5" font-weight="700" text-anchor="middle">2× 上采样 (→ 48 kHz)</text>
+
+  <!-- High-Freq Output Waveform -->
+  <path d="M 1380 310 L 1388 310 L 1393 292 L 1398 328 L 1403 290 L 1408 330 L 1413 294 L 1418 326 L 1423 292 L 1428 328 L 1433 296 L 1438 324 L 1443 290 L 1448 330 L 1453 294 L 1458 326 L 1463 292 L 1468 328 L 1473 298 L 1478 322 L 1483 294 L 1488 326 L 1493 300 L 1498 320 L 1504 310 L 1540 310" fill="none" stroke="var(--green-stroke)" stroke-width="2" stroke-linecap="round"/>
+  <text x="1460" y="344" fill="var(--green-stroke)" font-size="11" font-weight="700" text-anchor="middle" class="mono">48 kHz · RTF 0.153</text>
+
+  <!-- Talker Output Row (y=244..272) -->
+  <text x="852" y="232" fill="var(--green-stroke)" font-size="11.2" font-weight="700">Talker 输出（仅语音槽位吐 c₀ + h_t）：</text>
+  <rect x="852" y="244" width="38" height="28" rx="4" fill="none" stroke="var(--blue-stroke)" stroke-width="1.3" stroke-dasharray="3,2"/>
+  <rect x="896" y="244" width="46" height="28" rx="4" fill="none" stroke="var(--blue-stroke)" stroke-width="1.3" stroke-dasharray="3,2"/>
+  <rect x="948" y="244" width="36" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="966" y="263" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle" class="mono">c₀</text>
+  <rect x="990" y="244" width="36" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="1008" y="263" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle" class="mono">c₀</text>
+  <circle cx="1040" cy="258" r="2" fill="var(--green-stroke)"/><circle cx="1050" cy="258" r="2" fill="var(--green-stroke)"/>
+  <rect x="1064" y="244" width="36" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="1082" y="263" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle" class="mono">c₀</text>
+  <path d="M 1102 258 L 1122 258 L 1122 214 L 1142 214" fill="none" stroke="var(--green-stroke)" stroke-width="2" marker-end="url(#arr-green)"/>
+
+  <!-- TALKER SLAB (x=852..1326, y=336..444) -->
+  <rect x="852" y="336" width="474" height="108" rx="14" fill="var(--slab)" stroke="var(--green-stroke)" stroke-width="2.2"/>
+  <text x="1089" y="368" fill="var(--text)" font-size="16" font-weight="700" text-anchor="middle">Talker（Hybrid Attention MoE）</text>
+  <text x="1089" y="393" fill="var(--green-stroke)" font-size="12" font-weight="600" text-anchor="middle">ARIA 单通道统一自回归（GDN + Sparse MoE）</text>
+  <text x="1089" y="420" fill="var(--text-muted)" font-size="10.8" text-anchor="middle">5 阶段训练：PT → CPT → MOPD(去口音) → 音色 SFT → GSPO RL</text>
+
+  <!-- Up arrows Talker -> c0 outputs -->
+  <line x1="966" y1="336" x2="966" y2="276" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="1008" y1="336" x2="1008" y2="276" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="1082" y1="336" x2="1082" y2="276" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+
+  <!-- SELF-REGRESSIVE LOOP #2 (MTP 16-RVQ Sum -> Sigma -> R_t straight down into ARIA [R₁₁…]!) -->
+  <path d="M 1236 292 L 1236 314 L 1346 314 L 1346 444 L 1408 444" fill="none" stroke="var(--red-stroke)" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+  <circle cx="1431" cy="444" r="21" fill="var(--amber-fill)" stroke="var(--red-stroke)" stroke-width="2"/>
+  <text x="1431" y="450" fill="var(--red-stroke)" font-size="16" font-weight="700" text-anchor="middle">Σ</text>
+  <text x="1508" y="426" fill="var(--red-stroke)" font-size="11" font-weight="700" text-anchor="middle">↻ 闭环 ②</text>
+  <text x="1508" y="443" fill="var(--text)" font-size="10" text-anchor="middle">16 级码本求和</text>
+  <text x="1508" y="459" fill="var(--text-muted)" font-size="9.8" text-anchor="middle">→ R_t 回流下帧</text>
+  <!-- Straight down from Sigma directly into [R₁₁…]! -->
+  <line x1="1431" y1="465" x2="1431" y2="546" stroke="var(--red-stroke)" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arr-red)"/>
+
+  <!-- ==================== ARIA SINGLE-STREAM INPUT SEQUENCE (ONE SINGLE HORIZONTAL ROW! y=550..582) ==================== -->
+  <rect x="852" y="550" width="88" height="32" rx="5" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.6"/>
+  <text x="896" y="571" fill="var(--text)" font-size="11.2" font-weight="700" text-anchor="middle">H_mm</text>
+
+  <rect x="946" y="550" width="106" height="32" rx="5" fill="var(--purple-fill)" stroke="var(--purple-stroke)" stroke-width="1.6"/>
+  <text x="999" y="571" fill="var(--purple-stroke)" font-size="11" font-weight="700" text-anchor="middle">音色 Prompt</text>
+
+  <line x1="1060" y1="544" x2="1060" y2="588" stroke="var(--divider)" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+  <rect x="1068" y="550" width="48" height="32" rx="5" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.6"/>
+  <text x="1092" y="571" fill="var(--text)" font-size="11.2" font-weight="700" text-anchor="middle">T₁ 今</text>
+
+  <rect x="1122" y="550" width="64" height="32" rx="5" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.6"/>
+  <text x="1154" y="571" fill="var(--text)" font-size="11.2" font-weight="700" text-anchor="middle" class="mono">T₂ 2026</text>
+
+  <rect x="1192" y="550" width="38" height="32" rx="5" fill="var(--green-fill)" stroke="var(--red-stroke)" stroke-width="1.7"/>
+  <text x="1211" y="571" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle" class="mono">R₁</text>
+
+  <rect x="1236" y="550" width="38" height="32" rx="5" fill="var(--green-fill)" stroke="var(--red-stroke)" stroke-width="1.7"/>
+  <text x="1255" y="571" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle" class="mono">R₂</text>
+
+  <circle cx="1283" cy="566" r="2" fill="var(--green-stroke)"/><circle cx="1293" cy="566" r="2" fill="var(--green-stroke)"/>
+
+  <rect x="1302" y="550" width="42" height="32" rx="5" fill="var(--green-fill)" stroke="var(--red-stroke)" stroke-width="1.7"/>
+  <text x="1323" y="571" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle" class="mono">R₁₀</text>
+
+  <rect x="1350" y="550" width="48" height="32" rx="5" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.6"/>
+  <text x="1374" y="571" fill="var(--text)" font-size="11.2" font-weight="700" text-anchor="middle">T₃ 年</text>
+
+  <rect x="1404" y="550" width="54" height="32" rx="5" fill="none" stroke="var(--red-stroke)" stroke-width="1.6" stroke-dasharray="3,2"/>
+  <text x="1431" y="571" fill="var(--red-stroke)" font-size="11" font-weight="700" text-anchor="middle" class="mono">R₁₁…</text>
+
+  <!-- Up arrows from Single ARIA Row into Talker Slab -->
+  <line x1="896" y1="548" x2="896" y2="448" stroke="var(--cyan-stroke)" stroke-width="1.7" marker-end="url(#arr-cyan)"/>
+  <line x1="999" y1="548" x2="999" y2="448" stroke="var(--purple-stroke)" stroke-width="1.7" marker-end="url(#arr-purple)"/>
+  <line x1="1154" y1="548" x2="1154" y2="448" stroke="var(--blue-stroke)" stroke-width="1.7" marker-end="url(#arr-blue)"/>
+  <line x1="1255" y1="548" x2="1255" y2="448" stroke="var(--red-stroke)" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+  <!-- Bracket under ARIA interleaved segment -->
+  <path d="M 1068 592 L 1068 598 L 1458 598 L 1458 592" fill="none" stroke="var(--green-stroke)" stroke-width="1.3"/>
+  <text x="1263" y="616" fill="var(--green-stroke)" font-size="11" font-weight="600" text-anchor="middle">ARIA 单通道自适应交错（任意前缀 #S / #T ≤ 全局语/文比）</text>
+
+  <!-- ==================== BOTTOM RIGHT: 4 COMPACT VISUAL CHIPS FOR AUTOREGRESSION BOUNDARY ==================== -->
+  <g transform="translate(852, 686)">
+    <rect x="0" y="0" width="166" height="84" rx="10" fill="var(--slab-soft)" stroke="var(--red-stroke)" stroke-width="1.4"/>
+    <text x="83" y="25" fill="var(--red-stroke)" font-size="12.5" font-weight="700" text-anchor="middle">↻ 闭环 ① Thinker</text>
+    <text x="83" y="47" fill="var(--text)" font-size="11" text-anchor="middle">文本 T_k → 下一步</text>
+    <text x="83" y="67" fill="var(--text-muted)" font-size="10" text-anchor="middle">不吃 Talker 语音码</text>
+
+    <rect x="178" y="0" width="166" height="84" rx="10" fill="var(--slab-soft)" stroke="var(--red-stroke)" stroke-width="1.4"/>
+    <text x="261" y="25" fill="var(--red-stroke)" font-size="12.5" font-weight="700" text-anchor="middle">↻ 闭环 ② Talker</text>
+    <text x="261" y="47" fill="var(--text)" font-size="11" text-anchor="middle">Σ 16码和 R_t → 下帧</text>
+    <text x="261" y="67" fill="var(--text-muted)" font-size="10" text-anchor="middle">12.5 Hz 时间轴步进</text>
+
+    <rect x="356" y="0" width="166" height="84" rx="10" fill="var(--slab-soft)" stroke="var(--red-stroke)" stroke-width="1.4"/>
+    <text x="439" y="25" fill="var(--red-stroke)" font-size="12.5" font-weight="700" text-anchor="middle">↻ 闭环 ③ MTP</text>
+    <text x="439" y="47" fill="var(--text)" font-size="11" text-anchor="middle">c₁ → c₂ → … → c₁₅</text>
+    <text x="439" y="67" fill="var(--text-muted)" font-size="10" text-anchor="middle">单帧内 15 步深度展开</text>
+
+    <rect x="534" y="0" width="170" height="84" rx="10" fill="var(--slab-soft)" stroke="var(--slab-stroke)" stroke-width="1.4"/>
+    <text x="619" y="25" fill="var(--cyan-stroke)" font-size="12" font-weight="700" text-anchor="middle">纯前向（无回流）</text>
+    <text x="619" y="47" fill="var(--text)" font-size="11" text-anchor="middle">三路编码器 &amp; 声码器</text>
+    <text x="619" y="67" fill="var(--text-muted)" font-size="10" text-anchor="middle">仅保留因果滑动缓存</text>
+  </g>
+</svg>
