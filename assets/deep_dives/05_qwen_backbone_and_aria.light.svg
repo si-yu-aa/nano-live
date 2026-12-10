@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 800">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 880">
   <style>
     :root {
       --bg: #ffffff;
       --slab: #f1f5f9;
+      --slab-soft: #f8fafc;
       --slab-stroke: #64748b;
       --divider: #cbd5e1;
       --text: #0f172a;
@@ -10,8 +11,6 @@
       --ink: #334155;
       --blue-fill: #dbeafe;
       --blue-stroke: #2563eb;
-      --orange-fill: #ffedd5;
-      --orange-stroke: #ea580c;
       --cyan-fill: #cffafe;
       --cyan-stroke: #0891b2;
       --purple-fill: #ede9fe;
@@ -38,237 +37,312 @@
     <marker id="arr-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <polygon points="0 0, 8 3, 0 6" fill="var(--blue-stroke)"/>
     </marker>
-    <marker id="arr-cyan" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <polygon points="0 0, 8 3, 0 6" fill="var(--cyan-stroke)"/>
-    </marker>
     <marker id="arr-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <polygon points="0 0, 8 3, 0 6" fill="var(--green-stroke)"/>
     </marker>
     <marker id="arr-amber" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
       <polygon points="0 0, 8 3, 0 6" fill="var(--amber-stroke)"/>
     </marker>
+    <marker id="arr-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="var(--red-stroke)"/>
+    </marker>
   </defs>
 
   <rect width="100%" height="100%" fill="var(--bg)"/>
 
-  <!-- Header -->
-  <text x="48" y="42" fill="var(--text)" font-size="20" font-weight="700">Thinker → Talker 耦合升级：双轨并行（Qwen3）vs ARIA 单轨自适应交错（Qwen3.5 / 3.8）</text>
-  <line x1="48" y1="58" x2="1392" y2="58" stroke="var(--divider)" stroke-width="1"/>
+  <!-- ==================== HEADER & FULL COLOR LEGEND ==================== -->
+  <text x="44" y="40" fill="var(--text)" font-size="21" font-weight="700">Thinker → Talker 耦合升级：Qwen3「双轨逐位相加」vs Qwen3.5/3.8「ARIA 单轨自适应交错」</text>
 
-  <!-- ==================== TOP HALF: QWEN3 DUAL-TRACK (y=74..404) ==================== -->
-  <text x="48" y="96" fill="var(--cyan-stroke)" font-size="17" font-weight="700">A. Qwen3-Omni · 双轨同步 Talker</text>
-  <text x="336" y="96" fill="var(--red-stroke)" font-size="13" font-weight="600">（痛点：1 个词 "2026" 对应 ~10 帧语音码 → 码率失配易吞词/错读）</text>
+  <g transform="translate(44, 56)">
+    <rect x="0" y="0" width="15" height="15" rx="3" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.5"/>
+    <text x="21" y="12" fill="var(--text-muted)" font-size="11.5">文本 Token（蓝色）</text>
 
-  <!-- Thinker Output Text Row (y=124) -->
-  <rect x="218" y="122" width="46" height="28" rx="5" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.6"/>
-  <text x="241" y="141" fill="var(--text)" font-size="12.5" font-weight="700" text-anchor="middle">今</text>
-  <rect x="274" y="122" width="60" height="28" rx="5" fill="var(--red-fill)" stroke="var(--red-stroke)" stroke-width="1.8"/>
-  <text x="304" y="141" fill="var(--red-stroke)" font-size="12.5" font-weight="700" text-anchor="middle" class="mono">2026</text>
-  <rect x="344" y="122" width="46" height="28" rx="5" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.6"/>
-  <text x="367" y="141" fill="var(--text)" font-size="12.5" font-weight="700" text-anchor="middle">年</text>
+    <rect x="148" y="0" width="15" height="15" rx="3" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.5"/>
+    <text x="169" y="12" fill="var(--text-muted)" font-size="11.5">语音帧 80ms / c₀（绿色）</text>
 
-  <!-- Thinker Slab (y=176..256) -->
-  <rect x="48" y="176" width="370" height="80" rx="12" fill="var(--slab)" stroke="var(--blue-stroke)" stroke-width="2"/>
-  <text x="233" y="212" fill="var(--text)" font-size="17" font-weight="700" text-anchor="middle">Thinker</text>
-  <text x="233" y="236" fill="var(--text-muted)" font-size="12" text-anchor="middle" class="mono">MoE 30B-A3B · Full Attn</text>
+    <rect x="330" y="0" width="15" height="15" rx="3" fill="var(--red-fill)" stroke="var(--red-stroke)" stroke-width="1.5"/>
+    <text x="351" y="12" fill="var(--red-stroke)" font-size="11.5" font-weight="600">失步错位警示（红色）</text>
 
-  <line x1="241" y1="176" x2="241" y2="154" stroke="var(--blue-stroke)" stroke-width="1.8" marker-end="url(#arr-blue)"/>
-  <line x1="304" y1="176" x2="304" y2="154" stroke="var(--blue-stroke)" stroke-width="1.8" marker-end="url(#arr-blue)"/>
-  <line x1="367" y1="176" x2="367" y2="154" stroke="var(--blue-stroke)" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+    <rect x="496" y="0" width="15" height="15" rx="3" fill="none" stroke="var(--slab-stroke)" stroke-width="1.4" stroke-dasharray="3,2"/>
+    <text x="517" y="12" fill="var(--text-muted)" font-size="11.5">PAD 填充 / 跳过槽位（虚线）</text>
 
-  <!-- Input Multimodal Tokens below Thinker (y=282) -->
-  <rect x="76" y="282" width="26" height="26" rx="4" fill="var(--orange-fill)" stroke="var(--orange-stroke)" stroke-width="1.5"/>
-  <rect x="110" y="282" width="26" height="26" rx="4" fill="var(--orange-fill)" stroke="var(--orange-stroke)" stroke-width="1.5"/>
-  <rect x="148" y="282" width="26" height="26" rx="4" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.5"/>
-  <rect x="182" y="282" width="26" height="26" rx="4" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.5"/>
-  <rect x="216" y="282" width="26" height="26" rx="4" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.5"/>
-  <rect x="254" y="282" width="26" height="26" rx="4" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.5"/>
-  <rect x="288" y="282" width="26" height="26" rx="4" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.5"/>
-  <text x="195" y="330" fill="var(--text-muted)" font-size="12" text-anchor="middle">Vision + Audio + Text</text>
-  <line x1="195" y1="282" x2="195" y2="260" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#arr)"/>
+    <rect x="692" y="0" width="15" height="15" rx="3" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.5"/>
+    <text x="713" y="12" fill="var(--text-muted)" font-size="11.5">多模态隐藏态 H_mm（青色）</text>
 
-  <!-- Coupling arrows Thinker -> Talker -->
-  <path d="M 396 136 L 472 136 L 472 296 L 512 296" fill="none" stroke="var(--blue-stroke)" stroke-width="2" marker-end="url(#arr-blue)"/>
-  <text x="458" y="124" fill="var(--blue-stroke)" font-size="11" font-weight="600" text-anchor="middle">文本 Emb</text>
+    <rect x="886" y="0" width="15" height="15" rx="3" fill="var(--purple-fill)" stroke="var(--purple-stroke)" stroke-width="1.5"/>
+    <text x="907" y="12" fill="var(--text-muted)" font-size="11.5">音色 System Prompt（紫色）</text>
 
-  <path d="M 418 220 L 452 220 L 452 334 L 512 334" fill="none" stroke="var(--cyan-stroke)" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr-cyan)"/>
-  <text x="444" y="286" fill="var(--cyan-stroke)" font-size="11" font-weight="600" text-anchor="end">隐藏态 H</text>
-
-  <!-- Talker Output Codebook 0 row (y=124) -->
-  <rect x="536" y="122" width="44" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
-  <text x="558" y="141" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">c₀</text>
-  <rect x="608" y="122" width="44" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
-  <text x="630" y="141" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">c₀</text>
-  <rect x="680" y="122" width="44" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
-  <text x="702" y="141" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">c₀</text>
-  <rect x="752" y="122" width="44" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
-  <text x="774" y="141" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">c₀</text>
-  <rect x="824" y="122" width="44" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
-  <text x="846" y="141" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">c₀</text>
-
-  <!-- Talker Slab (y=176..256) -->
-  <rect x="514" y="176" width="380" height="80" rx="12" fill="var(--slab)" stroke="var(--cyan-stroke)" stroke-width="2"/>
-  <text x="704" y="212" fill="var(--text)" font-size="17" font-weight="700" text-anchor="middle">Dual-Track Talker</text>
-  <text x="704" y="236" fill="var(--text-muted)" font-size="12" text-anchor="middle" class="mono">MoE 3B-A0.3B · 12.5 Hz</text>
-
-  <line x1="558" y1="176" x2="558" y2="154" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
-  <line x1="630" y1="176" x2="630" y2="154" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
-  <line x1="702" y1="176" x2="702" y2="154" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
-  <line x1="774" y1="176" x2="774" y2="154" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
-  <line x1="846" y1="176" x2="846" y2="154" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
-
-  <!-- TWO PARALLEL TRACKS under Talker -->
-  <!-- Track 1: Text -->
-  <rect x="518" y="282" width="52" height="26" rx="4" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.4"/>
-  <text x="544" y="300" fill="var(--text)" font-size="12" text-anchor="middle">今</text>
-  <rect x="578" y="282" width="60" height="26" rx="4" fill="var(--red-fill)" stroke="var(--red-stroke)" stroke-width="1.8"/>
-  <text x="608" y="300" fill="var(--red-stroke)" font-size="12" font-weight="700" text-anchor="middle" class="mono">2026</text>
-  <rect x="646" y="282" width="52" height="26" rx="4" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.4"/>
-  <text x="672" y="300" fill="var(--text)" font-size="12" text-anchor="middle">年</text>
-  <rect x="706" y="282" width="52" height="26" rx="4" fill="none" stroke="var(--slab-stroke)" stroke-width="1.3" stroke-dasharray="4,3"/>
-  <text x="732" y="300" fill="var(--text-muted)" font-size="11" text-anchor="middle" class="mono">PAD</text>
-  <rect x="766" y="282" width="52" height="26" rx="4" fill="none" stroke="var(--slab-stroke)" stroke-width="1.3" stroke-dasharray="4,3"/>
-  <text x="792" y="300" fill="var(--text-muted)" font-size="11" text-anchor="middle" class="mono">PAD</text>
-  <text x="860" y="300" fill="var(--blue-stroke)" font-size="11.5" font-weight="600">轨 1 · 文本</text>
-
-  <!-- Track 2: Speech -->
-  <rect x="518" y="320" width="52" height="26" rx="4" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.4"/>
-  <text x="544" y="338" fill="var(--text)" font-size="11" text-anchor="middle" class="mono">S₁ S₂</text>
-  <rect x="578" y="320" width="240" height="26" rx="4" fill="var(--red-fill)" stroke="var(--red-stroke)" stroke-width="1.8"/>
-  <text x="698" y="338" fill="var(--red-stroke)" font-size="11.5" font-weight="700" text-anchor="middle">“二零二六”占 ~10 帧 → 错位!</text>
-  <text x="860" y="338" fill="var(--green-stroke)" font-size="11.5" font-weight="600">轨 2 · 语音</text>
-  <line x1="704" y1="280" x2="704" y2="260" stroke="var(--cyan-stroke)" stroke-width="1.8" marker-end="url(#arr-cyan)"/>
-
-  <!-- Right: MTP + 16-RVQ stack + Code2Wav (x=946..1392) -->
-  <line x1="874" y1="136" x2="946" y2="136" stroke="var(--green-stroke)" stroke-width="2" marker-end="url(#arr-green)"/>
-  <rect x="948" y="108" width="144" height="56" rx="10" fill="var(--slab)" stroke="var(--amber-stroke)" stroke-width="1.8"/>
-  <text x="1020" y="135" fill="var(--amber-stroke)" font-size="15" font-weight="700" text-anchor="middle">MTP</text>
-  <text x="1020" y="154" fill="var(--text-muted)" font-size="11" text-anchor="middle" class="mono">+15 RVQ · 14ms</text>
-
-  <!-- Vertical 16-RVQ bars -->
-  <line x1="1020" y1="164" x2="1020" y2="192" stroke="var(--amber-stroke)" stroke-width="1.8" marker-end="url(#arr-amber)"/>
-  <g transform="translate(958, 198)">
-    <rect x="0" y="0" width="32" height="16" rx="3" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.4"/>
-    <rect x="0" y="20" width="32" height="16" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.2"/>
-    <rect x="0" y="40" width="32" height="16" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.2"/>
-    <circle cx="16" cy="68" r="2" fill="var(--amber-stroke)"/><circle cx="16" cy="76" r="2" fill="var(--amber-stroke)"/>
-    <rect x="0" y="84" width="32" height="16" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.2"/>
-
-    <rect x="44" y="0" width="32" height="16" rx="3" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.4"/>
-    <rect x="44" y="20" width="32" height="16" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.2"/>
-    <rect x="44" y="40" width="32" height="16" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.2"/>
-    <circle cx="60" cy="68" r="2" fill="var(--amber-stroke)"/><circle cx="60" cy="76" r="2" fill="var(--amber-stroke)"/>
-    <rect x="44" y="84" width="32" height="16" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.2"/>
-
-    <rect x="88" y="0" width="32" height="16" rx="3" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.4"/>
-    <rect x="88" y="20" width="32" height="16" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.2"/>
-    <rect x="88" y="40" width="32" height="16" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.2"/>
-    <circle cx="104" cy="68" r="2" fill="var(--amber-stroke)"/><circle cx="104" cy="76" r="2" fill="var(--amber-stroke)"/>
-    <rect x="88" y="84" width="32" height="16" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.2"/>
-    <text x="60" y="122" fill="var(--text-muted)" font-size="11.5" text-anchor="middle" class="mono">16× RVQ / 80ms</text>
+    <rect x="1082" y="0" width="15" height="15" rx="3" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.5"/>
+    <text x="1103" y="12" fill="var(--text-muted)" font-size="11.5">MTP 15级残差（琥珀色）</text>
   </g>
+  <line x1="44" y1="84" x2="1476" y2="84" stroke="var(--divider)" stroke-width="1"/>
 
-  <line x1="1096" y1="248" x2="1144" y2="248" stroke="var(--green-stroke)" stroke-width="2" marker-end="url(#arr-green)"/>
-  <rect x="1146" y="196" width="246" height="104" rx="12" fill="var(--slab)" stroke="var(--green-stroke)" stroke-width="1.8"/>
-  <text x="1269" y="226" fill="var(--green-stroke)" font-size="15" font-weight="700" text-anchor="middle">因果 Code2Wav</text>
-  <path d="M 1170 264 L 1182 264 L 1188 244 L 1196 282 L 1204 240 L 1212 284 L 1220 248 L 1228 276 L 1236 242 L 1244 282 L 1252 250 L 1260 274 L 1268 244 L 1276 282 L 1284 252 L 1292 272 L 1300 246 L 1308 280 L 1316 256 L 1326 264 L 1368 264" fill="none" stroke="var(--green-stroke)" stroke-width="2.2" stroke-linecap="round"/>
-  <text x="1269" y="324" fill="var(--text-muted)" font-size="12" text-anchor="middle" class="mono">24 kHz · 3 ms</text>
+  <!-- ==================== PANEL A: QWEN3 DUAL-TRACK TALKER (y=98..442) ==================== -->
+  <text x="44" y="112" fill="var(--blue-stroke)" font-size="16" font-weight="700">A. Qwen3-Omni「双轨逐位相加」：同一句 "在 2026 年"（3 个文本词，嘴里要念 12 帧语音 ≈ 0.96 s）</text>
 
-  <!-- Divider between A and B -->
-  <line x1="48" y1="398" x2="1392" y2="398" stroke="var(--divider)" stroke-width="1.2" stroke-dasharray="8,6"/>
+  <!-- Step headers (t=1..12) -->
+  <text x="235" y="142" fill="var(--text-muted)" font-size="11" font-weight="700" text-anchor="middle" class="mono">t = 1</text>
+  <text x="355" y="142" fill="var(--text-muted)" font-size="11" font-weight="700" text-anchor="middle" class="mono">t = 2</text>
+  <text x="475" y="142" fill="var(--red-stroke)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">t = 3（开始错位!）</text>
+  <text x="595" y="142" fill="var(--text-muted)" font-size="11" font-weight="700" text-anchor="middle" class="mono">t = 4</text>
+  <text x="715" y="142" fill="var(--text-muted)" font-size="11" font-weight="700" text-anchor="middle" class="mono">t = 5</text>
+  <text x="875" y="142" fill="var(--text-muted)" font-size="11" font-weight="700" text-anchor="middle" class="mono">t = 12</text>
 
-  <!-- ==================== BOTTOM HALF: QWEN3.5/3.8 ARIA SINGLE-TRACK (y=414..780) ==================== -->
-  <text x="48" y="438" fill="var(--green-stroke)" font-size="17" font-weight="700">B. Qwen3.5 / 3.8-Omni · ARIA 单轨自适应交错</text>
-  <text x="424" y="438" fill="var(--amber-stroke)" font-size="13.5" font-weight="700" class="mono">铁律：任意前缀  #S / #T ≤ 全局语/文总比（免 MFA）</text>
+  <!-- Red alert vertical highlight band at t=3! -->
+  <rect x="424" y="149" width="102" height="260" rx="8" fill="var(--red-fill)" fill-opacity="0.28" stroke="var(--red-stroke)" stroke-width="1.3" stroke-dasharray="5,3"/>
 
-  <!-- Top Output Row above ARIA Talker (y=468): Dashed skipped text + solid c0 speech outputs! -->
-  <rect x="234" y="468" width="44" height="28" rx="5" fill="none" stroke="var(--blue-stroke)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <rect x="286" y="468" width="58" height="28" rx="5" fill="none" stroke="var(--blue-stroke)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <rect x="352" y="468" width="38" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.7"/>
-  <text x="371" y="487" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">S₁</text>
-  <rect x="398" y="468" width="38" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.7"/>
-  <text x="417" y="487" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">S₂</text>
-  <rect x="444" y="468" width="38" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.7"/>
-  <text x="463" y="487" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">S₃</text>
-  <circle cx="498" cy="482" r="2.2" fill="var(--green-stroke)"/><circle cx="508" cy="482" r="2.2" fill="var(--green-stroke)"/><circle cx="518" cy="482" r="2.2" fill="var(--green-stroke)"/>
-  <rect x="532" y="468" width="42" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.7"/>
-  <text x="553" y="487" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">S₁₀</text>
-  <rect x="582" y="468" width="44" height="28" rx="5" fill="none" stroke="var(--blue-stroke)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <rect x="634" y="468" width="42" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.7"/>
-  <text x="655" y="487" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">S₁₁</text>
-  <rect x="684" y="468" width="42" height="28" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.7"/>
-  <text x="705" y="487" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">S₁₂</text>
+  <!-- TOP OUTPUT ROW OF DUAL-TRACK TALKER (What the mouth actually speaks at step t, y=156..190) -->
+  <text x="44" y="177" fill="var(--green-stroke)" font-size="12" font-weight="700">Talker 输出</text>
+  <text x="44" y="193" fill="var(--text-muted)" font-size="10.2">（当前帧实际念出）</text>
 
-  <!-- Arrow from ARIA output row -> MTP -> 48kHz Code2Wav -->
-  <line x1="734" y1="482" x2="862" y2="482" stroke="var(--green-stroke)" stroke-width="2.2" marker-end="url(#arr-green)"/>
-  <rect x="866" y="454" width="150" height="56" rx="10" fill="var(--slab)" stroke="var(--amber-stroke)" stroke-width="1.8"/>
-  <text x="941" y="481" fill="var(--amber-stroke)" font-size="15" font-weight="700" text-anchor="middle">MTP</text>
-  <text x="941" y="500" fill="var(--text-muted)" font-size="11" text-anchor="middle" class="mono">16× RVQ 补全</text>
+  <rect x="192" y="156" width="86" height="34" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="235" y="178" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">R₁ "在"</text>
 
-  <line x1="1016" y1="482" x2="1064" y2="482" stroke="var(--green-stroke)" stroke-width="2.2" marker-end="url(#arr-green)"/>
-  <rect x="1068" y="448" width="324" height="72" rx="12" fill="var(--slab)" stroke="var(--green-stroke)" stroke-width="2"/>
-  <text x="1230" y="472" fill="var(--green-stroke)" font-size="14" font-weight="700" text-anchor="middle">Code2Wav + 2× 上采样 (3.8)</text>
-  <path d="M 1094 500 L 1104 500 L 1108 484 L 1113 514 L 1118 482 L 1123 516 L 1128 486 L 1133 512 L 1138 482 L 1143 516 L 1148 486 L 1153 512 L 1158 484 L 1163 514 L 1168 486 L 1173 512 L 1178 482 L 1183 516 L 1188 488 L 1194 500 L 1222 500" fill="none" stroke="var(--green-stroke)" stroke-width="2" stroke-linecap="round"/>
-  <text x="1308" y="504" fill="var(--amber-stroke)" font-size="12.5" font-weight="700" text-anchor="middle" class="mono">48 kHz · RTF 0.153</text>
+  <rect x="312" y="156" width="86" height="34" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="355" y="178" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">R₂ "二"</text>
 
-  <!-- Big Unified Hybrid MoE Talker Slab (y=548..624) -->
-  <rect x="48" y="548" width="1344" height="74" rx="12" fill="var(--slab)" stroke="var(--green-stroke)" stroke-width="2.2"/>
-  <text x="720" y="582" fill="var(--text)" font-size="18" font-weight="700" text-anchor="middle">Hybrid Attention MoE Talker（单通道统一自回归 · GDN + MoE）</text>
-  <text x="720" y="606" fill="var(--green-stroke)" font-size="12.5" text-anchor="middle">Thinker 边流式吐字，Talker 边按 ARIA 动态交错续说，彻底省掉双轨同步锁</text>
+  <rect x="432" y="156" width="86" height="34" rx="6" fill="var(--red-fill)" stroke="var(--red-stroke)" stroke-width="1.8"/>
+  <text x="475" y="178" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">R₃ "零"</text>
 
-  <!-- Up arrows from Talker to solid speech output squares -->
-  <line x1="371" y1="548" x2="371" y2="500" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
-  <line x1="417" y1="548" x2="417" y2="500" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
-  <line x1="463" y1="548" x2="463" y2="500" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
-  <line x1="553" y1="548" x2="553" y2="500" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
-  <line x1="655" y1="548" x2="655" y2="500" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
-  <line x1="705" y1="548" x2="705" y2="500" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <rect x="552" y="156" width="86" height="34" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="595" y="178" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">R₄ "二"</text>
 
-  <!-- ONE SINGLE UNIFIED INTERLEAVED INPUT ROW below Talker (y=654) -->
-  <!-- Voice System Prompt -->
-  <rect x="54" y="654" width="168" height="32" rx="6" fill="var(--purple-fill)" stroke="var(--purple-stroke)" stroke-width="1.8"/>
-  <text x="138" y="675" fill="var(--purple-stroke)" font-size="12" font-weight="700" text-anchor="middle">音色 Prompt + 参考码</text>
+  <rect x="672" y="156" width="86" height="34" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="715" y="178" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">R₅ "六"</text>
 
-  <!-- Single Interleaved Stream: 今 2026 S1 S2 S3 ... S10 年 S11 S12 ... -->
-  <rect x="234" y="654" width="44" height="32" rx="5" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.6"/>
-  <text x="256" y="675" fill="var(--text)" font-size="13" font-weight="700" text-anchor="middle">今</text>
+  <circle cx="786" cy="173" r="2.3" fill="var(--text-muted)"/><circle cx="798" cy="173" r="2.3" fill="var(--text-muted)"/><circle cx="810" cy="173" r="2.3" fill="var(--text-muted)"/>
 
-  <rect x="286" y="654" width="58" height="32" rx="5" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.6"/>
-  <text x="315" y="675" fill="var(--text)" font-size="13" font-weight="700" text-anchor="middle" class="mono">2026</text>
+  <rect x="832" y="156" width="86" height="34" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="875" y="178" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">R₁₂ "年"</text>
 
-  <rect x="352" y="654" width="38" height="32" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.7"/>
-  <text x="371" y="675" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">S₁</text>
-  <rect x="398" y="654" width="38" height="32" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.7"/>
-  <text x="417" y="675" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">S₂</text>
-  <rect x="444" y="654" width="38" height="32" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.7"/>
-  <text x="463" y="675" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">S₃</text>
-  <circle cx="498" cy="670" r="2.2" fill="var(--green-stroke)"/><circle cx="508" cy="670" r="2.2" fill="var(--green-stroke)"/><circle cx="518" cy="670" r="2.2" fill="var(--green-stroke)"/>
-  <rect x="532" y="654" width="42" height="32" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.7"/>
-  <text x="553" y="675" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">S₁₀</text>
+  <!-- Up arrows Talker -> Output -->
+  <line x1="235" y1="224" x2="235" y2="194" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="355" y1="224" x2="355" y2="194" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="475" y1="224" x2="475" y2="194" stroke="var(--red-stroke)" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <line x1="595" y1="224" x2="595" y2="194" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="715" y1="224" x2="715" y2="194" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="875" y1="224" x2="875" y2="194" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
 
-  <rect x="582" y="654" width="44" height="32" rx="5" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.6"/>
-  <text x="604" y="675" fill="var(--text)" font-size="13" font-weight="700" text-anchor="middle">年</text>
+  <!-- DUAL-TRACK TALKER SLAB (x=180..932, y=224..284) -->
+  <rect x="180" y="224" width="752" height="60" rx="12" fill="var(--slab)" stroke="var(--blue-stroke)" stroke-width="2"/>
+  <text x="556" y="250" fill="var(--text)" font-size="15.5" font-weight="700" text-anchor="middle">Dual-Track Talker（MoE 3B-A0.3B · 12.5 Hz 双轨强同步）</text>
+  <text x="556" y="271" fill="var(--text-muted)" font-size="11" text-anchor="middle">每一步 t 的唯一输入向量 = Emb(轨 1 文本_t)  ⊕  Emb(轨 2 上一帧语音 R_{t-1})</text>
 
-  <rect x="634" y="654" width="42" height="32" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.7"/>
-  <text x="655" y="675" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">S₁₁</text>
-  <rect x="684" y="654" width="42" height="32" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.7"/>
-  <text x="705" y="675" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">S₁₂</text>
-  <circle cx="746" cy="670" r="2.5" fill="var(--text-muted)"/><circle cx="758" cy="670" r="2.5" fill="var(--text-muted)"/><circle cx="770" cy="670" r="2.5" fill="var(--text-muted)"/>
+  <!-- Arrows from Dual Tracks UP into Talker -->
+  <line x1="235" y1="316" x2="235" y2="288" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="355" y1="316" x2="355" y2="288" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="475" y1="316" x2="475" y2="288" stroke="var(--red-stroke)" stroke-width="1.8" marker-end="url(#arr-red)"/>
+  <line x1="595" y1="316" x2="595" y2="288" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="715" y1="316" x2="715" y2="288" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="875" y1="316" x2="875" y2="288" stroke="var(--ink)" stroke-width="1.6" marker-end="url(#arr)"/>
 
-  <!-- Clean brackets beneath the single interleaved stream -->
-  <path d="M 54 696 L 54 704 L 222 704 L 222 696" fill="none" stroke="var(--purple-stroke)" stroke-width="1.4"/>
-  <text x="138" y="724" fill="var(--purple-stroke)" font-size="12" font-weight="600" text-anchor="middle">零样本音色与情绪控制</text>
+  <!-- TRACK 1: TEXT TRACK (y=316..348) -->
+  <text x="44" y="337" fill="var(--blue-stroke)" font-size="12" font-weight="700">轨 1 · 文本输入</text>
 
-  <path d="M 234 696 L 234 704 L 574 704 L 574 696" fill="none" stroke="var(--amber-stroke)" stroke-width="1.5"/>
-  <text x="404" y="724" fill="var(--amber-stroke)" font-size="12.5" font-weight="700" text-anchor="middle">自动连吐 S₁…S₁₀ 念完“今二零二六”</text>
+  <rect x="192" y="316" width="86" height="32" rx="6" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.6"/>
+  <text x="235" y="337" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">在</text>
 
-  <path d="M 582 696 L 582 704 L 726 704 L 726 696" fill="none" stroke="var(--green-stroke)" stroke-width="1.5"/>
-  <text x="654" y="724" fill="var(--green-stroke)" font-size="12" font-weight="600" text-anchor="middle">再切“年”→ S₁₁ S₁₂</text>
+  <rect x="312" y="316" width="86" height="32" rx="6" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.6"/>
+  <text x="355" y="337" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">2026</text>
 
-  <!-- Right bottom clean Thinker Stream feed box -->
-  <rect x="814" y="654" width="578" height="32" rx="6" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.4"/>
-  <text x="1103" y="675" fill="var(--text)" font-size="12.5" font-weight="600" text-anchor="middle">← 来自 Thinker 多模态上下文 + 流式文本前缀（任意长度皆可续说）</text>
+  <rect x="432" y="316" width="86" height="32" rx="6" fill="var(--red-fill)" stroke="var(--red-stroke)" stroke-width="1.8"/>
+  <text x="475" y="337" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">年</text>
 
-  <line x1="470" y1="652" x2="470" y2="626" stroke="var(--green-stroke)" stroke-width="2" marker-end="url(#arr-green)"/>
-  <line x1="1103" y1="652" x2="1103" y2="626" stroke="var(--blue-stroke)" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <rect x="552" y="316" width="86" height="32" rx="6" fill="none" stroke="var(--slab-stroke)" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text x="595" y="337" fill="var(--text-muted)" font-size="11.5" text-anchor="middle" class="mono">PAD</text>
+
+  <rect x="672" y="316" width="86" height="32" rx="6" fill="none" stroke="var(--slab-stroke)" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text x="715" y="337" fill="var(--text-muted)" font-size="11.5" text-anchor="middle" class="mono">PAD</text>
+
+  <circle cx="786" cy="332" r="2.3" fill="var(--text-muted)"/><circle cx="798" cy="332" r="2.3" fill="var(--text-muted)"/><circle cx="810" cy="332" r="2.3" fill="var(--text-muted)"/>
+
+  <rect x="832" y="316" width="86" height="32" rx="6" fill="none" stroke="var(--slab-stroke)" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text x="875" y="337" fill="var(--text-muted)" font-size="11.5" text-anchor="middle" class="mono">PAD</text>
+
+  <!-- PLUS SYMBOLS BETWEEN TRACK 1 & TRACK 2 (y=360) -->
+  <text x="235" y="365" fill="var(--ink)" font-size="14" font-weight="700" text-anchor="middle">⊕</text>
+  <text x="355" y="365" fill="var(--ink)" font-size="14" font-weight="700" text-anchor="middle">⊕</text>
+  <text x="475" y="365" fill="var(--red-stroke)" font-size="14" font-weight="700" text-anchor="middle">⊕</text>
+  <text x="595" y="365" fill="var(--ink)" font-size="14" font-weight="700" text-anchor="middle">⊕</text>
+  <text x="715" y="365" fill="var(--ink)" font-size="14" font-weight="700" text-anchor="middle">⊕</text>
+  <text x="875" y="365" fill="var(--ink)" font-size="14" font-weight="700" text-anchor="middle">⊕</text>
+
+  <!-- TRACK 2: PREVIOUS SPEECH FRAME TRACK (y=372..404) -->
+  <text x="44" y="393" fill="var(--green-stroke)" font-size="12" font-weight="700">轨 2 · 上帧语音</text>
+
+  <rect x="192" y="372" width="86" height="32" rx="6" fill="var(--slab)" stroke="var(--green-stroke)" stroke-width="1.4"/>
+  <text x="235" y="393" fill="var(--text-muted)" font-size="11.5" font-weight="600" text-anchor="middle" class="mono">BOS</text>
+
+  <rect x="312" y="372" width="86" height="32" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.5"/>
+  <text x="355" y="393" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">R₁</text>
+
+  <rect x="432" y="372" width="86" height="32" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.5"/>
+  <text x="475" y="393" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">R₂</text>
+
+  <rect x="552" y="372" width="86" height="32" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.5"/>
+  <text x="595" y="393" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">R₃</text>
+
+  <rect x="672" y="372" width="86" height="32" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.5"/>
+  <text x="715" y="393" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">R₄</text>
+
+  <circle cx="786" cy="388" r="2.3" fill="var(--text-muted)"/><circle cx="798" cy="388" r="2.3" fill="var(--text-muted)"/><circle cx="810" cy="388" r="2.3" fill="var(--text-muted)"/>
+
+  <rect x="832" y="372" width="86" height="32" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.5"/>
+  <text x="875" y="393" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">R₁₁</text>
+
+  <!-- Right side of Panel A: MTP -> Code2Wav + Red Pain-Point Diagnosis Card -->
+  <line x1="922" y1="173" x2="980" y2="173" stroke="var(--green-stroke)" stroke-width="2" marker-end="url(#arr-green)"/>
+  <rect x="984" y="148" width="184" height="50" rx="10" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.7"/>
+  <text x="1076" y="170" fill="var(--amber-stroke)" font-size="13" font-weight="700" text-anchor="middle">MTP (80M)</text>
+  <text x="1076" y="188" fill="var(--text-muted)" font-size="10.5" text-anchor="middle">+15 级残差 · ~14 ms</text>
+
+  <line x1="1168" y1="173" x2="1206" y2="173" stroke="var(--green-stroke)" stroke-width="2" marker-end="url(#arr-green)"/>
+  <rect x="1210" y="148" width="266" height="50" rx="10" fill="var(--slab)" stroke="var(--green-stroke)" stroke-width="1.7"/>
+  <text x="1343" y="170" fill="var(--green-stroke)" font-size="13" font-weight="700" text-anchor="middle">因果 Code2Wav (24 kHz)</text>
+  <text x="1343" y="188" fill="var(--text-muted)" font-size="10.5" text-anchor="middle">纯因果卷积 · 首帧 3 ms 直出</text>
+
+  <!-- Pain-point callout right of Talker Slab -->
+  <rect x="984" y="224" width="492" height="180" rx="12" fill="var(--slab-soft)" stroke="var(--red-stroke)" stroke-width="1.6"/>
+  <text x="1008" y="252" fill="var(--red-stroke)" font-size="13.5" font-weight="700">为什么「双轨硬相加」会吞词、念糊数字？</text>
+  <text x="1008" y="280" fill="var(--text)" font-size="12">① <tspan font-weight="700">码率严重不均</tspan>："2026" 仅占 1 个文本 token，嘴里却要念</text>
+  <text x="1026" y="300" fill="var(--text)" font-size="12">四个音节「二-零-二-六」（约 8~10 帧 80 ms 语音码）。</text>
+  <text x="1008" y="330" fill="var(--text)" font-size="12">② <tspan font-weight="700" fill="var(--red-stroke)">t = 3 直接撞车</tspan>：嘴里才刚开始念"零"，轨 1 已经把"年"硬</text>
+  <text x="1026" y="350" fill="var(--text)" font-size="12">塞进向量里相加；之后 t=4~12 轨 1 全变成 PAD 空白占位。</text>
+  <text x="1008" y="380" fill="var(--text)" font-size="12">③ <tspan font-weight="700">后果</tspan>：模型被迫靠死记硬背拖债，极易漏读、串词或韵律抽搐。</text>
+
+  <!-- Divider between Panel A and Panel B -->
+  <line x1="44" y1="446" x2="1476" y2="446" stroke="var(--divider)" stroke-width="1.4" stroke-dasharray="8,6"/>
+
+  <!-- ==================== PANEL B: QWEN3.5 / 3.8 ARIA SINGLE-STREAM (y=462..860) ==================== -->
+  <text x="44" y="478" fill="var(--green-stroke)" font-size="16" font-weight="700">B. Qwen3.5 / 3.8-Omni「ARIA 单轨自适应交错」：同一句 "在 2026 年"（全局语/文总比 = 12 帧 / 3 词 = 4.0）</text>
+
+  <!-- TOP OUTPUT ROW OF ARIA TALKER (y=516..550) -->
+  <text x="44" y="537" fill="var(--green-stroke)" font-size="12" font-weight="700">Talker 输出</text>
+  <text x="44" y="553" fill="var(--text-muted)" font-size="10.2">（仅语音位吐 c₀）</text>
+
+  <!-- Skipped prefix + text slots -->
+  <rect x="444" y="516" width="54" height="32" rx="5" fill="none" stroke="var(--blue-stroke)" stroke-width="1.4" stroke-dasharray="3,2"/>
+  <text x="471" y="537" fill="var(--text-muted)" font-size="10" text-anchor="middle">跳过</text>
+  <rect x="506" y="516" width="66" height="32" rx="5" fill="none" stroke="var(--blue-stroke)" stroke-width="1.4" stroke-dasharray="3,2"/>
+  <text x="539" y="537" fill="var(--text-muted)" font-size="10" text-anchor="middle">跳过</text>
+
+  <!-- Speech outputs R1..R8 -->
+  <rect x="580" y="516" width="52" height="32" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="606" y="537" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle" class="mono">c₀(1)</text>
+  <rect x="638" y="516" width="52" height="32" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="664" y="537" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle" class="mono">c₀(2)</text>
+  <circle cx="704" cy="532" r="2.2" fill="var(--green-stroke)"/><circle cx="716" cy="532" r="2.2" fill="var(--green-stroke)"/>
+  <rect x="730" y="516" width="52" height="32" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="756" y="537" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle" class="mono">c₀(8)</text>
+
+  <!-- Skipped text slot "年" -->
+  <rect x="790" y="516" width="54" height="32" rx="5" fill="none" stroke="var(--blue-stroke)" stroke-width="1.4" stroke-dasharray="3,2"/>
+  <text x="817" y="537" fill="var(--text-muted)" font-size="10" text-anchor="middle">跳过</text>
+
+  <!-- Speech outputs R9..R12 -->
+  <rect x="852" y="516" width="52" height="32" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="878" y="537" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle" class="mono">c₀(9)</text>
+  <circle cx="918" cy="532" r="2.2" fill="var(--green-stroke)"/><circle cx="930" cy="532" r="2.2" fill="var(--green-stroke)"/>
+  <rect x="944" y="516" width="58" height="32" rx="5" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="973" y="537" fill="var(--text)" font-size="11" font-weight="700" text-anchor="middle" class="mono">c₀(12)</text>
+
+  <!-- Arrow from ARIA Talker output -> MTP -> 48kHz Code2Wav -->
+  <line x1="1006" y1="532" x2="1044" y2="532" stroke="var(--green-stroke)" stroke-width="2" marker-end="url(#arr-green)"/>
+  <rect x="1048" y="507" width="150" height="50" rx="10" fill="var(--amber-fill)" stroke="var(--amber-stroke)" stroke-width="1.7"/>
+  <text x="1123" y="529" fill="var(--amber-stroke)" font-size="13" font-weight="700" text-anchor="middle">MTP (80M)</text>
+  <text x="1123" y="547" fill="var(--text-muted)" font-size="10.2" text-anchor="middle">帧内 15 步补齐</text>
+
+  <line x1="1198" y1="532" x2="1230" y2="532" stroke="var(--green-stroke)" stroke-width="2" marker-end="url(#arr-green)"/>
+  <rect x="1234" y="507" width="242" height="50" rx="10" fill="var(--slab)" stroke="var(--green-stroke)" stroke-width="1.8"/>
+  <text x="1355" y="529" fill="var(--green-stroke)" font-size="12.8" font-weight="700" text-anchor="middle">Code2Wav + 2× 上采样 (3.8)</text>
+  <text x="1355" y="547" fill="var(--green-stroke)" font-size="10.5" font-weight="600" text-anchor="middle" class="mono">48 kHz · RTF 0.153</text>
+
+  <!-- Up arrows ARIA Talker -> Output -->
+  <line x1="606" y1="590" x2="606" y2="552" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="664" y1="590" x2="664" y2="552" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="756" y1="590" x2="756" y2="552" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="878" y1="590" x2="878" y2="552" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="973" y1="590" x2="973" y2="552" stroke="var(--green-stroke)" stroke-width="1.6" marker-end="url(#arr-green)"/>
+
+  <!-- ARIA TALKER SLAB (x=180..1476, y=590..658) -->
+  <rect x="180" y="590" width="1296" height="68" rx="14" fill="var(--slab)" stroke="var(--green-stroke)" stroke-width="2.2"/>
+  <text x="828" y="618" fill="var(--text)" font-size="16" font-weight="700" text-anchor="middle">Hybrid Attention MoE Talker（单通道统一自回归 · GDN 线性层 + Sparse MoE）</text>
+  <text x="828" y="642" fill="var(--green-stroke)" font-size="11.8" font-weight="600" text-anchor="middle">彻底砍掉双轨相加与 PAD：Thinker 吐出任意长度文字前缀，Talker 直接顺着同一条流续吐语音码，绝不跑在文字前面</text>
+
+  <!-- SINGLE-STREAM ARIA INPUT SEQUENCE (y=696..732) -->
+  <text x="44" y="718" fill="var(--text)" font-size="12" font-weight="700">唯一单轨输入</text>
+  <text x="44" y="734" fill="var(--text-muted)" font-size="10.2">（顺序拼接 · 无相加）</text>
+
+  <!-- Prefix: H_mm + Voice System Prompt -->
+  <rect x="180" y="696" width="106" height="36" rx="6" fill="var(--cyan-fill)" stroke="var(--cyan-stroke)" stroke-width="1.6"/>
+  <text x="233" y="719" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle">H_mm 历史</text>
+
+  <rect x="294" y="696" width="134" height="36" rx="6" fill="var(--purple-fill)" stroke="var(--purple-stroke)" stroke-width="1.6"/>
+  <text x="361" y="719" fill="var(--purple-stroke)" font-size="11.2" font-weight="700" text-anchor="middle">音色 Prompt + 参考码</text>
+
+  <line x1="436" y1="688" x2="436" y2="740" stroke="var(--divider)" stroke-width="1.6" stroke-dasharray="3,2"/>
+
+  <!-- Interleaved Segment 1: [在] [2026] [R1] [R2] ... [R8] -->
+  <rect x="444" y="696" width="54" height="36" rx="6" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.7"/>
+  <text x="471" y="719" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">在</text>
+
+  <rect x="506" y="696" width="66" height="36" rx="6" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.7"/>
+  <text x="539" y="719" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle" class="mono">2026</text>
+
+  <rect x="580" y="696" width="52" height="36" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="606" y="719" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">R₁</text>
+
+  <rect x="638" y="696" width="52" height="36" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="664" y="719" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">R₂</text>
+
+  <circle cx="704" cy="714" r="2.2" fill="var(--green-stroke)"/><circle cx="716" cy="714" r="2.2" fill="var(--green-stroke)"/>
+
+  <rect x="730" y="696" width="52" height="36" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="756" y="719" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">R₈</text>
+
+  <!-- Interleaved Segment 2: [年] [R9] ... [R12] -->
+  <rect x="790" y="696" width="54" height="36" rx="6" fill="var(--blue-fill)" stroke="var(--blue-stroke)" stroke-width="1.7"/>
+  <text x="817" y="719" fill="var(--text)" font-size="12" font-weight="700" text-anchor="middle">年</text>
+
+  <rect x="852" y="696" width="52" height="36" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="878" y="719" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">R₉</text>
+
+  <circle cx="918" cy="714" r="2.2" fill="var(--green-stroke)"/><circle cx="930" cy="714" r="2.2" fill="var(--green-stroke)"/>
+
+  <rect x="944" y="696" width="58" height="36" rx="6" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="973" y="719" fill="var(--text)" font-size="11.5" font-weight="700" text-anchor="middle" class="mono">R₁₂</text>
+
+  <!-- Up arrows from Single Stream into ARIA Talker -->
+  <line x1="233" y1="694" x2="233" y2="662" stroke="var(--cyan-stroke)" stroke-width="1.7" marker-end="url(#arr)"/>
+  <line x1="361" y1="694" x2="361" y2="662" stroke="var(--purple-stroke)" stroke-width="1.7" marker-end="url(#arr)"/>
+  <line x1="505" y1="694" x2="505" y2="662" stroke="var(--blue-stroke)" stroke-width="1.7" marker-end="url(#arr-blue)"/>
+  <line x1="664" y1="694" x2="664" y2="662" stroke="var(--green-stroke)" stroke-width="1.7" marker-end="url(#arr-green)"/>
+  <line x1="817" y1="694" x2="817" y2="662" stroke="var(--blue-stroke)" stroke-width="1.7" marker-end="url(#arr-blue)"/>
+  <line x1="910" y1="694" x2="910" y2="662" stroke="var(--green-stroke)" stroke-width="1.7" marker-end="url(#arr-green)"/>
+
+  <!-- Right side ARIA Rule Box (y=690..842) -->
+  <rect x="1032" y="688" width="444" height="156" rx="12" fill="var(--slab-soft)" stroke="var(--green-stroke)" stroke-width="1.6"/>
+  <text x="1054" y="716" fill="var(--green-stroke)" font-size="13.5" font-weight="700">ARIA 自适应铁律（免 MFA · 免固定比例）</text>
+  <text x="1054" y="746" fill="var(--text)" font-size="13" font-weight="700" class="mono">任意前缀：N_S / N_T  ≤  全局总比</text>
+  <text x="1054" y="776" fill="var(--text-muted)" font-size="11.5">• 只要语音累积比例不超全局比，就能一路连吐语音帧</text>
+  <text x="1054" y="798" fill="var(--text-muted)" font-size="11.5">• 逼近上限时立刻切回喂入下一个文本词，永不超前</text>
+  <text x="1054" y="820" fill="var(--text-muted)" font-size="11.5">• 中英/小语种/长数字各自按自身全局比自动伸缩！</text>
+
+  <!-- Concrete Arithmetic Proof Brackets under ARIA Sequence (y=742..842) -->
+  <!-- Bracket 0: Context + Voice -->
+  <path d="M 180 742 L 180 750 L 428 750 L 428 742" fill="none" stroke="var(--purple-stroke)" stroke-width="1.3"/>
+  <text x="304" y="770" fill="var(--purple-stroke)" font-size="11.2" font-weight="700" text-anchor="middle">对话上下文 + 零样本音色提示</text>
+  <text x="304" y="789" fill="var(--text-muted)" font-size="10.2" text-anchor="middle">取代旧版单一 Speaker Embedding</text>
+
+  <!-- Bracket 1: Prefix 1 Check -->
+  <path d="M 444 742 L 444 750 L 782 750 L 782 742" fill="none" stroke="var(--green-stroke)" stroke-width="1.5"/>
+  <rect x="444" y="758" width="338" height="58" rx="8" fill="var(--slab-soft)" stroke="var(--green-stroke)" stroke-width="1.2"/>
+  <text x="613" y="780" fill="var(--green-stroke)" font-size="11.5" font-weight="700" text-anchor="middle">前缀 1 验算：2 词 + 8 帧语音</text>
+  <text x="613" y="801" fill="var(--text)" font-size="11" text-anchor="middle" class="mono">8 / 2 = 4.0 ≤ 4.0 ✓（念完"在二零二六"）</text>
+
+  <!-- Bracket 2: Prefix 2 Check -->
+  <path d="M 790 742 L 790 750 L 1002 750 L 1002 742" fill="none" stroke="var(--blue-stroke)" stroke-width="1.5"/>
+  <rect x="790" y="758" width="212" height="58" rx="8" fill="var(--slab-soft)" stroke="var(--blue-stroke)" stroke-width="1.2"/>
+  <text x="896" y="780" fill="var(--blue-stroke)" font-size="11.5" font-weight="700" text-anchor="middle">前缀 2：接"年" + 4 帧</text>
+  <text x="896" y="801" fill="var(--text)" font-size="11" text-anchor="middle" class="mono">12 / 3 = 4.0 ≤ 4.0 ✓</text>
 </svg>
