@@ -151,8 +151,14 @@ $$\frac{N_{S,\text{prefix}}}{N_{T,\text{prefix}}} \;\le\; \frac{N_{S,\text{globa
 
 - **Qwen2.5（Dense Transformer，32k）**：每层全注意 + 100% 参数 FFN，长序列下计算 $O(L^2)$ 且全层 KV Cache 线性暴涨。
 - **Qwen3（Sparse MoE `30B-A3B`，32k）**：Thinker（30B 仅激活 3B）和 Talker（3B 仅激活 0.3B）全部 MoE 化，**解决了“参数大容量 vs 低单步算力”的矛盾**——但**每一层依然是全 Softmax Attention**，高并发和长视频下的 KV Cache 显存搬运（I/O）依然是死穴（实测 120 s 视频 BF16 理论显存飙到 `144.8 GB`，6 并发音频首包从 `234 ms` 涨到 `1,172 ms`！）。
-- **Qwen3.5（Hybrid Attention MoE：引入 `Gated DeltaNet / GDN`，256k）**：Thinker 与 Talker 双双换装混合注意力——**大部分层换成 `GDN` 线性递归层**，只间隔保留少量全注意力层！`GDN` 把历史压缩进一块**固定大小的实时状态矩阵 $S_t$**，按门控增量更新，**显存占用恒定 $O(1)$**，把长音视频下的 KV I/O 砍掉一大截，直接把 Flash 8 并发音频首包稳稳按在 **`352 ms`**！
-- **Qwen3.8（`GDN` + 全新 `QSA` 稀疏注意 + Sparse MoE，1M 上下文）**：当上下文从 256k 继续拉长到 **1M（100 万 token）**，连仅剩的间隔全注意力也吃不消了；于是 Qwen3.8 把间隔注意力层升级为 **`QSA`（Qwen Sparse Attention）**（[论文 §2.1](https://arxiv.org/html/2609.25611#S2.SS1)）：先用轻量 **Indexer** 给压缩微块打分挑出最相关的 **Top-K 块**，再仅对选中块内的**原始精确 token** 做核心 Attention！至此形成三合一终态：**`Sparse MoE`（容量）+ `GDN`（$O(1)$ 流式吞吐）+ `QSA`（百万级逐词精准回查）**。
+- **Qwen3.5（Hybrid Attention MoE：引入 `Gated DeltaNet / GDN`，256k）**：Thinker 与 Talker 双双换装混合注意力——**大部分层换成 `GDN` 线性递归层**，只间隔保留少量全注意力层！`GDN` 把历史压进一张固定大小的状态矩阵 $S_t \in \mathbb{R}^{d_v \times d_k}$（单步读取 $o_t = S_t q_t$，显存恒定 $O(1)$），并把「全局遗忘门 $\alpha_t \in (0,1)$」与「Delta Rule 定向查写」合二为一（实际运行中 $k_t, q_t$ 必须做 L2 归一化 $\|k_t\|_2 = 1$）：
+
+$$S_t = \alpha_t S_{t-1} + \beta_t \big(v_t - \alpha_t S_{t-1} k_t\big) k_t^\top = \alpha_t S_{t-1}\big(I - \beta_t k_t k_t^\top\big) + \beta_t v_t k_t^\top$$
+
+  - **直觉与数学要点**：$S_{t-1} k_t$ 等价于 `dict.get(k_t)`（写入前先查出该键下的旧值），再按新旧差值写入——由此同时支持**定向抹除（$v_t=0$）、定向改写（旧温度改新温度）与定向刷新补墨**；强制 $\|k_t\|_2 = 1$ 让特征值 $\alpha_t(1-\beta_t)\in(0,1)$ 保证百万步绝不数值爆炸。它把长音视频下的 KV I/O 砍掉一大截，直接把 Flash 8 并发音频首包按在 **`352 ms`**。
+  - **为什么光靠 `GDN` 不够？** $d_k$ 维向量空间最多只有 $d_k$ 个严格正交的无串扰槽位（反方向 $-k$ 或非正交新键都会引发串扰/覆写），且长时间未提及的冷门记忆会随 $\alpha_t$ 慢慢褪光，因此必须保留间隔 Attention 做精确回查。
+- **Qwen3.8（`GDN` + 全新 `QSA` 稀疏注意 + Sparse MoE，1M 上下文）**：上下文拉到 **1M（100 万 token）** 后，连间隔全注意力也吃不消，于是升级为 **`QSA`（Qwen Sparse Attention）**（[论文 §2.1 & §3](https://arxiv.org/html/2609.25611#S2.SS1)）：轻量 **Indexer** 先给压缩微块打分挑出 **Top-K 块**，核心 Attention 再回到选中块内对**未压缩原始 token** 做精确计算；训练分 **S3（冻结主干、用全注意力分布蒸馏 Indexer）→ S4（开启稀疏联合优化）** 两步平滑切换，形成 **`Sparse MoE` + `GDN` + `QSA`** 三合一终态。
+- **客观认识 `GDN + QSA` 的四大工程权衡（没有免费午餐）**：① 线索高度分散在全片几十处的全局综合题，压缩微块可能被 Indexer 漏筛；② 多数层有损压缩对极端逐字精确核对天然弱于纯全注意；③ `QSA` 间隔层仍需保留完整 1M 原始 KV 供抽查（大幅砍了算力/带宽和多数层显存，但总显存仍随长度线性增长、未归零）；④ 异构混合层大幅推高推理引擎复杂度，且 **`GDN` 不可逆状态矩阵 $S_t$ 无法像 KV Cache 那样免费倒带**——全双工半路打断想回滚未播 token，必须配合周期状态快照（Checkpoint）重算。
 
 #### （2）声码器三代感受野演化（上图 B）与高并发实测账单
 

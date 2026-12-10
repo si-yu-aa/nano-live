@@ -181,11 +181,14 @@
   <rect x="520" y="520" width="408" height="44" rx="9" fill="var(--slab)" stroke="var(--green-stroke)" stroke-width="2"/>
   <text x="724" y="547" fill="var(--green-stroke)" font-size="14" font-weight="700" text-anchor="middle">纯因果 ConvNet Code2Wav (3 ms · 24 kHz)</text>
 
-  <!-- Pure Left-Only Causal Cones! -->
-  <polygon points="576,564 576,634 548,634" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.5"/>
-  <polygon points="680,564 680,634 598,634" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.5"/>
-  <polygon points="784,564 784,634 688,634" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.5"/>
-  <text x="868" y="608" fill="var(--green-stroke)" font-size="12" font-weight="700" text-anchor="middle">纯左看卷积</text>
+  <!-- Pure Left-Only Causal Cones (t=0 & t=1 subtle dashed, t=2 highlighted full leftward causal cone!) -->
+  <polygon points="576,564 576,634 548,634" fill="var(--green-fill)" fill-opacity="0.35" stroke="var(--green-stroke)" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <polygon points="680,564 680,634 576,634" fill="var(--green-fill)" fill-opacity="0.28" stroke="var(--green-stroke)" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <polygon points="784,564 784,634 576,634" fill="var(--green-fill)" fill-opacity="0.45" stroke="var(--green-stroke)" stroke-width="1.8"/>
+  <!-- Bold vertical right boundary on t=2 to emphasize zero right lookahead -->
+  <line x1="784" y1="564" x2="784" y2="634" stroke="var(--green-stroke)" stroke-width="2.6"/>
+  <text x="862" y="596" fill="var(--green-stroke)" font-size="11.5" font-weight="700" text-anchor="middle">只向左吃历史</text>
+  <text x="862" y="614" fill="var(--text-muted)" font-size="10.2" text-anchor="middle">右边线垂直·零右看</text>
 
   <!-- 3 Frame Columns of 16-RVQ -->
   <rect x="546" y="636" width="60" height="22" rx="4" fill="var(--green-fill)" stroke="var(--green-stroke)" stroke-width="1.5"/>
